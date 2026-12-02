@@ -1,0 +1,371 @@
+#!/usr/bin/env node
+/**
+ * iOS WebView check — the parts of the iOS build that a browser can prove.
+ *
+ *   node e2e/ios-webview.mjs            # run (+ screenshots in downloads/)
+ *   node e2e/ios-webview.mjs --no-shots
+ *
+ * What it proves:
+ *   - the lobby answers as store platform `ios` when the Capacitor bridge
+ *     exposes TGamesBoxStoreKit, and the pass sheet shows the App Store price
+ *   - the introductory offer is passed on purchase; a win-back offer (iOS 18)
+ *     is preferred when the App Store says the account can use one
+ *   - restore reaches the plugin and the cached entitlement follows the answer
+ *   - the three promises under the price render in iOS mode as well
+ *   - privacy.html and licenses.txt open inside the app with no external request
+ *   - safe-area insets (notch 47/34, landscape 44/44/21) are respected by the
+ *     lobby, the tab bar and the pass sheet, with and without extra-large text
+ *   - a game page runs in `native` mode: the bridge is live, PRO is seeded, the
+ *     box tab returns to the lobby, and no uncaught error appears
+ *
+ * Chromium's Emulation.setSafeAreaInsetsOverride makes env(safe-area-inset-*)
+ * report real inset values, which is how the iPhone notch and home indicator are
+ * reproduced here.
+ */
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, devices } from 'playwright';
+import { serve, overflow } from './harness.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const WWW = join(ROOT, 'www');
+const DOWNLOADS = resolve(ROOT, '..', '..', 'downloads');
+const SHOTS = process.argv.includes('--no-shots')
+  ? null
+  : resolve(process.env.TGB_SHOTS_DIR || DOWNLOADS);
+
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok: Boolean(ok), detail: detail ?? null });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail && !ok ? ` — ${JSON.stringify(detail).slice(0, 300)}` : ''}`);
+}
+
+async function shot(page, name) {
+  if (!SHOTS) return;
+  await mkdir(SHOTS, { recursive: true });
+  await page.screenshot({ path: join(SHOTS, `tbox-ios-${name}.png`) });
+}
+
+/** The Capacitor bridge the iOS app exposes, answered without StoreKit. */
+function bridgeMock(options = {}) {
+  const winBack = options.winBack || null;
+  const purchased = Boolean(options.purchased);
+  return `
+    (() => {
+      const product = {
+        id: 'jp.signlink.tgamesbox.pass',
+        productId: 'jp.signlink.tgamesbox.pass',
+        displayName: 'T-maks Game Box',
+        description: 'T-maks Pass (monthly)',
+        price: 300,
+        priceLabel: '¥300',
+        displayPrice: '¥300',
+        currency: 'JPY',
+        currencyCode: 'JPY',
+        billingPeriod: 'P1M',
+        basePlanId: 'monthly',
+        introPrice: 100,
+        introPriceLabel: '¥100',
+        introEligible: ${winBack ? 'false' : 'true'},
+        introPeriod: 'P1M',
+        offers: {
+          intro: { eligible: ${winBack ? 'false' : 'true'}, price: 100, priceLabel: '¥100' },
+          promotional: [],
+          winBack: ${winBack ? JSON.stringify(winBack) : '{ "eligible": false }'}
+        }
+      };
+      const calls = { purchase: [], restore: 0, getProducts: 0, offers: 0 };
+      const noop = () => Promise.resolve({ ok: true });
+      const audio = {
+        activate: noop, status: noop, playVoice: () => Promise.resolve({ ok: false }),
+        stopVoice: noop, preloadVoices: noop, stopAll: noop
+      };
+      const entitled = ${purchased ? 'true' : 'false'};
+      const storeKit = {
+        getProducts: () => Promise.resolve({ products: [product] }),
+        entitlement: () => Promise.resolve({ entitled: entitled, available: true, source: entitled ? 'box' : 'none' }),
+        purchase: () => Promise.resolve({ status: entitled ? 'purchased' : 'cancelled', entitled: entitled, verified: entitled }),
+        restore: () => Promise.resolve({ entitled: entitled, verified: entitled, restored: entitled ? 1 : 0 })
+      };
+      window.__IOS_CALLS__ = calls;
+      window.__IOS_PRODUCT__ = product;
+      window.Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => 'ios',
+        Plugins: {
+          TGamesBoxStoreKit: {
+            getProducts: (request) => { calls.getProducts += 1; calls.lastProducts = request; return Promise.resolve({ products: [product], ids: [product.id] }); },
+            offers: (request) => {
+              calls.offers += 1;
+              return Promise.resolve({
+                intro: { eligible: ${winBack ? 'false' : 'true'}, price: 100, priceLabel: '¥100' },
+                promotional: [],
+                winBack: ${winBack ? JSON.stringify(winBack) : '{ "eligible": false }'},
+                product: product
+              });
+            },
+            entitlement: (request) => {
+              calls.lastEntitlement = request;
+              return Promise.resolve({ purchased: entitled, entitled: entitled, fresh: true, source: entitled ? 'appstore' : 'none' });
+            },
+            purchase: (request) => {
+              calls.purchase.push(request);
+              return Promise.resolve({ purchased: true, entitled: true, status: 'purchased', offerType: (request.offer && request.offer.type) || 'none' });
+            },
+            restore: (request) => {
+              calls.restore += 1;
+              calls.lastRestore = request;
+              return Promise.resolve({ purchased: entitled, entitled: entitled, fresh: true, restored: entitled ? 1 : 0 });
+            },
+            manageSubscriptions: () => Promise.resolve({ ok: true })
+          },
+          TGamesShell: { setOrientation: noop, setKeepAwake: noop, setImmersive: noop, openExternal: noop, exitApp: noop, stopAllAudio: noop },
+          StoreKit: storeKit,
+          IceWolfStoreKit: {
+            proStatus: () => Promise.resolve({ pro: entitled, entitled: entitled }),
+            purchase: () => Promise.resolve({ status: 'purchased', verified: entitled, pro: entitled }),
+            restore: () => Promise.resolve({ verified: entitled, pro: entitled })
+          },
+          ElevenProBilling: {
+            purchase: () => Promise.resolve({ verified: entitled }),
+            restore: () => Promise.resolve({ verified: entitled, restored: entitled ? 1 : 0 }),
+            status: () => Promise.resolve({ verified: entitled, entitled: entitled })
+          },
+          KachiAudio: audio, JankenAudio: audio, ShootoutAudio: audio, BuzzAudio: audio, IceWolfAudio: audio,
+          KachiHaptics: { impact: noop, success: noop, warning: noop },
+          FlipHaptics: { haptic: noop },
+          Haptics: { impact: noop, notification: noop, vibrate: noop }
+        }
+      };
+    })();
+  `;
+}
+
+const catalog = JSON.parse(await readFile(join(ROOT, 'catalog/catalog.json'), 'utf8'));
+const server = await serve(WWW);
+const base = `http://127.0.0.1:${server.address().port}`;
+const browser = await chromium.launch();
+console.log(`serving www at ${base}`);
+
+async function insets(page, values) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setSafeAreaInsetsOverride', { insets: values });
+  return session;
+}
+
+async function lobbyPage(options = {}) {
+  const context = await browser.newContext({
+    ...devices['iPhone 13'],
+    viewport: { width: 390, height: 844 },
+    locale: 'ja-JP',
+    serviceWorkers: 'block'
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
+  const external = [];
+  page.on('request', (request) => {
+    const url = request.url();
+    if (!url.startsWith(base) && !url.startsWith('data:') && !url.startsWith('blob:')) external.push(url);
+  });
+  await page.addInitScript(bridgeMock(options));
+  await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 20000 });
+  return { context, page, errors, external };
+}
+
+/* ---------------------------------------------------- iOS store platform -- */
+{
+  const { context, page, errors } = await lobbyPage();
+  const info = await page.evaluate(() => window.__TGB__.billing());
+  check('the lobby sees the iOS store platform', info.platform === 'ios', info.platform);
+  check('the price comes from StoreKit, not the catalog', info.price.label === '¥300', info.price);
+  check('the introductory offer is reported eligible', info.price.introEligible === true, info.price);
+  check('getProducts reached TGamesBoxStoreKit', (await page.evaluate(() => window.__IOS_CALLS__.getProducts)) >= 1);
+
+  await page.click('#hero-unlock');
+  await page.waitForSelector('#sheet-unlock:not([hidden])');
+  await page.waitForTimeout(300);
+  const priceText = await page.locator('#unlock-price').innerText();
+  check('the pass sheet shows the App Store price', /¥300/.test(priceText), priceText);
+  check('the pass sheet shows the first-month offer', /初回1ヶ月\s*¥100/.test(priceText), priceText);
+  const assurances = await page.locator('#unlock-assurances .assurance').allInnerTexts();
+  check('the three promises render on iOS', assurances.length === 3, assurances);
+  check('founding-member price is promised', /先行メンバー価格/.test(assurances[0] || ''), assurances);
+  check('free games are promised to stay free', /自動で課金されることはありません/.test(assurances[1] || ''), assurances);
+  check('one-tap cancel is promised', /1タップで解約/.test(assurances[2] || ''), assurances);
+  await shot(page, 'unlock');
+
+  await page.click('#unlock-buy');
+  await page.waitForFunction(() => window.__TGB__.state().unlocked === true, null, { timeout: 10000 });
+  const purchase = await page.evaluate(() => window.__IOS_CALLS__.purchase);
+  check('purchase is sent to TGamesBoxStoreKit once', purchase.length === 1, purchase);
+  check('the purchase carries the introductory offer', purchase[0].offer && purchase[0].offer.type === 'introductory', purchase[0]);
+  check('the entitlement is saved as App Store', (await page.evaluate(() => window.__TGB__.state().source)) === 'appstore');
+  check('no uncaught error in the iOS lobby', errors.length === 0, errors.slice(0, 4));
+  await context.close();
+}
+
+/* ------------------------------------------------------------ win-back --- */
+{
+  const { context, page } = await lobbyPage({
+    winBack: { eligible: true, id: 'winback-30', price: 30, priceLabel: '¥30', type: 'winBack', period: 'P1M' }
+  });
+  const info = await page.evaluate(() => window.__TGB__.billing());
+  check('a win-back offer is reported for a lapsed subscriber', info.offers.winBack && info.offers.winBack.eligible === true, info.offers);
+  check('the introductory price is not promised when it is not eligible', info.price.introEligible === false, info.price);
+  await page.click('#hero-unlock');
+  await page.waitForSelector('#sheet-unlock:not([hidden])');
+  await page.waitForTimeout(300);
+  const priceText = await page.locator('#unlock-price').innerText();
+  check('the sheet shows the win-back price instead of the intro', /おかえりなさい/.test(priceText) && /¥30/.test(priceText), priceText);
+  await shot(page, 'unlock-winback');
+  await page.click('#unlock-buy');
+  await page.waitForFunction(() => window.__TGB__.state().unlocked === true, null, { timeout: 10000 });
+  const purchase = await page.evaluate(() => window.__IOS_CALLS__.purchase[0]);
+  check('purchase sends the win-back offer', purchase.offer && purchase.offer.type === 'winBack' && purchase.offer.id === 'winback-30', purchase.offer);
+  await context.close();
+}
+
+/* ------------------------------------------------------------- restore --- */
+{
+  const { context, page } = await lobbyPage({ purchased: false });
+  await page.evaluate(() => window.__TGB__.restore());
+  const calls = await page.evaluate(() => window.__IOS_CALLS__);
+  check('restore reaches StoreKit', calls.restore === 1, calls.restore);
+  check('restore reports no purchase without opening the pass', (await page.evaluate(() => window.__TGB__.state().unlocked)) === false);
+
+  const restored = await lobbyPage({ purchased: true });
+  await restored.page.waitForTimeout(300);
+  check('an already-subscribed start opens every title', (await restored.page.evaluate(() => window.__TGB__.state().unlocked)) === true);
+  await restored.context.close();
+  await context.close();
+}
+
+/* ------------------------------------------------ privacy and licenses -- */
+{
+  const { context, page, external } = await lobbyPage();
+  await page.click('[data-tab="settings"]');
+  await page.waitForTimeout(200);
+  await page.click('a[data-reader="privacy"]');
+  await page.waitForSelector('#sheet-reader:not([hidden])');
+  const frame = page.frameLocator('#reader-frame');
+  await frame.locator('h1').first().waitFor({ timeout: 10000 });
+  const body = await frame.locator('body').innerText();
+  check('privacy.html opens inside the app', /プライバシーポリシー/.test(body), body.slice(0, 80));
+  check('the privacy policy is bilingual', /Privacy Policy/.test(body), body.slice(-120));
+  check('the privacy policy names both stores', /App Store/.test(body) && /Google Play/.test(body));
+  check('the policy needs no network', external.length === 0, external.slice(0, 4));
+  await shot(page, 'privacy');
+  await page.click('#sheet-reader .sheet__close');
+  await page.click('a[data-reader="licenses"]');
+  await page.waitForSelector('#sheet-reader:not([hidden])');
+  const licenses = page.frameLocator('#reader-frame');
+  await licenses.locator('body').waitFor({ timeout: 10000 });
+  const licenseText = await licenses.locator('body').innerText();
+  check('licenses.txt opens inside the app', licenseText.trim().length > 20, licenseText.slice(0, 60));
+  await context.close();
+}
+
+/* ------------------------------------------------------------- safe area -- */
+{
+  const { context, page, errors } = await lobbyPage();
+  await insets(page, { top: 47, left: 0, bottom: 34, right: 0 });
+  await page.waitForTimeout(200);
+  const metrics = await page.evaluate(() => {
+    const topbar = document.querySelector('.topbar');
+    const main = document.querySelector('.main');
+    const tabbar = document.querySelector('.tabbar');
+    const style = (node) => (node ? getComputedStyle(node) : null);
+    return {
+      topbarTop: phrase(style(topbar).paddingTop),
+      mainBottom: phrase(style(main).paddingBottom),
+      tabbarBottom: phrase(style(tabbar).paddingBottom),
+      envTop: getComputedStyle(document.documentElement).getPropertyValue('--tgb-env-top') || '',
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    };
+    function phrase(value) { return parseFloat(String(value)) || 0; }
+  });
+  check('the notch pushes the top bar down by 47px', metrics.topbarTop >= 57, metrics);
+  check('the home indicator keeps content above 34px', metrics.mainBottom >= 58, metrics);
+  check('the tab bar clears the home indicator', metrics.tabbarBottom >= 40, metrics);
+  check('safe-area layout has no horizontal overflow', metrics.overflow <= 1, metrics);
+  await shot(page, 'safe-area-portrait');
+
+  await insets(page, { top: 0, left: 44, bottom: 21, right: 44 });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(250);
+  const landscape = await page.evaluate(() => {
+    const topbar = document.querySelector('.topbar');
+    return {
+      left: parseFloat(getComputedStyle(topbar).paddingLeft) || 0,
+      right: parseFloat(getComputedStyle(topbar).paddingRight) || 0,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    };
+  });
+  check('landscape keeps content out of the rounded corners', landscape.left >= 58 && landscape.right >= 58, landscape);
+  check('landscape safe-area layout has no overflow', landscape.overflow <= 1, landscape);
+  await shot(page, 'safe-area-landscape');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await insets(page, { top: 47, left: 0, bottom: 34, right: 0 });
+  await page.click('[data-tab="settings"]');
+  await page.click('[data-textsize="xlarge"]');
+  await page.waitForTimeout(250);
+  const big = await overflow(page);
+  check('extra-large text still fits under the notch', big.overflow <= 1, big);
+  check('no uncaught error with safe-area insets', errors.length === 0, errors.slice(0, 4));
+  await context.close();
+}
+
+/* ------------------------------------------------- game in native mode --- */
+{
+  const context = await browser.newContext({
+    ...devices['iPhone 13'],
+    viewport: { width: 390, height: 844 },
+    locale: 'ja-JP',
+    serviceWorkers: 'block'
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.addInitScript(bridgeMock({ purchased: true }));
+  await page.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'ja', sound: true, bgm: true, vibration: true, textSize: 'standard' }));
+  });
+  await page.goto(`${base}/games/kachi/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 90000 });
+  const state = await page.evaluate(() => ({
+    gameId: window.TGamesBox.gameId,
+    mode: window.TGamesBox.mode,
+    pro: window.TGamesBox.entitlement.pro,
+    tab: Boolean(document.getElementById('tgb-home-tab'))
+  }));
+  check('a game runs in native iOS mode', state.mode === 'native' && state.gameId === 'kachi', state);
+  check('PRO is seeded before the game starts', state.pro === true, state);
+  check('the box tab is present in the game', state.tab === true);
+  check('no uncaught error in the game', errors.length === 0, errors.slice(0, 4));
+  await page.click('#tgb-home-tab');
+  await page.waitForURL((url) => !url.pathname.includes('/games/'), { timeout: 15000 });
+  check('the box tab returns to the lobby', true);
+  await context.close();
+}
+
+await browser.close();
+server.close();
+
+const failed = results.filter((result) => !result.ok);
+await writeFile(join(ROOT, 'e2e', 'report-ios.json'), `${JSON.stringify({
+  at: new Date().toISOString(),
+  base,
+  total: results.length,
+  passed: results.length - failed.length,
+  failed: failed.length,
+  results
+}, null, 2)}\n`);
+
+console.log(`\n${results.length - failed.length}/${results.length} iOS WebView checks passed`);
+process.exit(failed.length ? 1 : 0);

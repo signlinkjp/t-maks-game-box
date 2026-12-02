@@ -1,0 +1,325 @@
+{
+  "at": "2026-12-02T02:57:04.313Z",
+  "base": "http://127.0.0.1:35581",
+  "total": 39,
+  "passed": 39,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the lobby sees the iOS store platform",
+      "ok": true,
+      "detail": "ios"
+    },
+    {
+      "name": "the price comes from StoreKit, not the catalog",
+      "ok": true,
+      "detail": {
+        "now": 300,
+        "intro": 100,
+        "currency": "JPY",
+        "period": "month",
+        "label": "¥300",
+        "introLabel": "¥100",
+        "introEligible": true
+      }
+    },
+    {
+      "name": "the introductory offer is reported eligible",
+      "ok": true,
+      "detail": {
+        "now": 300,
+        "intro": 100,
+        "currency": "JPY",
+        "period": "month",
+        "label": "¥300",
+        "introLabel": "¥100",
+        "introEligible": true
+      }
+    },
+    {
+      "name": "getProducts reached TGamesBoxStoreKit",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the pass sheet shows the App Store price",
+      "ok": true,
+      "detail": "¥300/月\n初回1ヶ月 ¥100"
+    },
+    {
+      "name": "the pass sheet shows the first-month offer",
+      "ok": true,
+      "detail": "¥300/月\n初回1ヶ月 ¥100"
+    },
+    {
+      "name": "the three promises render on iOS",
+      "ok": true,
+      "detail": [
+        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "毎月自動更新・いつでも1タップで解約できます"
+      ]
+    },
+    {
+      "name": "founding-member price is promised",
+      "ok": true,
+      "detail": [
+        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "毎月自動更新・いつでも1タップで解約できます"
+      ]
+    },
+    {
+      "name": "free games are promised to stay free",
+      "ok": true,
+      "detail": [
+        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "毎月自動更新・いつでも1タップで解約できます"
+      ]
+    },
+    {
+      "name": "one-tap cancel is promised",
+      "ok": true,
+      "detail": [
+        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "毎月自動更新・いつでも1タップで解約できます"
+      ]
+    },
+    {
+      "name": "purchase is sent to TGamesBoxStoreKit once",
+      "ok": true,
+      "detail": [
+        {
+          "productId": "jp.signlink.tgamesbox.pass",
+          "basePlanId": "monthly",
+          "offerId": "intro-100",
+          "offer": {
+            "type": "introductory"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the purchase carries the introductory offer",
+      "ok": true,
+      "detail": {
+        "productId": "jp.signlink.tgamesbox.pass",
+        "basePlanId": "monthly",
+        "offerId": "intro-100",
+        "offer": {
+          "type": "introductory"
+        }
+      }
+    },
+    {
+      "name": "the entitlement is saved as App Store",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "no uncaught error in the iOS lobby",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "a win-back offer is reported for a lapsed subscriber",
+      "ok": true,
+      "detail": {
+        "intro": {
+          "eligible": false,
+          "price": 100,
+          "label": null,
+          "period": null
+        },
+        "winBack": {
+          "eligible": true,
+          "id": "winback-30",
+          "price": 30,
+          "label": null,
+          "period": "P1M"
+        },
+        "promotional": [],
+        "checkedAt": 1796180218602
+      }
+    },
+    {
+      "name": "the introductory price is not promised when it is not eligible",
+      "ok": true,
+      "detail": {
+        "now": 300,
+        "intro": 100,
+        "currency": "JPY",
+        "period": "month",
+        "label": "¥300",
+        "introLabel": "¥100",
+        "introEligible": false
+      }
+    },
+    {
+      "name": "the sheet shows the win-back price instead of the intro",
+      "ok": true,
+      "detail": "¥300/月\nおかえりなさい。¥30でもう一度はじめられます"
+    },
+    {
+      "name": "purchase sends the win-back offer",
+      "ok": true,
+      "detail": {
+        "type": "winBack",
+        "id": "winback-30"
+      }
+    },
+    {
+      "name": "restore reaches StoreKit",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "restore reports no purchase without opening the pass",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "an already-subscribed start opens every title",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "privacy.html opens inside the app",
+      "ok": true,
+      "detail": "T-maks Game Box プライバシーポリシー\n\n最終更新: 2026年12月2日 / 提供: Sign Link（個人開発）\n\n1. 収集する情報\n\nT"
+    },
+    {
+      "name": "the privacy policy is bilingual",
+      "ok": true,
+      "detail": "page is updated and the date above is revised.\n\n8. Contact\n\nQuestions about the App or this policy: ts19831106@gmail.com"
+    },
+    {
+      "name": "the privacy policy names both stores",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the policy needs no network",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "licenses.txt opens inside the app",
+      "ok": true,
+      "detail": "T-maks Game Box — licenses and credits\n\nThe shell (lobby, br"
+    },
+    {
+      "name": "the notch pushes the top bar down by 47px",
+      "ok": true,
+      "detail": {
+        "topbarTop": 57,
+        "mainBottom": 126,
+        "tabbarBottom": 40,
+        "envTop": "",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "the home indicator keeps content above 34px",
+      "ok": true,
+      "detail": {
+        "topbarTop": 57,
+        "mainBottom": 126,
+        "tabbarBottom": 40,
+        "envTop": "",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "the tab bar clears the home indicator",
+      "ok": true,
+      "detail": {
+        "topbarTop": 57,
+        "mainBottom": 126,
+        "tabbarBottom": 40,
+        "envTop": "",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "safe-area layout has no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "topbarTop": 57,
+        "mainBottom": 126,
+        "tabbarBottom": 40,
+        "envTop": "",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "landscape keeps content out of the rounded corners",
+      "ok": true,
+      "detail": {
+        "left": 58,
+        "right": 58,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "landscape safe-area layout has no overflow",
+      "ok": true,
+      "detail": {
+        "left": 58,
+        "right": 58,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "extra-large text still fits under the notch",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "no uncaught error with safe-area insets",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "a game runs in native iOS mode",
+      "ok": true,
+      "detail": {
+        "gameId": "kachi",
+        "mode": "native",
+        "pro": true,
+        "tab": true
+      }
+    },
+    {
+      "name": "PRO is seeded before the game starts",
+      "ok": true,
+      "detail": {
+        "gameId": "kachi",
+        "mode": "native",
+        "pro": true,
+        "tab": true
+      }
+    },
+    {
+      "name": "the box tab is present in the game",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "no uncaught error in the game",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "the box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    }
+  ]
+}

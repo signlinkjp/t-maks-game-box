@@ -1,0 +1,23 @@
+# build output
+node_modules/
+www/games/
+www/build-manifest.json
+android/app/build/
+android/build/
+android/.gradle/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# local toolchain (JDK, Android SDK, Gradle cache) — not part of the project
+.deps/
+.home/
+
+# local secrets
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+
+# OS noise
+.DS_Store

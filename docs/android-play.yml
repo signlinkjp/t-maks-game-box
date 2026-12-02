@@ -1,0 +1,118 @@
+# T-maks Game Box — Android production build (template)
+#
+# Copy this file to .github/workflows/android-release.yml (the copy in this repo
+# is already identical). It builds a signed .aab and drops it on the closed test
+# track. Nothing here runs on a developer machine; the phone only needs GitHub.
+#
+# Secrets to create once (Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_BASE64   base64 -w0 upload.jks           (the upload key)
+#   ANDROID_KEYSTORE_PASSWORD  password of the keystore
+#   ANDROID_KEY_ALIAS          key alias inside the keystore (usually "upload")
+#   ANDROID_KEY_PASSWORD       password of the key (often the same as the store)
+#   PLAY_SERVICE_ACCOUNT_JSON  Play Console → API access → service account JSON
+#                              (permission: "Release management")
+#   GAMES_TOKEN                optional fine-grained PAT if the game repositories
+#                              stay private; the packer clones them when the
+#                              checked-out workspace has no work/ folder
+#
+# Branch: pushing to main with a bumped VERSION_CODE publishes to the closed
+# track; a tag v* publishes the same build but leaves the track alone.
+
+name: Android release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "www/**"
+      - "catalog/**"
+      - "android/**"
+      - "scripts/**"
+      - ".github/workflows/android-release.yml"
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Play track
+        type: choice
+        options: [internal, closed, production]
+        default: closed
+      version_code:
+        description: versionCode (empty = run number + 100)
+        required: false
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the box (i18n + pack + check)
+        run: npm run build:all
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Decode the upload key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Version
+        run: |
+          CODE="${{ inputs.version_code }}"
+          if [ -z "$CODE" ]; then CODE=$((100 + GITHUB_RUN_NUMBER)); fi
+          echo "VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=1.0.0" >> "$GITHUB_ENV"
+          echo "building versionCode=$CODE"
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Build signed AAB
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:bundleRelease --no-daemon
+          ls -lh app/build/outputs/bundle/release/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: t-maks-game-box-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30
+
+      - name: Upload to Play (closed track)
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: r0adze/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: jp.signlink.tgamesbox
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track || 'closed' }}
+          status: completed
+          inAppUpdatePriority: 2

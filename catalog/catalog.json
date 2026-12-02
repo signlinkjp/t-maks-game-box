@@ -1,0 +1,602 @@
+{
+  "schemaVersion": 1,
+  "app": {
+    "id": "jp.signlink.tgamesbox",
+    "name": "T-maks Game Box",
+    "versionName": "1.0.0",
+    "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
+    "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
+    "passProductId": "jp.signlink.tgamesbox.pass",
+    "basePlanId": "monthly",
+    "introOfferId": "intro-100",
+    "price": {
+      "monthlyJpy": 300,
+      "introJpy": 100,
+      "introMonths": 1,
+      "currency": "JPY"
+    },
+    "supportUrl": "https://github.com/signlinkjp",
+    "privacyUrl": "https://signlinkjp.github.io/t-maks-game-box/privacy.html"
+  },
+  "locales": [
+    "ja",
+    "en",
+    "ko",
+    "zh-Hans",
+    "zh-Hant",
+    "es",
+    "fr",
+    "de",
+    "pt",
+    "it",
+    "hi",
+    "id"
+  ],
+  "defaultLocale": "ja",
+  "fallbackLocale": "en",
+  "games": [
+    {
+      "id": "linezap",
+      "title": "LINEZAP",
+      "genre": [
+        "puzzle",
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/linezap.webp",
+      "iconSource": "work/flip10-game/www/assets/linezap-appicon-1024.png",
+      "version": "1.0.1",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 1,
+      "popularity": 90,
+      "accent": "#00b3e6",
+      "addedAt": "2026-12-02T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "flip10."
+      ],
+      "proSeed": [
+        {
+          "type": "localStorage-json",
+          "key": "flip10.pro.v1",
+          "value": {
+            "entitled": true,
+            "productId": "jp.signlink.Flip10.pro",
+            "savedAt": 1764633600000
+          }
+        }
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "flip10.settings.v1",
+          "path": "locale"
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "flip10.settings.v1",
+          "path": "sound"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "flip10.settings.v1",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "flip10.settings.v1",
+          "path": "haptic"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "flip10.settings.v1",
+          "path": "textSize",
+          "valueMap": {
+            "standard": "normal",
+            "large": "large",
+            "xlarge": "xlarge"
+          }
+        }
+      },
+      "source": {
+        "localPath": "work/flip10-game/www",
+        "repo": "signlinkjp/flip10-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "kachi",
+      "title": "Kachi Kachi Catch",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/kachi.webp",
+      "iconSource": "work/kachi-kachi-catch/www/assets/kachi-appicon-1024.png",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 2,
+      "popularity": 84,
+      "accent": "#e4572e",
+      "addedAt": "2026-12-02T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "kachi."
+      ],
+      "proSeed": [
+        {
+          "type": "localStorage-json",
+          "key": "kachi.b1.v1",
+          "path": "pro",
+          "value": true
+        }
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "kachi.b1.v1",
+          "path": "settings.lang"
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "kachi.b1.v1",
+          "path": "settings.se"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "kachi.b1.v1",
+          "path": "settings.bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "kachi.b1.v1",
+          "path": "settings.haptics"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "kachi.b1.v1",
+          "path": "settings.textSize",
+          "valueMap": {
+            "standard": "normal",
+            "large": "large",
+            "xlarge": "xlarge"
+          }
+        }
+      },
+      "source": {
+        "localPath": "work/kachi-kachi-catch/www",
+        "repo": "signlinkjp/kachi-kachi-catch",
+        "path": "www"
+      }
+    },
+    {
+      "id": "janken",
+      "title": "JANKeN PoN World",
+      "genre": [
+        "versus"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/janken.webp",
+      "iconSource": "work/janken-pon-game/www/assets/janken-appicon-1024.png",
+      "version": "1.0.1",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": true,
+      "releaseOrder": 3,
+      "popularity": 88,
+      "accent": "#f2b134",
+      "addedAt": null,
+      "freeDays": 7,
+      "storagePrefixes": [
+        "janken-pon."
+      ],
+      "proSeed": [
+        {
+          "type": "localStorage-json",
+          "key": "janken-pon.pro.v1",
+          "value": {
+            "entitled": true,
+            "productId": "jp.signlink.JankenPon.pro",
+            "savedAt": 1764633600000
+          }
+        }
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "janken-pon.profile.v1",
+          "path": "locale"
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "janken-pon.profile.v1",
+          "path": "sound"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "janken-pon.profile.v1",
+          "path": "textScale"
+        }
+      },
+      "source": {
+        "localPath": "work/janken-pon-game/www",
+        "repo": "signlinkjp/janken-pon-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "eleven",
+      "title": "ELEVEN GAME FRESH",
+      "genre": [
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/eleven.webp",
+      "iconSource": "work/eleven-game-fresh/android-app/www/icon-512.png",
+      "version": "1.2.1",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 4,
+      "popularity": 76,
+      "accent": "#7c5cff",
+      "addedAt": "2026-12-02T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "eleven",
+        "freshBuild"
+      ],
+      "proSeed": [
+        {
+          "type": "localStorage",
+          "key": "elevenProEntitled",
+          "value": "1"
+        }
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage",
+          "key": "elevenPrimaryLanguage",
+          "valueMap": {
+            "ja": "japanese",
+            "en": "english",
+            "ko": "korean",
+            "zh-Hans": "chineseSimplified",
+            "zh-Hant": "chineseTraditional",
+            "es": "spanish",
+            "fr": "french",
+            "de": "german",
+            "pt": "portuguese",
+            "it": "italian",
+            "hi": "hindi",
+            "id": "indonesian"
+          }
+        },
+        "sound": {
+          "type": "localStorage",
+          "key": "freshBuild30SoundEffectsEnabled",
+          "valueMap": {
+            "true": "1",
+            "false": "0"
+          }
+        },
+        "vibration": {
+          "type": "localStorage",
+          "key": "freshBuild38HapticsEnabled",
+          "valueMap": {
+            "true": "1",
+            "false": "0"
+          }
+        },
+        "textSize": {
+          "type": "localStorage",
+          "key": "freshBuild39TextSize"
+        }
+      },
+      "allowsPushState": true,
+      "pushStateNote": "uses history.pushState to make the Android back gesture close its rules/settings sheets; the bridge calls history.back() first",
+      "source": {
+        "localPath": "work/eleven-game-fresh/android-app/www",
+        "repo": "signlinkjp/eleven-game-fresh",
+        "path": "android-app/www"
+      }
+    },
+    {
+      "id": "code-duel",
+      "title": "CODE DUEL",
+      "genre": [
+        "puzzle",
+        "versus"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/code-duel.webp",
+      "iconSource": "work/diamond-code-duel/assets/app-icon/CODE_DUEL_AppIcon_1024.png",
+      "version": "1.2.2",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": true,
+      "releaseOrder": 5,
+      "popularity": 72,
+      "accent": "#2b6cff",
+      "addedAt": null,
+      "freeDays": 7,
+      "storagePrefixes": [
+        "codeDuel"
+      ],
+      "source": {
+        "localPath": "work/diamond-code-duel/www",
+        "repo": "signlinkjp/diamond-code-duel",
+        "path": "www"
+      }
+    },
+    {
+      "id": "ice-wolf",
+      "title": "ICE WOLF",
+      "genre": [
+        "3d",
+        "versus"
+      ],
+      "orientation": "landscape",
+      "entry": "index.html",
+      "icon": "icons/ice-wolf.webp",
+      "iconSource": "work/ice-wolf-game/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+      "version": "1.2.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": true,
+      "releaseOrder": 6,
+      "popularity": 80,
+      "accent": "#57c7ff",
+      "addedAt": null,
+      "freeDays": 7,
+      "storagePrefixes": [
+        "iceWolf"
+      ],
+      "source": {
+        "localPath": "work/ice-wolf-game/www",
+        "repo": "signlinkjp/ice-wolf-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "dorokei",
+      "title": "DOROKEI",
+      "genre": [
+        "versus",
+        "3d"
+      ],
+      "orientation": "auto",
+      "entry": "index.html",
+      "icon": "icons/dorokei.webp",
+      "iconSource": "work/dorokei-game/assets/dorokei-appicon-1024.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 7,
+      "popularity": 66,
+      "accent": "#8e5cff",
+      "addedAt": null,
+      "freeDays": 7,
+      "storagePrefixes": [
+        "dorokei."
+      ],
+      "source": {
+        "localPath": "work/dorokei-game/www",
+        "repo": "signlinkjp/dorokei-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "shootout",
+      "title": "SHOOTOUT 4",
+      "genre": [
+        "versus",
+        "3d"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/shootout.webp",
+      "iconSource": "work/shootout4/www/assets/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": true,
+      "releaseOrder": 8,
+      "popularity": 86,
+      "accent": "#20c997",
+      "addedAt": null,
+      "freeDays": 7,
+      "storagePrefixes": [
+        "shootout4."
+      ],
+      "source": {
+        "localPath": "work/shootout4/www",
+        "repo": "signlinkjp/shootout4-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "iai",
+      "title": "IAI!!",
+      "genre": [
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/iai.webp",
+      "iconSource": "work/iai-game/www/assets/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 9,
+      "popularity": 70,
+      "accent": "#e63946",
+      "addedAt": null,
+      "freeDays": 7,
+      "storagePrefixes": [
+        "iai"
+      ],
+      "source": {
+        "localPath": "work/iai-game/www",
+        "repo": "signlinkjp/iai-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "pento-atlas",
+      "title": "PENTO ATLAS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/pento-atlas.webp",
+      "iconSource": "work/pento-atlas/ios/PentoAtlas/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "version": "0.27.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 10,
+      "popularity": 64,
+      "accent": "#4b8f8c",
+      "addedAt": "2026-12-02T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "pento-atlas"
+      ],
+      "patches": [
+        {
+          "find": "let previewPro=false;",
+          "replace": "let previewPro=true;",
+          "why": "box free tier ships the full atlas"
+        },
+        {
+          "find": "previewPro=!!on;",
+          "replace": "previewPro=true;",
+          "why": "no way back to the FREE tier inside the box"
+        },
+        {
+          "find": "PREVIEW_BUILD?'PRO · PREVIEW':'PRO'",
+          "replace": "'PRO'",
+          "why": "no preview label on a shipped build"
+        },
+        {
+          "regex": "<button class=\"primary\" onclick=\"setPreviewPro\\(\\$\\{!previewPro\\}\\)\">[\\s\\S]*?</button>",
+          "replace": "",
+          "why": "remove the development-only PRO toggle"
+        },
+        {
+          "find": "開発プレビュー：購入ではありません。再起動で解除されます。",
+          "replace": "解放パスに含まれています。",
+          "why": "player-facing copy"
+        },
+        {
+          "find": "Development preview only. No purchase. Resets on reload.",
+          "replace": "Included with the T-maks Game Box pass.",
+          "why": "player-facing copy"
+        }
+      ],
+      "source": {
+        "localPath": "work/pento-atlas-v027/PENTO-ATLAS-v0.27.0",
+        "file": "PENTO-ATLAS-v0.27.0.html",
+        "repo": "signlinkjp/pento-atlas-game",
+        "path": "."
+      }
+    },
+    {
+      "id": "pento-dogs",
+      "title": "PENTO DOGS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/pento-dogs.webp",
+      "iconSource": "work/dog-puzzle-no021-restore/dist/icon-512.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 11,
+      "popularity": 68,
+      "accent": "#c98a4b",
+      "addedAt": null,
+      "freeDays": 7,
+      "storagePrefixes": [
+        "dog-"
+      ],
+      "source": {
+        "localPath": "work/dog-puzzle-no021-restore/dist",
+        "repo": "signlinkjp/dog-puzzle-world-game",
+        "path": "dist"
+      }
+    },
+    {
+      "id": "pento-cats",
+      "title": "PENTO CATS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/pento-cats.webp",
+      "iconSource": "work/buzz-puzzle-repo-b6/www/assets/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 12,
+      "popularity": 62,
+      "accent": "#ff8bb0",
+      "addedAt": null,
+      "freeDays": 7,
+      "storagePrefixes": [
+        "buzzpuzzle"
+      ],
+      "source": {
+        "localPath": "work/buzz-puzzle-repo-b6/www",
+        "repo": "signlinkjp/buzz-puzzle-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "tono",
+      "title": "TONO PANIC!!",
+      "genre": [
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/tono.webp",
+      "iconSource": "work/tono-panic-game/assets/img/icon-1024.png",
+      "version": "0.1.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 13,
+      "popularity": 58,
+      "accent": "#ff7a1a",
+      "addedAt": null,
+      "freeDays": 7,
+      "storagePrefixes": [
+        "tono"
+      ],
+      "source": {
+        "localPath": "work/tono-panic-game",
+        "repo": "",
+        "path": "."
+      }
+    }
+  ]
+}

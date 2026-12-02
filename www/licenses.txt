@@ -1,0 +1,25 @@
+T-maks Game Box — licenses and credits
+
+The shell (lobby, bridge, packer) is original work by T-maks (Sign Link).
+
+Included games are each original work by T-maks and keep their own notices:
+
+  LINEZAP ................ T-maks
+  Kachi Kachi Catch ...... T-maks
+  JANKeN PoN World ....... T-maks
+  ELEVEN GAME FRESH ...... T-maks
+  (further titles are added as they ship)
+
+Third-party software
+
+  Capacitor (MIT License) — github.com/ionic-team/capacitor
+  AndroidX libraries (Apache License 2.0)
+  Google Play Billing Library (Android Software Development Kit License)
+
+Fonts
+
+  Each game ships the fonts it needs; they are included under their own
+  licenses in the game folders.
+
+The whole app works offline. There is no advertising SDK and no analytics SDK.
+The only network use is the online play of the games that offer it.

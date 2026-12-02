@@ -1,0 +1,154 @@
+# T-maks Game Box
+
+One app (iOS and Android) that carries every T-maks web game: a bright 和風ポップ
+lobby, the games themselves, one monthly pass, and a thin native shell
+(orientation, back gesture, sound, vibration, billing) behind them.
+
+- package / Bundle ID: `jp.signlink.tgamesbox`
+- pass product: `jp.signlink.tgamesbox.pass` — one auto-renewable subscription on
+  both stores. Launch month ¥100, then ¥300, with the founders' price kept for
+  as long as a member stays subscribed (new members from March pay ¥300).
+  Google Play: base plan `monthly` + offer `intro-100`. App Store: introductory
+  offer, plus win-back offers and server-signed promotional offers through
+  StoreKit 2. All prices live in the stores, never in the app text.
+- targetSdk 36, minSdk 24, Java/Kotlin 21 (Capacitor 8 requirement); iOS 15+,
+  Capacitor 8.6.2 via Swift Package Manager
+- MVP free lineup: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS**
+- Day 2 queue: **JANKeN PoN World**, then CODE DUEL, ICE WOLF, DOROKEI,
+  SHOOTOUT 4, IAI!!, PENTO DOGS, PENTO CATS, TONO PANIC!!
+
+## What is in here
+
+```
+catalog/catalog.json          the one list of titles (add a game = add an entry)
+catalog/i18n/{locale}.json    hand-written lobby copy for 12 languages
+scripts/build-i18n.mjs        catalog/i18n → www/shared/i18n + www/app/i18n-data.js
+scripts/build-privacy.mjs     privacy.html → www/privacy.html (shipped, offline)
+scripts/pack-games.mjs        game repositories → www/games/{id}/  (read-only on the sources)
+scripts/check-pack.mjs        verifies what the packer produced
+www/                          the WebView app (lobby + packed games + privacy.html)
+www/shared/bridge.js          the one script inserted into every game
+www/app/                      lobby UI, entitlement rules, billing, storage
+tests/                        node --test: catalog, i18n, entitlement, store, pack, billing, iOS project
+e2e/run-e2e.mjs               real Chromium: lobby + four games + bridge rules + shots
+e2e/ios-webview.mjs           iOS WebView emulation: StoreKit paths, offers, safe area, privacy
+tools/make-ios-assets.py      icon 512 → AppIcon set (incl. 1024) + launch screen
+android/                      Capacitor 8 project (Kotlin plugins, Play Billing v8)
+ios/                          Capacitor 8 project (Swift Package Manager, StoreKit 2)
+docs/android-play.yml         signed AAB workflow (copy lives in .github/workflows)
+docs/ios-testflight.yml       archive + sign + TestFlight workflow (copy lives in .github/workflows)
+```
+
+`www/games/` and `www/build-manifest.json` are build output: `npm run pack`
+regenerates them, and `npm run check` proves them.
+
+## Everyday commands
+
+```bash
+npm ci
+npm run build:all      # build:i18n → pack → check
+npm test               # 63 unit checks
+npm run e2e            # 60 browser checks + screenshots in ../../downloads
+npm run e2e:ios        # 39 iOS WebView checks (StoreKit offers + safe area)
+npm run serve          # http://localhost:4321 for a quick look in a browser
+npx cap sync android && (cd android && ./gradlew :app:bundleRelease)
+npx cap sync ios       # then archive in Xcode, or push for the TestFlight workflow
+```
+
+Local Android builds need JDK 21 and the Android SDK with platform 36;
+`android/local.properties` points at the SDK. iOS needs a Mac with Xcode 16+;
+`npm run ios:assets` regenerates the icon and launch screen from
+`downloads/tbox-icon-512.png`.
+
+## Adding a game (the one-command path)
+
+1. Add one entry to `catalog/catalog.json`:
+
+```json
+{
+  "id": "ice-wolf",
+  "title": "ICE WOLF",
+  "genre": ["3d", "versus"],
+  "orientation": "landscape",
+  "entry": "index.html",
+  "icon": "icons/ice-wolf.webp",
+  "iconSource": "work/ice-wolf-game/ios/.../AppIcon-512@2x.png",
+  "version": "1.2.0",
+  "tier": "box",
+  "status": "coming-soon",
+  "online": true,
+  "releaseOrder": 6,
+  "popularity": 80,
+  "addedAt": null,
+  "freeDays": 7,
+  "storagePrefixes": ["iceWolf"],
+  "proSeed": [{ "type": "localStorage", "key": "iceWolfProOwned", "value": "1" }],
+  "settingsMap": { "...": "..." },
+  "source": { "localPath": "work/ice-wolf-game/www", "repo": "signlinkjp/ice-wolf-game", "path": "www" }
+}
+```
+
+2. `npm run build:icons`
+3. `npm run pack -- --game=ice-wolf --publish`
+4. `npm test && npm run e2e`
+5. `npx cap sync android` and ship a new versionCode.
+
+`addedAt` is the moment the game becomes downloadable. A game with
+`tier: "box"` is open to free users for `freeDays` (7) days — one week,
+168 hours — from `addedAt`, then falls back to one trial play, then to the
+T-maks Pass.
+
+## How the shell works
+
+- **Whole-page switching.** The lobby links to `games/{id}/index.html`; the
+  previous page (and its AudioContext) is destroyed, so sound always stops.
+- **The bridge.** The packer inserts `tgb-game.js` + `shared/bridge.js` before
+  the game's first script. The bridge namespaces unknown `localStorage` keys,
+  seeds the game's PRO flag (only in `access=pro` launches), pushes the box's
+  language/sound/BGM/vibration/text-size into the game's own storage keys,
+  guards `[hidden]`, adds the “box” edge handle, rewrites share links, and opens
+  external links outside the WebView.
+- **Compatibility plugins.** Games call `StoreKit`, `KachiAudio`,
+  `FlipHaptics` … The Android app registers plugins with exactly those names,
+  forwarding to one billing / audio / haptics implementation. Game code is
+  untouched.
+- **Android back.** `MainActivity` sends `tgamesboxBack` to JavaScript. A game
+  first closes its own sheet (via its `history.pushState` entry), then goes back
+  to the lobby; the lobby closes a sheet, then returns to Home, then exits on a
+  second press.
+- **Billing.** `www/app/billing.js` picks the store by plugin: `TGamesBoxBilling`
+  (Play Billing 8) on Android, `TGamesBoxStoreKit` (StoreKit 2) on iOS. Both sit
+  behind one interface with a device cache, so an offline launch keeps what was
+  bought; a fresh answer from the store always wins. On iOS the plugin also
+  reports introductory-offer eligibility, win-back offers (iOS 18) and the
+  promotional offers the account holds, and purchase passes the chosen offer to
+  `Product.purchase(options:)`. The browser build uses the same interface with a
+  local test provider (clearly labelled in the pass sheet).
+- **iOS shell.** `TGamesBridgeViewController` registers the StoreKit 2 and shell
+  plugins itself, so a missing class is a build error rather than a pass that
+  cannot be bought. Orientation is per game (portrait lobby, landscape games),
+  the WebView fills the screen and the lobby pads itself with
+  `env(safe-area-inset-*)`. Games keep the box tab for the way home.
+- **Privacy on the device.** `privacy.html` is copied into the bundle at build
+  time and opens in an in-app reader sheet, so the policy is readable with no
+  network on either platform.
+
+## Deliberate deviations from the design note
+
+- The box handle sits on the **middle of the left edge** instead of the top-left:
+  every game already keeps its own back/settings buttons in the corners, and
+  PENTO ATLAS/ELEVEN keep a bottom bar, so the corners and the bottom strip are
+  taken. The handle fades to 26 % after three seconds; Android's back gesture
+  remains the primary way home.
+- A `[hidden]{display:none!important}` guard is injected into every game because
+  ELEVEN's Android web build styles its sheet backdrops with `display:flex` and
+  relies on the `hidden` attribute, which made the whole app look dimmed with an
+  empty sheet.
+- PENTO ATLAS ships as its v0.27 single-file preview build; six audited,
+  declarative patches (in the catalog) turn it into a finished build: PRO on,
+  the development toggle removed, no “PREVIEW” label, player-facing copy fixed.
+- The pass price is read from Play when available and falls back to
+  ¥300/month + first month ¥100 from the catalog.
+- The packer strips web-app manifests and defuses service-worker registrations
+  in every packed copy: inside the WebView they would cache old assets across
+  app updates. The source repositories keep them for their own web builds.

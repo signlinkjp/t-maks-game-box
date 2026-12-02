@@ -1,0 +1,41 @@
+{
+  "name": "t-maks-game-box",
+  "version": "1.0.0",
+  "private": true,
+  "description": "T-maks Game Box — one app that carries every T-maks web game (iOS + Android)",
+  "type": "module",
+  "scripts": {
+    "build:icons": "python3 tools/make-icons.py",
+    "build:i18n": "node scripts/build-i18n.mjs",
+    "build:privacy": "node scripts/build-privacy.mjs",
+    "pack": "node scripts/pack-games.mjs",
+    "check": "node scripts/check-pack.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "e2e": "node e2e/run-e2e.mjs",
+    "e2e:ios": "node e2e/ios-webview.mjs",
+    "serve": "python3 -m http.server 4321 --directory www",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "ios:add": "npx cap add ios",
+    "ios:sync": "npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "ios:assets": "python3 tools/make-ios-assets.py",
+    "build:all": "npm run build:i18n && npm run build:privacy && npm run pack && npm run check"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/app": "8.0.0",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/haptics": "8.0.0",
+    "@capacitor/ios": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2",
+    "playwright": "1.65.1",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

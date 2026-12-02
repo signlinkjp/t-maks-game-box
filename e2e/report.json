@@ -1,0 +1,555 @@
+{
+  "at": "2026-12-02T02:56:41.100Z",
+  "base": "http://127.0.0.1:41435",
+  "total": 62,
+  "passed": 62,
+  "failed": 0,
+  "results": [
+    {
+      "name": "lobby boots",
+      "ok": true,
+      "detail": {
+        "games": 13
+      }
+    },
+    {
+      "name": "the lobby catalog carries the 7-day (one week) new-free window",
+      "ok": true,
+      "detail": [
+        [
+          "linezap",
+          7,
+          "2026-12-02T00:00:00+09:00"
+        ],
+        [
+          "kachi",
+          7,
+          "2026-12-02T00:00:00+09:00"
+        ],
+        [
+          "janken",
+          7,
+          null
+        ],
+        [
+          "eleven",
+          7,
+          "2026-12-02T00:00:00+09:00"
+        ],
+        [
+          "code-duel",
+          7,
+          null
+        ],
+        [
+          "ice-wolf",
+          7,
+          null
+        ],
+        [
+          "dorokei",
+          7,
+          null
+        ],
+        [
+          "shootout",
+          7,
+          null
+        ],
+        [
+          "iai",
+          7,
+          null
+        ],
+        [
+          "pento-atlas",
+          7,
+          "2026-12-02T00:00:00+09:00"
+        ],
+        [
+          "pento-dogs",
+          7,
+          null
+        ],
+        [
+          "pento-cats",
+          7,
+          null
+        ],
+        [
+          "tono",
+          7,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "free four are playable",
+      "ok": true,
+      "detail": [
+        "linezap",
+        "kachi",
+        "eleven",
+        "pento-atlas"
+      ]
+    },
+    {
+      "name": "JANKeN is in the Day 2 queue",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "free titles carry no time limit",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "lobby language is Japanese",
+      "ok": true,
+      "detail": "ja"
+    },
+    {
+      "name": "lobby has no horizontal overflow (portrait)",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "games grid lists all 13 titles",
+      "ok": true,
+      "detail": 13
+    },
+    {
+      "name": "four free badges are shown",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "lobby has no horizontal overflow (landscape)",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 844,
+        "clientWidth": 844,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "unlock sheet shows a price",
+      "ok": true,
+      "detail": "¥300/月\n初回1ヶ月 ¥100"
+    },
+    {
+      "name": "test purchase unlocks the pass",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "entitlement source is the test mode",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the pass sheet lists three promises",
+      "ok": true,
+      "detail": [
+        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "毎月自動更新・いつでも1タップで解約できます"
+      ]
+    },
+    {
+      "name": "founding-member price is promised",
+      "ok": true,
+      "detail": [
+        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "毎月自動更新・いつでも1タップで解約できます"
+      ]
+    },
+    {
+      "name": "free games are promised to stay free",
+      "ok": true,
+      "detail": [
+        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "毎月自動更新・いつでも1タップで解約できます"
+      ]
+    },
+    {
+      "name": "one-tap cancel is promised",
+      "ok": true,
+      "detail": [
+        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "毎月自動更新・いつでも1タップで解約できます"
+      ]
+    },
+    {
+      "name": "privacy.html opens inside the app",
+      "ok": true,
+      "detail": "T-maks Game Box プライバシーポリシー\n\n最終更新: 2026年12月2日 / 提供: Sign Link"
+    },
+    {
+      "name": "the privacy policy is bilingual",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the policy names both stores",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "licenses.txt opens inside the app",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "12 languages offered",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "switching to English re-renders the lobby",
+      "ok": true,
+      "detail": "Open the box. Thirteen games."
+    },
+    {
+      "name": "the three promises follow the language",
+      "ok": true,
+      "detail": "Founding member price: join by the end of February and keep the same price for as long as you stay subscribed (new members from March pay the regular price).The free games (four titles plus each new release’s first seven days) stay free with no sign-up, and you are never charged for them automatically.Renews automatically every month. Cancel anytime with one tap."
+    },
+    {
+      "name": "extra-large text keeps the lobby inside the screen",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "a 320px-wide phone has no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "the pass sheet keeps its promises and buy button on a 320px phone",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "lobby has no uncaught errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "#unlock opens the pass sheet (the game PRO path)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "linezap: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "linezap",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true,
+        "proSeeded": {
+          "entitled": true,
+          "productId": "jp.signlink.Flip10.pro",
+          "savedAt": 1796180187193
+        }
+      }
+    },
+    {
+      "name": "linezap: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "linezap: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "linezap",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true,
+        "proSeeded": {
+          "entitled": true,
+          "productId": "jp.signlink.Flip10.pro",
+          "savedAt": 1796180187193
+        }
+      }
+    },
+    {
+      "name": "linezap: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796180187193}"
+    },
+    {
+      "name": "linezap: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "linezap: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "kachi: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "kachi",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true,
+        "proSeeded": true
+      }
+    },
+    {
+      "name": "kachi: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "kachi: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "kachi",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true,
+        "proSeeded": true
+      }
+    },
+    {
+      "name": "kachi: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "{\"pro\":true,\"settings\":{\"lang\":\"ja\",\"se\":true,\"bgm\":true,\"haptics\":true,\"textSize\":\"normal\"}}"
+    },
+    {
+      "name": "kachi: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "kachi: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "eleven: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "eleven",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true,
+        "proSeeded": "1"
+      }
+    },
+    {
+      "name": "eleven: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "eleven: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "eleven",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true,
+        "proSeeded": "1"
+      }
+    },
+    {
+      "name": "eleven: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "eleven: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "eleven: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-atlas: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-atlas",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true,
+        "proSeeded": null
+      }
+    },
+    {
+      "name": "pento-atlas: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-atlas: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-atlas",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true,
+        "proSeeded": null
+      }
+    },
+    {
+      "name": "pento-atlas: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "pento-atlas: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "trial launch is not seeded with PRO",
+      "ok": true,
+      "detail": {
+        "access": "trial",
+        "pro": false,
+        "seeded": {
+          "entitled": false,
+          "productId": "jp.signlink.Flip10.pro",
+          "savedAt": 1796180200496
+        }
+      }
+    },
+    {
+      "name": "trial launch answers \"not entitled\" to the game",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "name": "unknown keys are namespaced to the game",
+      "ok": true,
+      "detail": {
+        "mapped": "{\"volume\":1}",
+        "rawHasPrefixed": true,
+        "rawHasPlain": false,
+        "namespaced": "yes",
+        "keepAfterClear": "yes",
+        "prefixedAfterClear": false
+      }
+    },
+    {
+      "name": "already-namespaced keys are left alone",
+      "ok": true,
+      "detail": {
+        "mapped": "{\"volume\":1}",
+        "rawHasPrefixed": true,
+        "rawHasPlain": false,
+        "namespaced": "yes",
+        "keepAfterClear": "yes",
+        "prefixedAfterClear": false
+      }
+    },
+    {
+      "name": "clear() only drops the game’s own unknown keys",
+      "ok": true,
+      "detail": {
+        "mapped": "{\"volume\":1}",
+        "rawHasPrefixed": true,
+        "rawHasPlain": false,
+        "namespaced": "yes",
+        "keepAfterClear": "yes",
+        "prefixedAfterClear": false
+      }
+    },
+    {
+      "name": "seven-day free-open launch runs basic mode (no PRO)",
+      "ok": true,
+      "detail": {
+        "access": "newfree",
+        "pro": false,
+        "source": "new-free"
+      }
+    },
+    {
+      "name": "seven-day free-open answers \"not entitled\"",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "name": "box language reaches the game",
+      "ok": true,
+      "detail": {
+        "lang": "en",
+        "se": false,
+        "bgm": false,
+        "haptics": false,
+        "textSize": "xlarge"
+      }
+    },
+    {
+      "name": "box sound/BGM/vibration reach the game",
+      "ok": true,
+      "detail": {
+        "lang": "en",
+        "se": false,
+        "bgm": false,
+        "haptics": false,
+        "textSize": "xlarge"
+      }
+    },
+    {
+      "name": "box text size reaches the game (xlarge → xlarge)",
+      "ok": true,
+      "detail": {
+        "lang": "en",
+        "se": false,
+        "bgm": false,
+        "haptics": false,
+        "textSize": "xlarge"
+      }
+    }
+  ]
+}

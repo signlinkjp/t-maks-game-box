@@ -1,0 +1,164 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const IOS = join(ROOT, 'ios', 'App');
+const read = (path) => readFile(path, 'utf8');
+const exists = async (path) => {
+  try { await stat(path); return true; } catch (error) { return false; }
+};
+
+const plist = await read(join(IOS, 'App', 'Info.plist'));
+const pbx = await read(join(IOS, 'App.xcodeproj', 'project.pbxproj'));
+const storeKit = await read(join(IOS, 'App', 'TGamesBoxStoreKitPlugin.swift'));
+const shell = await read(join(IOS, 'App', 'TGamesShellPlugin.swift'));
+const appDelegate = await read(join(IOS, 'App', 'AppDelegate.swift'));
+const privacyManifest = await read(join(IOS, 'App', 'PrivacyInfo.xcprivacy'));
+const packageSwift = await read(join(IOS, 'CapApp-SPM', 'Package.swift'));
+const capacitorConfig = await read(join(ROOT, 'capacitor.config.ts'));
+
+test('the iOS project exists beside the Android one', async () => {
+  assert.ok(await exists(join(IOS, 'App.xcodeproj', 'project.pbxproj')));
+  assert.ok(await exists(join(IOS, 'CapApp-SPM', 'Package.swift')));
+  assert.ok(await exists(join(ROOT, 'ios', 'capacitor-cordova-ios-plugins', 'CordovaPluginsResources.podspec')));
+});
+
+test('the Capacitor version matches the other iOS apps', async () => {
+  assert.match(packageSwift, /capacitor-swift-pm\.git", exact: "8\.6\.2"/);
+  assert.match(packageSwift, /\.iOS\(\.v15\)/);
+  const pkg = JSON.parse(await read(join(ROOT, 'package.json')));
+  assert.equal(pkg.dependencies['@capacitor/ios'], '8.6.2');
+});
+
+test('bundle id, display name and orientation are the box ones', () => {
+  assert.match(pbx, /PRODUCT_BUNDLE_IDENTIFIER = jp\.signlink\.tgamesbox;/);
+  assert.match(plist, /<key>CFBundleDisplayName<\/key>\s*<string>T-maks Game Box<\/string>/);
+  assert.match(plist, /<key>UISupportedInterfaceOrientations<\/key>[\s\S]*UIInterfaceOrientationPortrait[\s\S]*UIInterfaceOrientationLandscapeLeft[\s\S]*UIInterfaceOrientationLandscapeRight/);
+  assert.match(plist, /<key>UIRequiresFullScreen<\/key>\s*<true\/>/);
+  assert.match(plist, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/);
+  assert.match(plist, /<key>UIRequiredDeviceCapabilities<\/key>[\s\S]*<string>arm64<\/string>/);
+});
+
+test('the iOS WebView uses https://localhost and the box safe-area setup', () => {
+  assert.match(capacitorConfig, /appId: 'jp\.signlink\.tgamesbox'/);
+  assert.match(capacitorConfig, /iosScheme: 'https'/);
+  assert.match(capacitorConfig, /contentInset: 'never'/);
+  assert.match(capacitorConfig, /hostname: 'localhost'/);
+});
+
+test('the StoreKit 2 plugin is in the app target and registered in the bridge', () => {
+  assert.match(pbx, /TGamesBoxStoreKitPlugin\.swift in Sources/);
+  assert.match(pbx, /TGamesShellPlugin\.swift in Sources/);
+  assert.match(pbx, /PrivacyInfo\.xcprivacy in Resources/);
+  assert.match(appDelegate, /registerPluginInstance\(TGamesBoxStoreKitPlugin\(\)\)/);
+  assert.match(appDelegate, /registerPluginInstance\(TGamesShellPlugin\(\)\)/);
+  assert.match(storeKit, /jsName = "TGamesBoxStoreKit"/);
+});
+
+test('the plugin implements purchase, restore and current entitlements', () => {
+  assert.match(storeKit, /Transaction\.currentEntitlements/);
+  assert.match(storeKit, /try await AppStore\.sync\(\)/);
+  assert.match(storeKit, /try await product\.purchase\(options: options\)/);
+  assert.match(storeKit, /case \.verified\(let transaction\)/);
+  assert.match(storeKit, /await transaction\.finish\(\)/);
+  assert.match(storeKit, /Transaction\.updates/);
+  assert.match(storeKit, /jp\.signlink\.tgamesbox\.pass/);
+});
+
+test('StoreKit 2 offers are supported: introductory, win-back and promotional', () => {
+  assert.match(storeKit, /isEligibleForIntroOffer/);
+  assert.match(storeKit, /introductoryOffer/);
+  assert.match(storeKit, /#available\(iOS 18\.0, \*\)/);
+  assert.match(storeKit, /eligibleWinBackOfferIDs/);
+  assert.match(storeKit, /\.winBackOffer\(/);
+  assert.match(storeKit, /\.promotionalOffer\(/);
+  assert.match(storeKit, /\.appAccountToken\(/);
+  assert.match(storeKit, /subscriptionGroupID/);
+});
+
+test('the games\' own plugin names resolve on iOS too', () => {
+  const flat = (storeKit + shell).replace(/\s+/g, ' ');
+  for (const name of ['StoreKit', 'IceWolfStoreKit', 'ElevenProBilling', 'KachiAudio', 'FlipHaptics', 'KachiHaptics', 'TGamesShell']) {
+    const declared = flat.includes(`jsName = "${name}"`) || flat.includes(`jsName: String { "${name}" }`);
+    assert.ok(declared, `${name} plugin`);
+  }
+  assert.match(appDelegate, /registerPluginInstance\(StoreKitCompatPlugin\(\)\)/);
+  assert.match(appDelegate, /registerPluginInstance\(FlipHapticsCompatPlugin\(\)\)/);
+});
+
+test('the AppIcon set carries every size including 1024', async () => {
+  const dir = join(IOS, 'App', 'Assets.xcassets', 'AppIcon.appiconset');
+  const contents = JSON.parse(await read(join(dir, 'Contents.json')));
+  const sizes = contents.images.map((image) => `${image.size}@${image.scale}`);
+  for (const expected of ['20x20@2x', '29x29@3x', '40x40@3x', '60x60@3x', '76x76@2x', '83.5x83.5@2x', '1024x1024@1x']) {
+    assert.ok(sizes.includes(expected), `${expected} is in the catalog`);
+  }
+  for (const image of contents.images) {
+    const file = join(dir, image.filename);
+    assert.ok(await exists(file), `${image.filename} exists`);
+  }
+  const png = await readFile(join(dir, 'AppIcon-1024.png'));
+  assert.equal(png.readUInt32BE(16), 1024, 'the marketing icon is 1024 wide');
+  assert.equal(png.readUInt32BE(20), 1024, 'the marketing icon is 1024 tall');
+  assert.equal(png[25], 2, 'RGB, no alpha channel (App Store requirement)');
+});
+
+test('the launch screen uses the box icon on brand gold', async () => {
+  const dir = join(IOS, 'App', 'Assets.xcassets', 'Splash.imageset');
+  const contents = JSON.parse(await read(join(dir, 'Contents.json')));
+  assert.equal(contents.images.length, 3);
+  for (const image of contents.images) assert.ok(await exists(join(dir, image.filename)));
+});
+
+test('the privacy manifest declares no tracking and the UserDefaults reason', () => {
+  assert.match(privacyManifest, /<key>NSPrivacyTracking<\/key>\s*<false\/>/);
+  assert.match(privacyManifest, /NSPrivacyAccessedAPICategoryUserDefaults/);
+  assert.match(privacyManifest, /CA92\.1/);
+});
+
+test('privacy.html ships inside the bundle, in both languages and for both stores', async () => {
+  const root = await read(join(ROOT, 'privacy.html'));
+  const shipped = await read(join(ROOT, 'www', 'privacy.html'));
+  assert.equal(shipped, root, 'www/privacy.html mirrors the policy');
+  assert.match(root, /プライバシーポリシー/);
+  assert.match(root, /Privacy Policy/);
+  assert.match(root, /App Store/);
+  assert.match(root, /Google Play/);
+});
+
+test('the lobby opens the policy and the licenses inside the app', async () => {
+  const lobby = await read(join(ROOT, 'www', 'app', 'lobby.js'));
+  assert.match(lobby, /href="privacy\.html" data-reader="privacy"/);
+  assert.match(lobby, /href="licenses\.txt" data-reader="licenses"/);
+  assert.match(lobby, /openReader\(/);
+  const html = await read(join(ROOT, 'www', 'index.html'));
+  assert.match(html, /id="sheet-reader"/);
+  assert.match(html, /id="reader-frame"/);
+});
+
+test('the TestFlight workflow matches the documented copy and uses the 3-part key', async () => {
+  const doc = await read(join(ROOT, 'docs', 'ios-testflight.yml'));
+  const workflow = await read(join(ROOT, '.github', 'workflows', 'ios-testflight.yml'));
+  assert.ok(workflow.endsWith(doc), 'the workflow is the documented file plus its header');
+  assert.match(doc, /APP_STORE_CONNECT_KEY_ID/);
+  assert.match(doc, /APP_STORE_CONNECT_ISSUER_ID/);
+  assert.match(doc, /APP_STORE_CONNECT_PRIVATE_KEY/);
+  assert.match(doc, /xcrun agvtool new-version -all/);
+  assert.match(doc, /xcodebuild[^]*archive/);
+  assert.match(doc, /-exportArchive/);
+  assert.match(doc, /altool --upload-app/);
+  assert.match(doc, /CODE_SIGN_STYLE=Manual/);
+  assert.match(doc, /IOS_PROVISIONING_PROFILE_BASE64/);
+  assert.match(doc, /macos-15/);
+});
+
+test('the billing layer picks the store by plugin, not by a user agent', async () => {
+  const billing = await read(join(ROOT, 'www', 'app', 'billing.js'));
+  assert.match(billing, /plugins\.TGamesBoxBilling/);
+  assert.match(billing, /plugins\.TGamesBoxStoreKit/);
+  assert.match(billing, /type === 'winBack'/);
+  assert.match(billing, /promotionalOffer/);
+});

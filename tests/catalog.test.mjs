@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const WORKSPACE = resolve(ROOT, '..', '..');
+const catalog = JSON.parse(await readFile(join(ROOT, 'catalog/catalog.json'), 'utf8'));
+
+test('app identity is the settled one', () => {
+  assert.equal(catalog.app.id, 'jp.signlink.tgamesbox');
+  assert.equal(catalog.app.name, 'T-maks Game Box');
+  assert.equal(catalog.app.passProductId, 'jp.signlink.tgamesbox.pass');
+  assert.equal(catalog.app.basePlanId, 'monthly');
+  assert.equal(catalog.app.introOfferId, 'intro-100');
+  assert.equal(catalog.app.price.monthlyJpy, 300);
+  assert.equal(catalog.app.price.introJpy, 100);
+  assert.equal(catalog.app.price.introMonths, 1);
+  assert.equal(catalog.app.price.currency, 'JPY');
+  assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
+});
+
+test('the catalog carries all thirteen titles with unique ids', () => {
+  assert.equal(catalog.games.length, 13);
+  const ids = catalog.games.map((game) => game.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const game of catalog.games) {
+    assert.ok(game.title, `${game.id} needs a title`);
+    assert.ok(game.icon, `${game.id} needs an icon`);
+    assert.ok(['portrait', 'landscape', 'auto'].includes(game.orientation), `${game.id} orientation`);
+    assert.ok(['free', 'box'].includes(game.tier), `${game.id} tier`);
+    assert.ok(['playable', 'coming-soon'].includes(game.status), `${game.id} status`);
+  }
+});
+
+test('the free four are ELEVEN, Kachi, LINEZAP and PENTO ATLAS', () => {
+  const free = catalog.games.filter((game) => game.tier === 'free').map((game) => game.id).sort();
+  assert.deepEqual(free, ['eleven', 'kachi', 'linezap', 'pento-atlas']);
+  for (const game of catalog.games.filter((g) => g.tier === 'free')) {
+    assert.equal(game.status, 'playable', `${game.id} must be playable`);
+  }
+});
+
+test('JANKeN moved to the Day 2 queue', () => {
+  const janken = catalog.games.find((game) => game.id === 'janken');
+  assert.equal(janken.status, 'coming-soon');
+  assert.equal(janken.tier, 'box');
+});
+
+test('every title carries the 7-day free window metadata', () => {
+  for (const game of catalog.games) {
+    assert.equal(game.freeDays, 7, `${game.id} freeDays`);
+    assert.ok(Object.prototype.hasOwnProperty.call(game, 'addedAt'), `${game.id} addedAt`);
+    if (game.status === 'coming-soon') assert.equal(game.addedAt, null, `${game.id} is not added yet`);
+    else assert.ok(Number.isFinite(Date.parse(game.addedAt)), `${game.id} addedAt parses`);
+  }
+});
+
+test('playable titles have a real source that exists', async () => {
+  for (const game of catalog.games.filter((g) => g.status === 'playable')) {
+    assert.ok(game.source && game.source.localPath, `${game.id} source`);
+    const dir = resolve(WORKSPACE, game.source.localPath);
+    const info = await stat(dir).catch(() => null);
+    assert.ok(info && info.isDirectory(), `${game.id} source folder ${game.source.localPath}`);
+    if (game.source.file) {
+      const file = await stat(join(dir, game.source.file)).catch(() => null);
+      assert.ok(file && file.isFile(), `${game.id} single-file source`);
+    }
+  }
+});
+
+test('THE PRO seeds match each game\'s own storage format', () => {
+  const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
+  const linezap = byId.linezap.proSeed[0];
+  assert.equal(linezap.key, 'flip10.pro.v1');
+  assert.equal(linezap.value.productId, 'jp.signlink.Flip10.pro');
+  assert.equal(linezap.value.entitled, true);
+
+  const kachi = byId.kachi.proSeed[0];
+  assert.equal(kachi.key, 'kachi.b1.v1');
+  assert.equal(kachi.path, 'pro');
+  assert.equal(kachi.value, true);
+
+  const eleven = byId.eleven.proSeed[0];
+  assert.deepEqual(eleven, { type: 'localStorage', key: 'elevenProEntitled', value: '1' });
+});
+
+test('the 12 locales are the ones the games already speak', () => {
+  assert.deepEqual(catalog.locales, ['ja', 'en', 'ko', 'zh-Hans', 'zh-Hant', 'es', 'fr', 'de', 'pt', 'it', 'hi', 'id']);
+  assert.equal(catalog.defaultLocale, 'ja');
+  assert.equal(catalog.fallbackLocale, 'en');
+});
+
+test('PENTO ATLAS packs the 0.27 single-file build with audited patches', () => {
+  const pento = catalog.games.find((game) => game.id === 'pento-atlas');
+  assert.equal(pento.version, '0.27.0');
+  assert.match(pento.source.localPath, /pento-atlas-v027/);
+  assert.equal(pento.source.file, 'PENTO-ATLAS-v0.27.0.html');
+  assert.ok(Array.isArray(pento.patches) && pento.patches.length >= 4, 'patches are declared in the catalog');
+  for (const patch of pento.patches) {
+    assert.ok(patch.why, 'every patch says why');
+    assert.ok(patch.find || patch.regex, 'every patch has a matcher');
+  }
+});

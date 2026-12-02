@@ -1,0 +1,261 @@
+# T-maks Game Box — iOS TestFlight build (template)
+#
+# Copy this file to .github/workflows/ios-testflight.yml (the copy in this repo
+# is already identical). It archives the Capacitor app, signs it, and uploads
+# the IPA to TestFlight. Nothing here runs on a developer machine; the phone only
+# needs GitHub.
+#
+# Secrets to create once (Settings → Secrets and variables → Actions):
+#   APP_STORE_CONNECT_KEY_ID        App Store Connect → Users and Access → Integrations
+#                                   → Team Keys → Key ID
+#   APP_STORE_CONNECT_ISSUER_ID     the Issuer ID on the same page
+#   APP_STORE_CONNECT_PRIVATE_KEY   the whole AuthKey_XXX.p8 file, paste as-is
+#   IOS_TEAM_ID                     Apple Developer team ID (10 characters)
+#   IOS_DIST_CERT_P12_BASE64        base64 -w0 distribution.p12 (Apple Distribution)
+#   IOS_DIST_CERT_PASSWORD          password of that .p12
+#   IOS_PROVISIONING_PROFILE_BASE64 base64 -w0 T-maks_Game_Box.mobileprovision
+#                                   (App Store distribution profile for the bundle ID)
+#   IOS_PROVISIONING_PROFILE_NAME   the profile's name exactly as in the portal
+#   GAMES_TOKEN                     optional fine-grained PAT if the game
+#                                   repositories stay private; the packer clones
+#                                   them when the checkout has no work/ folder
+#
+# Signing
+#   manual (default)   uses the distribution certificate + profile above.
+#   automatic          asks Xcode to create/refresh the profile with the App
+#                      Store Connect API key (`-allowProvisioningUpdates`).
+#
+# Build number
+#   ${{ github.run_number }} + 100, or the workflow_dispatch input. The marketing
+#   version stays 1.0.0 and is bumped with a tag later.
+#
+# Branch: pushing to main publishes a new TestFlight build; a tag v* builds the
+# same app without uploading (useful to check signing without a review email).
+
+name: iOS TestFlight
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "www/**"
+      - "catalog/**"
+      - "ios/**"
+      - "scripts/**"
+      - "privacy.html"
+      - ".github/workflows/ios-testflight.yml"
+  workflow_dispatch:
+    inputs:
+      signing:
+        description: Signing style
+        type: choice
+        options: [manual, automatic]
+        default: manual
+      build_number:
+        description: Build number (empty = run number + 100)
+        required: false
+      upload:
+        description: Upload to TestFlight
+        type: choice
+        options: ["yes", "no"]
+        default: "yes"
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      SCHEME: App
+      PROJECT: ios/App/App.xcodeproj
+      BUNDLE_ID: jp.signlink.tgamesbox
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the box (i18n + privacy + pack + check)
+        run: npm run build:all
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Capacitor sync
+        run: npx cap sync ios
+
+      - name: Show the Xcode project
+        run: xcodebuild -list -project "$PROJECT"
+
+      - name: Version
+        run: |
+          set -euo pipefail
+          CODE="${{ github.event_name == 'workflow_dispatch' && inputs.build_number || '' }}"
+          if [ -z "$CODE" ]; then CODE=$((100 + GITHUB_RUN_NUMBER)); fi
+          echo "BUILD_NUMBER=$CODE" >> "$GITHUB_ENV"
+          echo "building $SCHEME build $CODE"
+          cd ios/App
+          xcrun agvtool new-marketing-version 1.0.0
+          xcrun agvtool new-version -all "$CODE"
+
+      - name: Write the App Store Connect key
+        env:
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          KEY_DIR="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$KEY_DIR"
+          printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY_DIR/AuthKey_${{ secrets.APP_STORE_CONNECT_KEY_ID }}.p8"
+          chmod 600 "$KEY_DIR/AuthKey_${{ secrets.APP_STORE_CONNECT_KEY_ID }}.p8"
+          echo "ASC_KEY_PATH=$KEY_DIR/AuthKey_${{ secrets.APP_STORE_CONNECT_KEY_ID }}.p8" >> "$GITHUB_ENV"
+
+      - name: Install the distribution certificate
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.signing == 'manual' }}
+        env:
+          IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${IOS_DIST_CERT_P12_BASE64:-}" ]; then
+            echo "IOS_DIST_CERT_P12_BASE64 is not set — automatic signing needs no certificate import."
+            exit 0
+          fi
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          echo "$IOS_DIST_CERT_P12_BASE64" | base64 -d > "$RUNNER_TEMP/distribution.p12"
+          security import "$RUNNER_TEMP/distribution.p12" -k "$KEYCHAIN" -P "$IOS_DIST_CERT_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          echo "SIGNING_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+
+      - name: Install the provisioning profile
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.signing == 'manual' }}
+        env:
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${IOS_PROVISIONING_PROFILE_BASE64:-}" ]; then
+            echo "IOS_PROVISIONING_PROFILE_BASE64 is not set — Xcode will manage the profile."
+            exit 0
+          fi
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 -d > "$RUNNER_TEMP/profile.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$RUNNER_TEMP/profile.plist")
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          echo "PROFILE_UUID=$UUID" >> "$GITHUB_ENV"
+
+      - name: Archive
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_PROVISIONING_PROFILE_NAME: ${{ secrets.IOS_PROVISIONING_PROFILE_NAME }}
+        run: |
+          set -euo pipefail
+          SIGNING="${{ github.event_name == 'workflow_dispatch' && inputs.signing || 'manual' }}"
+          if [ "$SIGNING" = "automatic" ]; then
+            xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -archivePath "$RUNNER_TEMP/T-maksGameBox.xcarchive" \
+              DEVELOPMENT_TEAM="$IOS_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$ASC_KEY_PATH" \
+              -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+              -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+              archive
+          else
+            xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -archivePath "$RUNNER_TEMP/T-maksGameBox.xcarchive" \
+              DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
+              CODE_SIGN_STYLE=Manual \
+              CODE_SIGN_IDENTITY="Apple Distribution" \
+              PROVISIONING_PROFILE_SPECIFIER="$IOS_PROVISIONING_PROFILE_NAME" \
+              OTHER_CODE_SIGN_FLAGS="--keychain $SIGNING_KEYCHAIN" \
+              archive
+          fi
+
+      - name: Export options
+        run: |
+          set -euo pipefail
+          SIGNING="${{ github.event_name == 'workflow_dispatch' && inputs.signing || 'manual' }}"
+          STYLE="manual"
+          if [ "$SIGNING" = "automatic" ]; then STYLE="automatic"; fi
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>signingStyle</key><string>$STYLE</string>
+            <key>teamID</key><string>${{ secrets.IOS_TEAM_ID }}</string>
+            <key>uploadSymbols</key><true/>
+            <key>destination</key><string>export</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>$BUNDLE_ID</key><string>${{ secrets.IOS_PROVISIONING_PROFILE_NAME }}</string>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+
+      - name: Export the IPA
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ipa"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/T-maksGameBox.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/ipa" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+          ls -lh "$RUNNER_TEMP/ipa"
+
+      - name: Upload to TestFlight
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload == 'yes' || github.event_name != 'workflow_dispatch' }}
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          IPA=$(ls "$RUNNER_TEMP"/ipa/*.ipa | head -1)
+          echo "uploading $IPA"
+          xcrun altool --upload-app --type ios --file "$IPA" \
+            --apiKey "$APP_STORE_CONNECT_KEY_ID" \
+            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID" \
+            --verbose
+
+      - name: Keep the IPA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: t-maks-game-box-ipa
+          path: ${{ runner.temp }}/ipa/*.ipa
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Clean up the keychain
+        if: always()
+        run: |
+          if [ -n "${SIGNING_KEYCHAIN:-}" ]; then
+            security delete-keychain "$SIGNING_KEYCHAIN" || true
+          fi

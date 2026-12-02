@@ -1,0 +1,733 @@
+/* ===========================================================================
+ * T-maks Game Box — bridge (games/{id}/index.html loads this first)
+ *
+ * Runs as a classic script in <head>, before any game module, so that:
+ *   1. localStorage keys that are not already namespaced get "{gameId}:" added
+ *   2. the game's PRO flag is written (in the box every game is PRO)
+ *   3. the box settings (language / sound / BGM / vibration / text size) are
+ *      pushed into the game's own storage keys
+ *   4. a small "box" tab is added so the player can always get back
+ *   5. share links point at the box, not at the game's old store page
+ *   6. window.TGamesBox exists for games that want it
+ *
+ * The game's own files are never edited — this is the only insert.
+ * =========================================================================== */
+(function () {
+  'use strict';
+
+  var CONFIG = window.__TGB_GAME__ || {};
+  var script = document.currentScript;
+  var gameId = CONFIG.id || (script && script.getAttribute('data-game')) || '';
+  if (!gameId) {
+    var path = String(location.pathname || '');
+    var match = path.match(/games\/([^/]+)\//);
+    gameId = match ? match[1] : 'unknown';
+  }
+
+  var nativePlatform = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  var MODE = nativePlatform ? 'native' : 'web';
+
+  var BACK_LABEL = {
+    ja: '箱に戻る', en: 'Back to box', ko: '상자로', 'zh-Hans': '返回箱子', 'zh-Hant': '返回箱子',
+    es: 'Al cofre', fr: 'Retour au coffre', de: 'Zurück zur Truhe', pt: 'Voltar ao baú',
+    it: 'Torna allo scrigno', hi: 'डिब्बे पर लौटें', id: 'Kembali ke peti'
+  };
+  var LOBBY_STORE_URL = (CONFIG.app && CONFIG.app.storeUrl) || 'https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox';
+
+  // ---------------------------------------------------------------- storage
+
+  var rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (error) { rawStorage = null; }
+
+  var prefixes = (CONFIG.storagePrefixes || []).slice();
+  var ownPrefix = gameId + ':';
+
+  function isNamespaced(key) {
+    if (!key) return false;
+    if (key.indexOf('tgb.') === 0) return true;
+    if (key.indexOf(ownPrefix) === 0) return true;
+    for (var i = 0; i < prefixes.length; i++) {
+      if (key.indexOf(prefixes[i]) === 0) return true;
+    }
+    return false;
+  }
+
+  function mapKey(key) {
+    key = String(key);
+    return isNamespaced(key) ? key : ownPrefix + key;
+  }
+
+  var storage = rawStorage;
+
+  if (rawStorage) {
+    var shim = {
+      getItem: function (key) { return rawStorage.getItem(mapKey(key)); },
+      setItem: function (key, value) {
+        try {
+          rawStorage.setItem(mapKey(key), String(value));
+          warnIfHeavy();
+        } catch (error) {
+          notify('tgamesbox:storageFull', { key: String(key) });
+          throw error;
+        }
+      },
+      removeItem: function (key) { rawStorage.removeItem(mapKey(key)); },
+      clear: function () {
+        // Only the keys this bridge created. A game's own namespaced data and the
+        // box's PRO seeds are left alone so a "reset" can never lock the box.
+        var doomed = [];
+        for (var i = 0; i < rawStorage.length; i++) {
+          var key = rawStorage.key(i);
+          if (key && key.indexOf(ownPrefix) === 0) doomed.push(key);
+        }
+        doomed.forEach(function (key) { rawStorage.removeItem(key); });
+      },
+      key: function (index) { return rawStorage.key(index); }
+    };
+    Object.defineProperty(shim, 'length', { get: function () { return rawStorage.length; } });
+    try {
+      Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return shim; } });
+      storage = shim;
+    } catch (error) {
+      storage = rawStorage; // extremely old WebView: run without the guard
+    }
+  }
+
+  var heavyReported = false;
+  function warnIfHeavy() {
+    if (!rawStorage || heavyReported) return;
+    try {
+      var bytes = 0;
+      for (var i = 0; i < rawStorage.length; i++) {
+        var key = rawStorage.key(i) || '';
+        var value = rawStorage.getItem(key) || '';
+        bytes += (key.length + value.length) * 2;
+      }
+      if (bytes > 1.5 * 1024 * 1024) {
+        heavyReported = true;
+        log('storageHeavy', { bytes: bytes });
+        if (window.console && console.warn) console.warn('[T-maks Game Box] localStorage is above 1.5MB:', bytes);
+      }
+    } catch (error) { /* measuring must never break a game */ }
+  }
+
+  // -------------------------------------------------------------- utilities
+
+  function readJson(key) {
+    try {
+      var text = rawStorage ? rawStorage.getItem(key) : null;
+      return text ? JSON.parse(text) : null;
+    } catch (error) { return null; }
+  }
+
+  function writeJson(key, value) {
+    try {
+      if (rawStorage) rawStorage.setItem(key, JSON.stringify(value));
+    } catch (error) { /* quota: the game keeps running on its in-memory copy */ }
+  }
+
+  function setByPath(target, path, value) {
+    if (!path) return value;
+    var parts = String(path).split('.');
+    var node = target;
+    for (var i = 0; i < parts.length - 1; i++) {
+      var part = parts[i];
+      if (!node[part] || typeof node[part] !== 'object') node[part] = {};
+      node = node[part];
+    }
+    node[parts[parts.length - 1]] = value;
+    return target;
+  }
+
+  function mapValue(value, valueMap) {
+    if (!valueMap) return value;
+    var key = String(value);
+    return Object.prototype.hasOwnProperty.call(valueMap, key) ? valueMap[key] : value;
+  }
+
+  // ------------------------------------------------------------ box settings
+
+  var SETTINGS_KEY = 'tgb.settings.v1';
+
+  function boxSettings() {
+    return readJson(SETTINGS_KEY) || null;
+  }
+
+  var settings = boxSettings() || { language: '', sound: true, bgm: true, vibration: true, textSize: 'standard' };
+
+  // ------------------------------------------------------------- PRO seeding
+  // Written before the game's modules run: the game sees "already owned".
+  // A game opened as a 5-day free-open or a one-play trial must NOT be seeded,
+  // so it runs its own basic mode instead of the full PRO one.
+
+  var access = 'pro';
+  try {
+    var params = new URLSearchParams(location.search || '');
+    var requested = params.get('access');
+    if (requested === 'trial' || requested === 'newfree') access = requested;
+  } catch (error) { access = 'pro'; }
+  var seedPro = access === 'pro';
+
+  if (seedPro) {
+    (CONFIG.proSeed || []).forEach(function (seed) {
+      if (!seed || !seed.key) return;
+      try {
+        if (seed.type === 'localStorage') {
+          rawStorage && rawStorage.setItem(seed.key, String(seed.value));
+        } else if (seed.type === 'localStorage-json') {
+          var current = readJson(seed.key) || {};
+          var next = seed.path ? setByPath(current, seed.path, seed.value) : seed.value;
+          writeJson(seed.key, next);
+        }
+      } catch (error) { log('proSeedFailed', { key: seed.key }); }
+    });
+  }
+
+  // ------------------------------------------------------- settings seeding
+
+  function applySettings() {
+    if (!rawStorage || !boxSettings()) return; // no box settings yet: leave the game as it is
+    var map = CONFIG.settingsMap || {};
+    Object.keys(map).forEach(function (name) {
+      var target = map[name];
+      if (!target || !target.key) return;
+      var value = settings[name];
+      if (value === undefined || value === null) return;
+      value = mapValue(value, target.valueMap);
+      try {
+        if (target.type === 'localStorage') {
+          rawStorage.setItem(target.key, String(value));
+        } else {
+          var current = readJson(target.key) || {};
+          var next = target.path ? setByPath(current, target.path, value) : value;
+          writeJson(target.key, next);
+        }
+      } catch (error) { /* a locked storage must not stop the game */ }
+    });
+  }
+
+  applySettings();
+
+  // --------------------------------------------------- compatibility plugins
+  // In the browser (web preview / E2E) there is no Capacitor runtime, and the
+  // games check for their native plugin before using it. These shims answer with
+  // the box's truth: PRO is owned, audio falls back to the game's Web Audio.
+
+  function installShims() {
+    var cap = window.Capacitor;
+    if (!cap) {
+      cap = {};
+      window.Capacitor = cap;
+    }
+    if (typeof cap.isNativePlatform !== 'function') cap.isNativePlatform = function () { return false; };
+    if (typeof cap.getPlatform !== 'function') cap.getPlatform = function () { return 'web'; };
+    if (!cap.Plugins) cap.Plugins = {};
+    var plugins = cap.Plugins;
+
+    function define(name, api) {
+      if (!plugins[name]) plugins[name] = api;
+    }
+
+    var product = function (id) {
+      return {
+        id: id,
+        productId: id,
+        displayPrice: '¥300',
+        displayName: 'PRO',
+        description: 'PRO (unlocked in the box)',
+        price: 300,
+        currencyCode: 'JPY'
+      };
+    };
+
+    var storeKit = {
+      getProducts: function (options) {
+        var ids = (options && options.ids) || [];
+        return Promise.resolve({ products: ids.map(product) });
+      },
+      entitlement: function () { return Promise.resolve({ entitled: seedPro, available: true, source: seedPro ? 'box' : 'none' }); },
+      purchase: function () {
+        if (seedPro) return Promise.resolve({ status: 'purchased', entitled: true, verified: true });
+        deferUnlock();
+        return Promise.resolve({ status: 'box', entitled: false, verified: false, reason: 'box' });
+      },
+      restore: function () {
+        if (seedPro) return Promise.resolve({ entitled: true, verified: true, restored: 1 });
+        deferUnlock();
+        return Promise.resolve({ entitled: false, verified: false, restored: 0 });
+      }
+    };
+    define('StoreKit', storeKit);
+    define('IceWolfStoreKit', {
+      proStatus: function () { return Promise.resolve({ pro: seedPro, entitled: seedPro, source: seedPro ? 'box' : 'none' }); },
+      purchase: function () {
+        if (seedPro) return Promise.resolve({ status: 'purchased', verified: true, pro: true });
+        deferUnlock();
+        return Promise.resolve({ status: 'box', verified: false, pro: false });
+      },
+      restore: function () { return Promise.resolve({ verified: seedPro, pro: seedPro }); }
+    });
+    define('ElevenProBilling', {
+      purchase: function () {
+        if (seedPro) return Promise.resolve({ verified: true });
+        deferUnlock();
+        return Promise.resolve({ verified: false, reason: 'box' });
+      },
+      restore: function () { return Promise.resolve({ verified: seedPro, restored: seedPro ? 1 : 0 }); },
+      status: function () { return Promise.resolve({ verified: seedPro, entitled: seedPro }); }
+    });
+
+    var audio = {
+      activate: function () { return Promise.resolve({ ok: true, active: true }); },
+      status: function () { return Promise.resolve({ ok: true, active: true }); },
+      // Returning ok:false makes the game keep using its own Web Audio voices,
+      // which is the better audio path in a browser anyway.
+      playVoice: function () { return Promise.resolve({ ok: false }); },
+      stopVoice: function () { return Promise.resolve({ ok: true }); },
+      preloadVoices: function () { return Promise.resolve({ ok: true, loaded: 0 }); },
+      stopAll: function () { return Promise.resolve({ ok: true }); }
+    };
+    ['KachiAudio', 'JankenAudio', 'ShootoutAudio', 'BuzzAudio', 'IceWolfAudio'].forEach(function (name) { define(name, audio); });
+
+    var buzz = function (ms) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (error) { /* ignore */ }
+      return Promise.resolve({ ok: true });
+    };
+    define('KachiHaptics', {
+      impact: function (options) { return buzz(options && options.style === 'heavy' ? 30 : 12); },
+      success: function () { return buzz([12, 40, 18]); },
+      warning: function () { return buzz([24, 60, 24]); }
+    });
+    define('FlipHaptics', {
+      haptic: function (options) {
+        var kind = (options && options.kind) || 'light';
+        return buzz(kind === 'error' ? [40, 60, 40] : kind === 'success' ? 30 : kind === 'heavy' ? 45 : 15);
+      }
+    });
+    define('Haptics', {
+      impact: function () { return buzz(12); },
+      notification: function () { return buzz(20); },
+      vibrate: function () { return buzz(15); }
+    });
+    define('TGamesBoxBilling', {
+      entitlement: function () { return Promise.resolve({ pro: entitlement.pro, source: entitlement.source }); },
+      getProducts: function (options) { return Promise.resolve({ products: [product((options && options.ids && options.ids[0]) || 'jp.signlink.tgamesbox.unlock')] }); },
+      purchase: function () { return Promise.resolve({ status: 'unavailable', pro: entitlement.pro, source: entitlement.source }); },
+      restore: function () { return Promise.resolve({ pro: entitlement.pro, source: entitlement.source }); }
+    });
+    // @capacitor/app is in the build; in a plain browser the game still expects
+    // an object it can call addListener on.
+    define('App', {
+      addListener: function () { return { remove: function () {} }; },
+      removeAllListeners: function () { return Promise.resolve(); },
+      exitApp: function () { return Promise.resolve(); }
+    });
+    define('TGamesShell', {
+      setOrientation: function () { return Promise.resolve({ orientation: (CONFIG.orientation || 'portrait') }); },
+      setKeepAwake: function () { return Promise.resolve({ keepAwake: true }); },
+      setImmersive: function () { return Promise.resolve({ immersive: false }); },
+      openExternal: function (options) {
+        if (options && options.url) window.open(options.url, '_blank', 'noopener');
+        return Promise.resolve({ ok: true });
+      },
+      exitApp: function () { return Promise.resolve({ ok: true }); },
+      stopAllAudio: function () { return Promise.resolve({ ok: true }); }
+    });
+  }
+
+  if (MODE === 'web') installShims();
+
+  // ------------------------------------------------------------ entitlement
+
+  var entitlement = {
+    pro: seedPro,
+    source: seedPro ? 'box' : (access === 'newfree' ? 'new-free' : 'trial'),
+    access: access
+  };
+
+  // ---------------------------------------------------------------- events
+
+  var listeners = {};
+
+  function on(event, fn) {
+    if (typeof fn !== 'function') return function () {};
+    (listeners[event] || (listeners[event] = [])).push(fn);
+    return function () { off(event, fn); };
+  }
+
+  function off(event, fn) {
+    var list = listeners[event];
+    if (!list) return;
+    var index = list.indexOf(fn);
+    if (index >= 0) list.splice(index, 1);
+  }
+
+  function emit(event, payload) {
+    (listeners[event] || []).slice().forEach(function (fn) {
+      try { fn(payload); } catch (error) { /* one listener must not stop the rest */ }
+    });
+    notify('tgamesbox:' + event, payload);
+  }
+
+  function notify(name, detail) {
+    try { window.dispatchEvent(new CustomEvent(name, { detail: detail || {} })); } catch (error) { /* old WebView */ }
+  }
+
+  // ---------------------------------------------------------------- records
+
+  var RECORDS_KEY = 'tgb.records.v1';
+  var SESSION_KEY = 'tgb.session.v1';
+  var sessionStart = Date.now();
+  var sessionFlushed = 0;
+
+  function todayKey() {
+    var now = new Date();
+    var month = String(now.getMonth() + 1).padStart(2, '0');
+    var day = String(now.getDate()).padStart(2, '0');
+    return now.getFullYear() + '-' + month + '-' + day;
+  }
+
+  function records() {
+    var data = readJson(RECORDS_KEY);
+    if (!data || typeof data !== 'object') data = {};
+    if (!data.games) data.games = {};
+    if (!data.days) data.days = {};
+    if (!data.stamps) data.stamps = {};
+    return data;
+  }
+
+  function saveRecords(data) { writeJson(RECORDS_KEY, data); }
+
+  function startSession() {
+    var data = records();
+    var entry = data.games[gameId] || (data.games[gameId] = { launches: 0, ms: 0, clears: 0, lastAt: 0 });
+    entry.launches += 1;
+    entry.lastAt = Date.now();
+    var day = todayKey();
+    var played = data.days[day] || (data.days[day] = []);
+    if (played.indexOf(gameId) < 0) played.push(gameId);
+    data.lastGame = gameId;
+    data.lastAt = Date.now();
+    saveRecords(data);
+    try { sessionStorage.setItem(SESSION_KEY, String(sessionStart)); } catch (error) { /* ignore */ }
+  }
+
+  function addTime(ms) {
+    if (!ms || ms < 0) return;
+    var data = records();
+    var entry = data.games[gameId] || (data.games[gameId] = { launches: 0, ms: 0, clears: 0, lastAt: 0 });
+    entry.ms += Math.min(ms, 6 * 60 * 60 * 1000); // a session longer than 6h is a sleep, not play
+    saveRecords(data);
+  }
+
+  function flushSession() {
+    var now = Date.now();
+    var elapsed = now - sessionStart - sessionFlushed;
+    if (elapsed > 400) {
+      sessionFlushed = now - sessionStart;
+      addTime(elapsed);
+    }
+  }
+
+  function record(payload) {
+    var kind = payload && payload.kind;
+    if (!kind) return;
+    var data = records();
+    var entry = data.games[gameId] || (data.games[gameId] = { launches: 0, ms: 0, clears: 0, lastAt: 0 });
+    if (kind === 'clear') entry.clears = (entry.clears || 0) + 1;
+    if (kind === 'best' && typeof payload.value === 'number') entry.best = Math.max(entry.best || 0, payload.value);
+    data.lastGame = gameId;
+    saveRecords(data);
+  }
+
+  startSession();
+
+  // --------------------------------------------------------- box tab / chrome
+
+  var RETURN_LABEL = BACK_LABEL[(settings && settings.language) || ''] || BACK_LABEL.ja;
+
+  function injectStyle() {
+    if (document.getElementById('tgb-bridge-style')) return;
+    var style = document.createElement('style');
+    style.id = 'tgb-bridge-style';
+    style.textContent = [
+      // Guard: several games style a container with display:flex and then rely on
+      // the `hidden` attribute to hide it. An author rule beats the UA sheet, so
+      // without this the sheet's backdrop stays over the whole game.
+      '[hidden]{display:none !important}',
+      // An edge handle at the middle of the left side: no game keeps a control
+      // there (corner buttons and bottom bars stay clear), and the Android back
+      // key remains the primary way home.
+      '.tgb-home-tab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;align-items:center;justify-content:center;width:26px;height:62px;padding:0 2px 0 0;border:2px solid rgba(122,61,18,.35);border-left:0;border-radius:0 14px 14px 0;background:rgba(255,248,232,.72);color:#40260f;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1;box-shadow:0 2px 8px rgba(60,25,0,.16);opacity:.5;transition:opacity .5s ease,transform .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;backdrop-filter:blur(3px)}',
+      '.tgb-home-tab.is-dim{opacity:.22}',
+      '.tgb-home-tab:active{opacity:.95;transform:translateY(-50%) scale(.95)}',
+      '.tgb-home-tab__box{font-size:15px;line-height:1}',
+      '.tgb-home-tab__label{position:absolute;left:30px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:4px 9px;border-radius:999px;background:rgba(46,24,6,.88);color:#fff;font-size:11px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .15s ease}',
+      '.tgb-home-tab:hover .tgb-home-tab__label,.tgb-home-tab:focus-visible .tgb-home-tab__label{opacity:1}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function mountTab() {
+    if (document.getElementById('tgb-home-tab')) return;
+    injectStyle();
+    var button = document.createElement('button');
+    button.id = 'tgb-home-tab';
+    button.className = 'tgb-home-tab';
+    button.type = 'button';
+    button.setAttribute('aria-label', RETURN_LABEL);
+    button.innerHTML = '<span class="tgb-home-tab__box" aria-hidden="true">📦</span><span class="tgb-home-tab__label"></span>';
+    button.querySelector('.tgb-home-tab__label').textContent = RETURN_LABEL;
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      home();
+    });
+    document.body.appendChild(button);
+    setTimeout(function () { button.classList.add('is-dim'); }, 3000);
+  }
+
+  // --------------------------------------------------------------- navigate
+
+  var leaving = false;
+  var unlockPending = false;
+
+  /** A game's own "buy PRO" button in the box means "open the box pass". */
+  function deferUnlock() {
+    if (unlockPending) return;
+    unlockPending = true;
+    setTimeout(function () {
+      try { location.replace('../../index.html#unlock'); } catch (error) { location.href = '../../index.html#unlock'; }
+    }, 80);
+  }
+
+  function home() {
+    if (leaving) return;
+    leaving = true;
+    try { emit('beforeExit', {}); } catch (error) { /* ignore */ }
+    flushSession();
+    stopNativeAudio();
+    var target = '../../index.html';
+    try {
+      location.replace(target);
+    } catch (error) {
+      location.href = target;
+    }
+  }
+
+  var audioPlugins = ['KachiAudio', 'JankenAudio', 'ShootoutAudio', 'BuzzAudio', 'IceWolfAudio'];
+
+  function stopNativeAudio() {
+    if (!window.Capacitor || !window.Capacitor.Plugins) return;
+    audioPlugins.forEach(function (name) {
+      var plugin = window.Capacitor.Plugins[name];
+      if (!plugin) return;
+      try {
+        if (typeof plugin.stopAll === 'function') plugin.stopAll();
+        else if (typeof plugin.stopVoice === 'function') plugin.stopVoice({});
+      } catch (error) { /* ignore */ }
+    });
+    try {
+      var shell = window.Capacitor.Plugins.TGamesShell;
+      if (shell && typeof shell.stopAllAudio === 'function') shell.stopAllAudio();
+    } catch (error) { /* ignore */ }
+  }
+
+  // ----------------------------------------------------------- share & links
+
+  function wrapShare() {
+    if (!navigator.share || navigator.__tgbWrapped) return;
+    var original = navigator.share.bind(navigator);
+    var wrapped = function (data) {
+      var payload = Object.assign({}, data || {});
+      var text = String(payload.text || '');
+      if (text.indexOf('play.google.com') < 0) {
+        payload.text = text ? text + '\n' + LOBBY_STORE_URL : LOBBY_STORE_URL;
+      }
+      if (payload.url) payload.url = LOBBY_STORE_URL;
+      return original(payload);
+    };
+    wrapped.__tgbWrapped = true;
+    try { navigator.share = wrapped; } catch (error) { /* read-only in some engines */ }
+  }
+
+  function openExternal(url) {
+    var plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+    var shell = plugins.TGamesShell;
+    if (MODE === 'native' && shell && typeof shell.openExternal === 'function') {
+      try { shell.openExternal({ url: url }); return true; } catch (error) { /* fall through */ }
+    }
+    try {
+      window.open(url, '_blank', 'noopener');
+      return true;
+    } catch (error) { return false; }
+  }
+
+  function interceptLinks() {
+    document.addEventListener('click', function (event) {
+      var anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+      if (!anchor) return;
+      var href = anchor.getAttribute('href') || '';
+      if (!/^https?:/i.test(href)) return;
+      if (href.indexOf(location.origin) === 0) return;
+      if (anchor.target === '_system') return;
+      event.preventDefault();
+      event.stopPropagation();
+      openExternal(href);
+    }, true);
+  }
+
+  // ------------------------------------------------------------------- boot
+
+  var readyResolve;
+  var readyPromise = new Promise(function (resolve) { readyResolve = resolve; });
+
+  function boot() {
+    mountTab();
+    wrapShare();
+    interceptLinks();
+    setOrientation();
+    setKeepAwake(true);
+    readyResolve(api);
+    notify('tgamesbox:ready', { gameId: gameId });
+  }
+
+  function setOrientation() {
+    var orientation = CONFIG.orientation || 'portrait';
+    if (MODE !== 'native') return;
+    var shell = window.Capacitor.Plugins.TGamesShell;
+    if (shell && typeof shell.setOrientation === 'function') {
+      try { shell.setOrientation({ orientation: orientation }); } catch (error) { /* ignore */ }
+    }
+  }
+
+  function setKeepAwake(on) {
+    if (MODE !== 'native') return;
+    var shell = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TGamesShell;
+    if (shell && typeof shell.setKeepAwake === 'function') {
+      try { shell.setKeepAwake({ on: !!on }); } catch (error) { /* ignore */ }
+    }
+  }
+
+  function log(event, props) {
+    try {
+      var entry = { at: Date.now(), gameId: gameId, event: event, props: props || {} };
+      var logKey = 'tgb.log.v1';
+      var list = readJson(logKey) || [];
+      list.push(entry);
+      if (list.length > 200) list = list.slice(-200);
+      writeJson(logKey, list);
+    } catch (error) { /* logging is best effort and stays on the device */ }
+  }
+
+  function haptics(style) {
+    var plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+    if (plugins.Haptics && typeof plugins.Haptics.impact === 'function') {
+      try { plugins.Haptics.impact({ style: style || 'light' }); return; } catch (error) { /* ignore */ }
+    }
+    try {
+      if (navigator.vibrate) navigator.vibrate(style === 'heavy' ? 30 : 12);
+    } catch (error) { /* ignore */ }
+  }
+
+  function share(text) {
+    if (navigator.share) {
+      return navigator.share({ text: text || '', url: LOBBY_STORE_URL }).catch(function () {});
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText((text || '') + '\n' + LOBBY_STORE_URL).catch(function () {});
+    }
+    return Promise.resolve();
+  }
+
+  var api = {
+    version: 1,
+    gameId: gameId,
+    mode: MODE,
+    access: access,
+    entitlement: entitlement,
+    settings: settings,
+    storeUrl: LOBBY_STORE_URL,
+    ready: function () { return readyPromise; },
+    on: on,
+    off: off,
+    home: home,
+    setOrientation: function (orientation) {
+      CONFIG.orientation = orientation;
+      if (MODE === 'native') {
+        var shell = window.Capacitor.Plugins.TGamesShell;
+        if (shell && typeof shell.setOrientation === 'function') {
+          try { shell.setOrientation({ orientation: orientation }); } catch (error) { /* ignore */ }
+        }
+      }
+    },
+    setKeepAwake: setKeepAwake,
+    haptics: haptics,
+    share: share,
+    record: record,
+    log: log,
+    openExternal: openExternal
+  };
+
+  window.TGamesBox = api;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+
+  // Leave the page cleanly: stop native audio, book the played time.
+  window.addEventListener('pagehide', function () {
+    flushSession();
+    stopNativeAudio();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+      flushSession();
+      emit('pause', {});
+    } else {
+      sessionStart = Date.now() - sessionFlushed;
+      emit('resume', {});
+    }
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) sessionStart = Date.now() - sessionFlushed;
+  });
+
+  // Android hardware back: the native shell fires this instead of finishing the
+  // activity, so the game decides. If the game pushed a history entry for one of
+  // its own sheets, close that first and only go home on the next press.
+  var historyBase = 0;
+  try { historyBase = window.history.length; } catch (error) { historyBase = 0; }
+
+  window.addEventListener('tgamesboxBack', function (event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    var depth = 0;
+    try { depth = window.history.length - historyBase; } catch (error) { depth = 0; }
+    if (depth > 0) {
+      try { window.history.back(); } catch (error) { /* ignore */ }
+      return;
+    }
+    if (window.TGamesBox) window.TGamesBox.home();
+  });
+
+  // Games that use @capacitor/app's backButton (Kachi, ICE WOLF) also land here.
+  try {
+    var appPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (appPlugin && typeof appPlugin.addListener === 'function') {
+      appPlugin.addListener('backButton', function () { home(); });
+    }
+  } catch (error) { /* ignore */ }
+
+  // External links opened from the game's own code (window.open) stay outside.
+  var nativeOpen = window.open;
+  window.open = function (url, target, features) {
+    if (url && /^https?:/i.test(String(url)) && String(url).indexOf(location.origin) !== 0) {
+      if (openExternal(String(url))) return null;
+    }
+    return nativeOpen.call(window, url, target, features);
+  };
+
+  log('gameOpened', { mode: MODE });
+})();
