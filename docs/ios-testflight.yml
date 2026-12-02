@@ -63,7 +63,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     env:
       SCHEME: App
@@ -89,6 +89,12 @@ jobs:
 
       - name: Capacitor sync
         run: npx cap sync ios
+
+      - name: Xcode environment
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
 
       - name: Show the Xcode project
         run: xcodebuild -list -project "$PROJECT"
