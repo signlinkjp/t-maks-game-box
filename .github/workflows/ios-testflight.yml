@@ -30,21 +30,14 @@
 #   ${{ github.run_number }} + 100, or the workflow_dispatch input. The marketing
 #   version stays 1.0.0 and is bumped with a tag later.
 #
-# Branch: pushing to main publishes a new TestFlight build; a tag v* builds the
-# same app without uploading (useful to check signing without a review email).
+# Branch: manual only (Actions → iOS TestFlight → Run workflow). A push to main
+# never uploads; the CI workflow is the one that runs on every commit.
 
 name: iOS TestFlight
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "www/**"
-      - "catalog/**"
-      - "ios/**"
-      - "scripts/**"
-      - "privacy.html"
-      - ".github/workflows/ios-testflight.yml"
+  # Manual only: a TestFlight upload is a store event, so it never fires on a
+  # commit. The web CI workflow covers every push.
   workflow_dispatch:
     inputs:
       signing:
