@@ -62,7 +62,14 @@ test('playable titles have a real source that exists', async () => {
     assert.ok(game.source && game.source.localPath, `${game.id} source`);
     const dir = resolve(WORKSPACE, game.source.localPath);
     const info = await stat(dir).catch(() => null);
-    assert.ok(info && info.isDirectory(), `${game.id} source folder ${game.source.localPath}`);
+    if (!info || !info.isDirectory()) {
+      // A store build (CI, TestFlight, Play) checks this repository out without
+      // work/: the packed copy committed under www/games is what it ships, and
+      // check-pack + the pack tests prove that copy.
+      const packed = await stat(join(ROOT, 'www', 'games', game.id, 'index.html')).catch(() => null);
+      assert.ok(packed, `${game.id}: no source at ${game.source.localPath} and no packed copy either`);
+      continue;
+    }
     if (game.source.file) {
       const file = await stat(join(dir, game.source.file)).catch(() => null);
       assert.ok(file && file.isFile(), `${game.id} single-file source`);

@@ -43,9 +43,11 @@ public class TGamesShellPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.resolve(["orientation": value, "ok": false])
                 return
             }
-            controller.setNeedsUpdateOfSupportedInterfaceOrientations()
-            if #available(iOS 16.0, *), let scene = controller.view.window?.windowScene {
-                scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask))
+            if #available(iOS 16.0, *) {
+                controller.setNeedsUpdateOfSupportedInterfaceOrientations()
+                if let scene = controller.view.window?.windowScene {
+                    scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask))
+                }
             } else if value == "portrait" || value == "landscape" {
                 UIDevice.current.setValue(
                     value == "landscape" ? UIInterfaceOrientation.landscapeRight.rawValue : UIInterfaceOrientation.portrait.rawValue,

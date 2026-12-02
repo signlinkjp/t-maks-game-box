@@ -55,16 +55,20 @@ enum BoxStore {
         case .freeTrial: return "freeTrial"
         case .payAsYouGo: return "payAsYouGo"
         case .payUpFront: return "payUpFront"
-        @unknown default: return "unknown"
+        default: return "unknown"
         }
     }
 
     static func offerType(_ type: Product.SubscriptionOffer.OfferType) -> String {
+        // .winBack arrived with iOS 18; a pattern match keeps the old SDKs
+        // compiling without naming the case outside an availability check.
+        if #available(iOS 18.0, *) {
+            if case .winBack = type { return "winBack" }
+        }
         switch type {
         case .introductory: return "introductory"
         case .promotional: return "promotional"
-        case .winBack: return "winBack"
-        @unknown default: return "unknown"
+        default: return "unknown"
         }
     }
 
@@ -76,7 +80,7 @@ enum BoxStore {
             "price": number(offer.price),
             "priceLabel": offer.displayPrice,
             "displayPrice": offer.displayPrice,
-            "period": period(offer.subscriptionPeriod),
+            "period": period(offer.period),
             "paymentMode": paymentMode(offer.paymentMode),
             "needsSignature": offer.type == .promotional
         ]
@@ -135,7 +139,7 @@ enum BoxStore {
             introPayload = offer(intro, eligible: introEligible)
             info["introPrice"] = number(intro.price)
             info["introPriceLabel"] = intro.displayPrice
-            info["introPeriod"] = period(intro.subscriptionPeriod)
+            info["introPeriod"] = period(intro.period)
             info["introEligible"] = introEligible
         } else {
             info["introEligible"] = false
@@ -146,7 +150,7 @@ enum BoxStore {
         var winBackPayload: [String: Any] = ["eligible": false]
         if #available(iOS 18.0, *) {
             let eligible = await eligibleWinBackIDs(product)
-            if let best = subscription.winBackOffers.first(where: { eligible.contains($0.id) }) {
+            if let best = subscription.winBackOffers.first(where: { eligible.contains($0.id ?? "") }) {
                 winBackPayload = offer(best, eligible: true)
                 info["winBackEligible"] = true
                 info["winBackPrice"] = number(best.price)

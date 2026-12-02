@@ -5,8 +5,8 @@ App/App/public
 DerivedData
 xcuserdata
 
-# Cordova plugins for Capacitor
-capacitor-cordova-ios-plugins
+# Cordova plugins for Capacitor (the generated podspec is committed so an
+# un-synced checkout still has a complete iOS project)
 
 # Generated Config files
 App/App/capacitor.config.json
