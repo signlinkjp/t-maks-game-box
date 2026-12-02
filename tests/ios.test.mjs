@@ -152,7 +152,7 @@ test('the TestFlight workflow matches the documented copy and uses the 3-part ke
   assert.match(doc, /altool --upload-app/);
   assert.match(doc, /CODE_SIGN_STYLE=Manual/);
   assert.match(doc, /IOS_PROVISIONING_PROFILE_BASE64/);
-  assert.match(doc, /macos-15/);
+  assert.match(doc, /macos-26/);
 });
 
 test('the billing layer picks the store by plugin, not by a user agent', async () => {
