@@ -1,0 +1,113 @@
+{
+  "app": {
+    "id": "jp.signlink.tgamesbox",
+    "name": "T-maks Game Box",
+    "versionName": "1.0.0",
+    "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
+    "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
+    "passProductId": "jp.signlink.tgamesbox.pass",
+    "basePlanId": "monthly",
+    "introOfferId": "intro-100",
+    "price": {
+      "monthlyJpy": 300,
+      "introJpy": 100,
+      "introMonths": 1,
+      "currency": "JPY"
+    },
+    "supportUrl": "https://github.com/signlinkjp",
+    "privacyUrl": "https://signlinkjp.github.io/t-maks-game-box/privacy.html"
+  },
+  "games": {
+    "linezap": {
+      "id": "linezap",
+      "title": "LINEZAP",
+      "version": "1.0.1",
+      "tier": "free",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 15,
+      "copied": 29,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 0,
+        "workers": 0
+      },
+      "bytes": 429079,
+      "webpConverted": 1,
+      "storeArtRemoved": 15,
+      "patchesApplied": 0,
+      "sha256": "44be68b975c31496",
+      "builtAt": "2026-12-02T02:54:51.276Z"
+    },
+    "kachi": {
+      "id": "kachi",
+      "title": "Kachi Kachi Catch",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 62,
+      "copied": 62,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 0,
+        "workers": 0
+      },
+      "bytes": 864434,
+      "webpConverted": 7,
+      "storeArtRemoved": 1,
+      "patchesApplied": 0,
+      "sha256": "4079f0e2fbc011fc",
+      "builtAt": "2026-12-02T02:55:06.316Z"
+    },
+    "eleven": {
+      "id": "eleven",
+      "title": "ELEVEN GAME FRESH",
+      "version": "1.2.1",
+      "tier": "free",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 10,
+      "copied": 10,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 0,
+        "workers": 0
+      },
+      "bytes": 295549,
+      "webpConverted": 0,
+      "storeArtRemoved": 1,
+      "patchesApplied": 0,
+      "sha256": "114b7299b24a75bb",
+      "builtAt": "2026-12-02T02:55:06.941Z"
+    },
+    "pento-atlas": {
+      "id": "pento-atlas",
+      "title": "PENTO ATLAS",
+      "version": "0.27.0",
+      "tier": "free",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 2,
+      "copied": 1,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 0,
+        "workers": 0
+      },
+      "bytes": 15714406,
+      "webpConverted": 0,
+      "storeArtRemoved": 0,
+      "patchesApplied": 6,
+      "sha256": "f97d136d616165d1",
+      "builtAt": "2026-12-02T02:55:08.194Z"
+    }
+  },
+  "generatedAt": "2026-12-02T02:55:08.217Z",
+  "totalBytes": 17303468,
+  "totalFiles": 89
+}

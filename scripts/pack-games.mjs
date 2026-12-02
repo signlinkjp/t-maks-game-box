@@ -318,9 +318,19 @@ async function packGame(game) {
   // source.localPath is the exact folder (it already includes source.path when
   // the repo keeps its web root in a subfolder), so nothing else is appended.
   const sourceDir = resolve(WORKSPACE, game.source.localPath);
-  if (!existsSync(sourceDir)) throw new Error(`${game.id}: source not found at ${sourceDir}`);
-
   const target = join(GAMES_DIR, game.id);
+  // A CI checkout (and any fresh clone) has no work/ folder: the packed copy
+  // committed under www/games/{id} is what those builds ship. Keep it instead
+  // of failing, and leave the build-manifest row alone so `check` still proves
+  // the committed output. An explicit --game/--all run always insists on the
+  // source, so an old copy can never pass itself off as a fresh pack.
+  if (!existsSync(sourceDir)) {
+    if (!only && !packAll && existsSync(join(target, game.entry || 'index.html'))) {
+      return { kept: true, path: game.source.localPath };
+    }
+    throw new Error(`${game.id}: source not found at ${sourceDir}`);
+  }
+
   await rm(target, { recursive: true, force: true });
   await mkdir(target, { recursive: true });
 
@@ -378,10 +388,16 @@ async function packGame(game) {
 await mkdir(GAMES_DIR, { recursive: true });
 
 const results = [];
+const kept = [];
 for (const game of selected) {
   process.stdout.write(`pack: ${game.id} … `);
   try {
     const result = await packGame(game);
+    if (result && result.kept) {
+      kept.push(game.id);
+      console.log(`kept the committed pack (no source at ${result.path} in this checkout)`);
+      continue;
+    }
     results.push(result);
     console.log(`${(result.bytes / 1024 / 1024).toFixed(2)} MB, ${result.files} files, sha ${result.sha256}`);
   } catch (error) {
@@ -440,4 +456,4 @@ manifest.totalBytes = Object.values(manifest.games).reduce((sum, g) => sum + (g.
 manifest.totalFiles = Object.values(manifest.games).reduce((sum, g) => sum + (g.files || 0), 0);
 await writeFile(join(WWW, 'build-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
-console.log(`pack: ${results.length} game(s), ${(manifest.totalBytes / 1024 / 1024).toFixed(2)} MB packed in total`);
+console.log(`pack: ${results.length} game(s) packed, ${kept.length} kept from the repository, ${(manifest.totalBytes / 1024 / 1024).toFixed(2)} MB in total`);

@@ -39,8 +39,11 @@ docs/android-play.yml         signed AAB workflow (copy lives in .github/workflo
 docs/ios-testflight.yml       archive + sign + TestFlight workflow (copy lives in .github/workflows)
 ```
 
-`www/games/` and `www/build-manifest.json` are build output: `npm run pack`
-regenerates them, and `npm run check` proves them.
+`www/games/` and `www/build-manifest.json` are checked in. A store build (CI,
+TestFlight, Play) checks this repository out without the `work/` game sources,
+so `npm run pack` keeps the committed copy when a game's source is absent, and
+`npm run check` proves that copy. On a machine that has the sources, the same
+`npm run pack` rebuilds them and refreshes the manifest.
 
 ## Everyday commands
 

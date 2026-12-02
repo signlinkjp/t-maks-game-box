@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script src="tgb-game.js"></script>
+<script src="../../shared/bridge.js" data-game="eleven"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FFF7E6">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:; script-src 'self'">
+<title>ELEVEN GAME</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+<div id="app">
+
+  <!-- v1.2.0 — the one and a half second welcome: a greeting, never a gate. -->
+  <div id="opening" class="opening" aria-hidden="true">
+    <div class="opening-bulbs">
+      <span class="bulb bulb-coral"></span>
+      <span class="bulb bulb-turquoise"></span>
+      <span class="bulb bulb-grape"></span>
+    </div>
+    <div class="opening-ring">
+      <svg viewBox="0 0 190 190" class="opening-svg">
+        <circle cx="95" cy="95" r="88" class="opening-arc-base"></circle>
+        <circle cx="95" cy="95" r="88" class="opening-arc" id="opening-arc"></circle>
+      </svg>
+      <div class="opening-title">11！</div>
+    </div>
+    <div class="opening-name">ELEVEN GAME</div>
+  </div>
+
+  <header id="header">
+    <h1 class="title">ELEVEN GAME</h1>
+    <div class="header-buttons">
+      <button id="btn-settings" class="icon-btn" type="button" aria-label="設定">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8.4-2.1.1-.9-.1-.9 1.7-1.3-1.7-2.9-2 .8a7 7 0 0 0-1.6-.9l-.3-2.1h-3.4l-.3 2.1c-.6.2-1.1.5-1.6.9l-2-.8L4.5 11l1.7 1.3-.1.9.1.9L4.5 15.4l1.7 2.9 2-.8c.5.4 1 .7 1.6.9l.3 2.1h3.4l.3-2.1c.6-.2 1.1-.5 1.6-.9l2 .8 1.7-2.9-1.7-1.3Z" fill="currentColor"/></svg>
+      </button>
+      <button id="btn-sound" class="icon-btn" type="button" aria-label="効果音">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="sound-icon" d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Z" fill="currentColor"/></svg>
+      </button>
+      <button id="btn-hints" class="icon-btn" type="button" aria-label="ヒント">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="hint-icon" d="M9 21h6v-1H9v1Zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" fill="currentColor"/></svg>
+      </button>
+      <button id="btn-rules" class="icon-btn" type="button" aria-label="あそびかた">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm.1 15.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm1.9-6.2c-.8.6-1 .9-1 1.7h-1.9c0-1.4.4-2 1.5-2.8.8-.6 1-.9 1-1.5 0-.7-.5-1.2-1.4-1.2-.9 0-1.4.5-1.5 1.4H9c.1-2 1.4-3.2 3.3-3.2 1.8 0 3.1 1 3.1 2.6 0 1.1-.5 1.8-1.4 2.5Z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="scroll">
+    <section class="card number-panel" id="number-panel">
+      <div class="panel-label" id="next-number-label">次の数字</div>
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 230 230" aria-hidden="true">
+          <defs>
+            <linearGradient id="ring-calm" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#12bdcc"/><stop offset="1" stop-color="#70deb5"/>
+            </linearGradient>
+            <linearGradient id="ring-warning" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffcc2e"/><stop offset="1" stop-color="#ff8066"/>
+            </linearGradient>
+            <linearGradient id="ring-critical" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f0523d"/><stop offset="1" stop-color="#f04299"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-guide" cx="115" cy="115" r="107"></circle>
+          <circle class="ring-progress" id="ring-progress" cx="115" cy="115" r="107"></circle>
+          <circle class="ring-flash" id="ring-flash" cx="115" cy="115" r="107"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="big-number" id="big-number">1</div>
+          <div class="reading" id="reading">いち / ワン</div>
+        </div>
+      </div>
+      <div class="instruction" id="instruction"></div>
+      <div class="segmented" id="timer-difficulty" role="group"></div>
+      <div class="caption" id="timer-caption"></div>
+    </section>
+
+    <div class="tip" id="tip-chip" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6v-1H9v1Zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" fill="currentColor"/></svg>
+      <span id="tip-text"></span>
+    </div>
+
+    <section class="card recognition-panel" id="recognition">
+      <div class="speech-state" id="speech-state"></div>
+      <div class="two-values">
+        <div class="value">
+          <span class="value-label" id="heard-word-label">認識した言葉</span>
+          <strong id="heard-word">—</strong>
+        </div>
+        <div class="value">
+          <span class="value-label" id="heard-number-label">認識した数字</span>
+          <strong id="heard-number">—</strong>
+        </div>
+      </div>
+      <div class="candidate" id="candidate" hidden></div>
+      <div class="transcript" id="transcript"></div>
+      <div class="mic-bar"><i id="mic-level"></i></div>
+      <div class="error" id="speech-error" hidden></div>
+      <div class="tap-pad" id="tap-pad" hidden>
+        <div class="tap-pad-hint" id="tap-pad-hint"></div>
+        <div class="tap-grid" id="tap-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer">
+    <div class="result-card" id="result-card" hidden>
+      <div class="result-copy">
+        <div class="result-line" id="result-line"></div>
+        <div class="result-meta" id="result-meta"></div>
+      </div>
+      <button id="btn-share" class="chip chip-grape" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4h-3v7h-2V7H8l4-4ZM5 14h2v5h10v-5h2v7H5v-7Z" fill="currentColor"/></svg>
+        <span id="share-label">シェアする</span>
+      </button>
+    </div>
+
+    <div class="restart-row">
+      <button id="btn-restart" class="chip chip-coral" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z" fill="currentColor"/></svg>
+        <span id="restart-label">最初から</span>
+      </button>
+      <button id="btn-resume" class="chip chip-turquoise" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8v2l4-3-4-3v2Z" fill="currentColor"/><path d="M10 8l6 4-6 4V8Z" fill="currentColor"/></svg>
+        <span id="resume-label">続きから</span>
+      </button>
+    </div>
+
+    <button id="btn-main" class="primary" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="main-icon" d="M8 5v14l11-7L8 5Z" fill="currentColor"/></svg>
+      <span id="main-label">スタート</span>
+    </button>
+
+    <div class="status-line" id="status-line"></div>
+    <div class="footer-notice" id="footer-notice"></div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <!-- The rules sheet -->
+  <div class="sheet-backdrop" id="rules-backdrop" hidden>
+    <div class="sheet" id="rules-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-bar">
+        <span class="sheet-grab"></span>
+        <button class="sheet-done" id="rules-done" type="button">完了</button>
+      </div>
+      <div class="sheet-body" id="rules-body"></div>
+    </div>
+  </div>
+
+  <!-- The settings sheet -->
+  <div class="sheet-backdrop" id="settings-backdrop" hidden>
+    <div class="sheet" id="settings-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-bar">
+        <span class="sheet-grab"></span>
+        <button class="sheet-done" id="settings-done" type="button">完了</button>
+      </div>
+      <div class="sheet-body" id="settings-body"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

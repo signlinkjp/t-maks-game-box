@@ -1,7 +1,8 @@
 # build output
 node_modules/
-www/games/
-www/build-manifest.json
+# www/games/ and www/build-manifest.json are committed on purpose: the store
+# builds (CI, TestFlight, Play) check out this repository without the work/
+# game sources, so the packed copy in the repository is what they ship.
 android/app/build/
 android/build/
 android/.gradle/
