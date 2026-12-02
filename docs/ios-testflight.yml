@@ -90,12 +90,6 @@ jobs:
       - name: Capacitor sync
         run: npx cap sync ios
 
-      - name: Xcode environment
-        run: |
-          set -euo pipefail
-          xcodebuild -version
-          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
-
       - name: Show the Xcode project
         run: xcodebuild -list -project "$PROJECT"
 
