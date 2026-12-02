@@ -15,20 +15,14 @@
 #                              stay private; the packer clones them when the
 #                              checked-out workspace has no work/ folder
 #
-# Branch: pushing to main with a bumped VERSION_CODE publishes to the closed
-# track; a tag v* publishes the same build but leaves the track alone.
+# Branch: manual only (Actions → Android release → Run workflow). A push to main
+# never uploads; the CI workflow is the one that runs on every commit.
 
 name: Android release
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "www/**"
-      - "catalog/**"
-      - "android/**"
-      - "scripts/**"
-      - ".github/workflows/android-release.yml"
+  # Manual only: a Play release is a store event, so it never fires on a commit.
+  # The web CI workflow covers every push.
   workflow_dispatch:
     inputs:
       track:
