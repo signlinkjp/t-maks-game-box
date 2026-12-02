@@ -162,3 +162,32 @@ test('the billing layer picks the store by plugin, not by a user agent', async (
   assert.match(billing, /type === 'winBack'/);
   assert.match(billing, /promotionalOffer/);
 });
+
+test('the box tab sits at the top under the safe area and asks before it leaves', () => {
+  const bridge = read(join(ROOT, 'www', 'shared', 'bridge.js'));
+  return bridge.then((source) => {
+    assert.match(source, /top:calc\(env\(safe-area-inset-top,0px\) \+ 2px\)/, 'the tab hangs from the top edge');
+    assert.match(source, /button\.id = 'tgb-home-tab'/, 'the tab keeps its id');
+    assert.match(source, /getElementById\('tgb-home-tab'\)/, 'the tab is mounted once');
+    assert.match(source, /tgb-home-confirm/, 'the confirmation dialog exists');
+    assert.match(source, /id = 'tgb-home-confirm'/, 'the dialog is a single node');
+    assert.match(source, /CHROME_TEXT\.stay/, 'the dialog offers "keep playing"');
+    assert.match(source, /CHROME_TEXT\.leave/, 'the dialog offers "back to lobby"');
+    // The tab never leaves in one tap.
+    assert.match(source, /button\.addEventListener\('click', function \(event\) \{\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*openConfirm\(\);/);
+  });
+});
+
+test('the box tab speaks all twelve languages of the box', async () => {
+  const source = await read(join(ROOT, 'www', 'shared', 'bridge.js'));
+  const block = source.slice(source.indexOf('var CHROME = {'), source.indexOf('var LOBBY_STORE_URL'));
+  const entries = [...block.matchAll(/^\s{4}'?([\w-]+)'?: \{ tab: '([^']*)', ask: '([^']*)', note: '([^']*)', stay: '([^']*)', leave: '([^']*)' \},?$/gm)];
+  const catalog = JSON.parse(await read(join(ROOT, 'catalog', 'catalog.json')));
+  assert.deepEqual(entries.map((entry) => entry[1]).sort(), catalog.locales.slice().sort());
+  for (const [, locale, tab, ask, note, stay, leave] of entries) {
+    for (const [name, value] of Object.entries({ tab, ask, note, stay, leave })) {
+      assert.ok(value.trim().length > 0, `${locale}.${name} is empty`);
+    }
+    assert.ok(ask.includes('?') || ask.includes('？'), `${locale}.ask is a question`);
+  }
+});

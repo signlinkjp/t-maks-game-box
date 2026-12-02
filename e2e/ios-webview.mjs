@@ -266,6 +266,9 @@ async function lobbyPage(options = {}) {
   await licenses.locator('body').waitFor({ timeout: 10000 });
   const licenseText = await licenses.locator('body').innerText();
   check('licenses.txt opens inside the app', licenseText.trim().length > 20, licenseText.slice(0, 60));
+  check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 160));
+  check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
+  check('the iOS license sheet lists PENTO ATLAS, not the unreleased JANKeN', /PENTO ATLAS/.test(licenseText) && !/JANKeN PoN World/.test(licenseText));
   await context.close();
 }
 
@@ -348,9 +351,15 @@ async function lobbyPage(options = {}) {
   check('PRO is seeded before the game starts', state.pro === true, state);
   check('the box tab is present in the game', state.tab === true);
   check('no uncaught error in the game', errors.length === 0, errors.slice(0, 4));
+  const tabBox = await page.locator('#tgb-home-tab').boundingBox();
+  check('the box tab sits at the top, under the safe area', Boolean(tabBox) && tabBox.y < 120, tabBox);
   await page.click('#tgb-home-tab');
+  await page.waitForSelector('.tgb-home-confirm__leave', { timeout: 5000 });
+  const askTitle = await page.locator('.tgb-home-confirm__title').innerText();
+  check('the box tab asks before it leaves', /ロビー/.test(askTitle), askTitle);
+  await page.click('.tgb-home-confirm__leave');
   await page.waitForURL((url) => !url.pathname.includes('/games/'), { timeout: 15000 });
-  check('the box tab returns to the lobby', true);
+  check('the box tab returns to the lobby after the answer', true);
   await context.close();
 }
 

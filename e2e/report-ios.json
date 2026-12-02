@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-02T02:57:04.313Z",
-  "base": "http://127.0.0.1:35581",
-  "total": 39,
-  "passed": 39,
+  "at": "2026-12-02T11:36:39.997Z",
+  "base": "http://127.0.0.1:43519",
+  "total": 44,
+  "passed": 44,
   "failed": 0,
   "results": [
     {
@@ -141,7 +141,7 @@
           "period": "P1M"
         },
         "promotional": [],
-        "checkedAt": 1796180218602
+        "checkedAt": 1796211393063
       }
     },
     {
@@ -209,6 +209,21 @@
       "name": "licenses.txt opens inside the app",
       "ok": true,
       "detail": "T-maks Game Box — licenses and credits\n\nThe shell (lobby, br"
+    },
+    {
+      "name": "the iOS license sheet names no other mobile platform",
+      "ok": true,
+      "detail": "T-maks Game Box — licenses and credits\n\nThe shell (lobby, bridge, packer) is original work by T-maks (Sign Link).\n\nGames in this build\n\nLINEZAP — T-maks\nKachi K"
+    },
+    {
+      "name": "the iOS license sheet names StoreKit 2",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the iOS license sheet lists PENTO ATLAS, not the unreleased JANKeN",
+      "ok": true,
+      "detail": null
     },
     {
       "name": "the notch pushes the top bar down by 47px",
@@ -317,7 +332,22 @@
       "detail": []
     },
     {
-      "name": "the box tab returns to the lobby",
+      "name": "the box tab sits at the top, under the safe area",
+      "ok": true,
+      "detail": {
+        "x": 8,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "the box tab asks before it leaves",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "the box tab returns to the lobby after the answer",
       "ok": true,
       "detail": null
     }

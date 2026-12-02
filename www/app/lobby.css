@@ -334,6 +334,10 @@ body::after {
   padding: 12px;
   text-align: left;
   width: 100%;
+  /* A grid item's automatic minimum is its min-content width, and the play
+     button does not shrink: without this the card grows past the column once
+     the text is set large. */
+  min-width: 0;
   font: inherit;
   color: inherit;
   background: var(--cream);
@@ -492,8 +496,8 @@ body::after {
 
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
   padding: 2px 2px 6px;
   scrollbar-width: none;
 }
@@ -870,3 +874,29 @@ body::after {
   .tabbar { --tabbar-h: 54px; }
   .main { padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px) + 14px); }
 }
+
+/* ------------------------------------------------------------ large text --
+   特大 raises the root font size to 20px, and body copy should follow it: that
+   is the point of the setting. Display type should not. The hero title, the
+   numbers and the sheet headings are already big, so at 特大 they grew until a
+   single card filled the screen. They now grow a little and stop; the space the
+   growth frees goes back to the cards, and the tab bar keeps its full height. */
+
+html[data-text-size="xlarge"] {
+  --tabbar-h: 80px;
+}
+
+html[data-text-size="xlarge"] .hero__title { font-size: 1.32rem; }
+html[data-text-size="xlarge"] .hero__text { font-size: 0.8rem; }
+html[data-text-size="xlarge"] .hero__body { padding: 12px 14px 14px; }
+html[data-text-size="xlarge"] .section-head h2 { font-size: 0.98rem; }
+html[data-text-size="xlarge"] .stat__value { font-size: 1.15rem; }
+html[data-text-size="xlarge"] .big-stat__value { font-size: 1.45rem; }
+html[data-text-size="xlarge"] .today__title { font-size: 1.04rem; }
+html[data-text-size="xlarge"] .sheet__title { font-size: 1.2rem; }
+html[data-text-size="xlarge"] .price__now { font-size: 1.7rem; }
+html[data-text-size="xlarge"] .panel { gap: 12px; }
+html[data-text-size="xlarge"] .game-card { padding: 10px; gap: 10px; }
+html[data-text-size="xlarge"] .game-card__cta { padding: 6px 9px; font-size: 0.7rem; }
+html[data-text-size="xlarge"] .chip { padding: 6px 11px; font-size: 0.74rem; }
+html[data-text-size="xlarge"] .today { padding: 12px; }

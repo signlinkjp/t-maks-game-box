@@ -397,8 +397,7 @@ function closeSheet(id) {
   if (!sheet) return;
   sheet.hidden = true;
   document.body.style.overflow = '';
-  const frame = sheet.querySelector('iframe');
-  if (frame) frame.src = 'about:blank';
+  resetReader();
 }
 
 function openReader(src, titleKey) {
@@ -408,17 +407,92 @@ function openReader(src, titleKey) {
   if (title) title.textContent = t(titleKey || 'settings.privacy');
   if (frame) {
     frame.title = t(titleKey || 'settings.privacy');
+    frame.removeAttribute('srcdoc');
     frame.src = src;
   }
   openSheet('sheet-reader');
 }
 
+function resetReader() {
+  const frame = $('reader-frame');
+  if (!frame) return;
+  frame.removeAttribute('srcdoc');
+  frame.src = 'about:blank';
+}
+
+/* --------------------------------------------------------------- licenses --
+ * The license sheet is the one screen Apple reads line by line: it must not
+ * name another store or another mobile platform. So the shared text lives in
+ * licenses.txt and the platform's own libraries live in licenses-ios.txt or
+ * licenses-android.txt, and only the running platform's file is added. */
+
+const PLATFORM_LICENSES = { ios: 'licenses-ios.txt', android: 'licenses-android.txt' };
+
+function readerPlatform() {
+  const kind = billing && typeof billing.platform === 'function' ? billing.platform() : 'test';
+  // Android shows what the Play build carries; the iOS build and the web
+  // preview show the Apple frameworks instead.
+  return kind === 'android' ? 'android' : 'ios';
+}
+
+async function licenseText(platform) {
+  const wanted = PLATFORM_LICENSES[platform] ? platform : readerPlatform();
+  const shared = await fetch('licenses.txt', { cache: 'no-cache' }).then((response) => response.text());
+  let extra = '';
+  try {
+    extra = await fetch(PLATFORM_LICENSES[wanted], { cache: 'no-cache' }).then((response) => response.text());
+  } catch (error) { /* the shared notices still stand on their own */ }
+  const text = shared.trim();
+  return extra.trim() ? `${text}\n\n${extra.trim()}\n` : `${text}\n`;
+}
+
+/** A .txt shown as a page instead of a monospace dump that breaks mid-word. */
+function textReaderHtml(text) {
+  const lines = String(text || '').split('\n');
+  const title = (lines.shift() || '').trim();
+  const blocks = lines.join('\n').trim().split(/\n{2,}/).map((block) => block.replace(/\s+$/, '')).filter(Boolean);
+  const body = blocks.map((block) => {
+    const blockLines = block.split('\n');
+    // A block whose lines all start with two spaces is a list of credits.
+    const list = blockLines.every((line) => /^ {2}\S/.test(line));
+    const value = (list ? blockLines.map((line) => line.replace(/^ {2}/, '')) : blockLines).join('\n');
+    // A short single line is a section label, not a sentence.
+    if (!list && blockLines.length === 1 && value.length <= 36 && !/[.!?]$/.test(value)) return `<p class="doc__head">${esc(value)}</p>`;
+    return `<p class="doc__${list ? 'list' : 'text'}">${esc(value)}</p>`;
+  }).join('');
+  return `<!doctype html><html lang="${esc(state.settings.language)}"><head><meta charset="utf-8" />`
+    + '<meta name="viewport" content="width=device-width, initial-scale=1" />'
+    + '<style>'
+    + 'html{-webkit-text-size-adjust:100%}'
+    + 'body{margin:0;padding:16px 18px 30px;background:#fffdf6;color:#3f2a14;'
+    + 'font:15px/1.62 "Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;font-weight:500}'
+    + '.doc__title{margin:0 0 14px;font-size:17px;font-weight:900;line-height:1.35;color:#40260f}'
+    + 'p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:break-word}'
+    + '.doc__head{margin:16px 0 6px;font-size:14.5px;font-weight:900;color:#40260f}'
+    + '.doc__list{padding-left:14px}'
+    + '</style></head><body>'
+    + `<p class="doc__title">${esc(title)}</p>${body}`
+    + '</body></html>';
+}
+
+async function openLicenses() {
+  const title = $('reader-title');
+  if (title) title.textContent = t('settings.licenses');
+  openSheet('sheet-reader');
+  let text = '';
+  try { text = await licenseText(); } catch (error) { text = t('settings.licenses'); }
+  const frame = $('reader-frame');
+  if (!frame) return;
+  frame.title = t('settings.licenses');
+  frame.removeAttribute('src');
+  frame.srcdoc = textReaderHtml(text);
+}
+
 function closeAllSheets() {
   for (const sheet of document.querySelectorAll('.sheet')) {
     sheet.hidden = true;
-    const frame = sheet.querySelector('iframe');
-    if (frame) frame.src = 'about:blank';
   }
+  resetReader();
   document.body.style.overflow = '';
 }
 
@@ -550,7 +624,11 @@ function onPanelClick(event) {
   const reader = event.target.closest('[data-reader]');
   if (reader) {
     event.preventDefault();
-    openReader(reader.getAttribute('href'), reader.getAttribute('data-reader-title'));
+    if (reader.getAttribute('data-reader') === 'licenses') {
+      openLicenses();
+    } else {
+      openReader(reader.getAttribute('href'), reader.getAttribute('data-reader-title'));
+    }
   }
 }
 
@@ -762,6 +840,8 @@ async function boot() {
     restore: restorePurchase,
     billing: () => ({ platform: billing.platform(), mode: billing.mode(), price: billing.price, offers: billing.offers }),
     launch: (id) => { const game = gameById(id); if (game) launch(game); },
+    licenseText: (platform) => licenseText(platform),
+    openLicenses,
     handleBack
   };
   document.documentElement.dataset.ready = 'true';

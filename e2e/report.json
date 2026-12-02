@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-02T02:56:41.100Z",
-  "base": "http://127.0.0.1:41435",
-  "total": 62,
-  "passed": 62,
+  "at": "2026-12-02T11:36:30.371Z",
+  "base": "http://127.0.0.1:42251",
+  "total": 88,
+  "passed": 88,
   "failed": 0,
   "results": [
     {
@@ -208,6 +208,36 @@
       "detail": null
     },
     {
+      "name": "the license sheet lists the games that ship",
+      "ok": true,
+      "detail": "T-maks Game Box — licenses and credits\n\nThe shell (lobby, bridge, packer) is ori"
+    },
+    {
+      "name": "the license sheet drops a title that has not shipped",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the iOS license sheet names no other mobile platform",
+      "ok": true,
+      "detail": "T-maks Game Box — licenses and credits\n\nThe shell (lobby, bridge, packer) is original work by T-maks (Sign Link).\n\nGames in this build\n\nLINEZAP — T-maks\nKachi Kachi Catch — T-maks\nELEVEN GAME FRESH — "
+    },
+    {
+      "name": "the iOS license sheet names StoreKit 2",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the Android license sheet carries the Play libraries",
+      "ok": true,
+      "detail": "ling Library — Android Software Development Kit License\n\nBoth libraries belong to the Android app and are used for the T-maks Pass subscription in Google Play.\n"
+    },
+    {
+      "name": "the Android license sheet drops the Apple frameworks",
+      "ok": true,
+      "detail": null
+    },
+    {
       "name": "12 languages offered",
       "ok": true,
       "detail": 12
@@ -232,6 +262,36 @@
       }
     },
     {
+      "name": "extra-large text keeps every card and play button on screen",
+      "ok": true,
+      "detail": {
+        "stuck": [],
+        "cardWidth": 366,
+        "gridWidth": 366,
+        "chipsOverflow": 0
+      }
+    },
+    {
+      "name": "extra-large text keeps every card inside its column",
+      "ok": true,
+      "detail": {
+        "stuck": [],
+        "cardWidth": 366,
+        "gridWidth": 366,
+        "chipsOverflow": 0
+      }
+    },
+    {
+      "name": "extra-large text keeps the filter chips on one row",
+      "ok": true,
+      "detail": {
+        "stuck": [],
+        "cardWidth": 366,
+        "gridWidth": 366,
+        "chipsOverflow": 0
+      }
+    },
+    {
       "name": "a 320px-wide phone has no horizontal overflow",
       "ok": true,
       "detail": {
@@ -239,6 +299,11 @@
         "clientWidth": 320,
         "overflow": 0
       }
+    },
+    {
+      "name": "a 320px-wide phone keeps every card on screen at 特大",
+      "ok": true,
+      "detail": 0
     },
     {
       "name": "the pass sheet keeps its promises and buy button on a 320px phone",
@@ -267,7 +332,7 @@
         "proSeeded": {
           "entitled": true,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796180187193
+          "savedAt": 1796211373089
         }
       }
     },
@@ -288,14 +353,14 @@
         "proSeeded": {
           "entitled": true,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796180187193
+          "savedAt": 1796211373089
         }
       }
     },
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796180187193}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796211373089}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -305,6 +370,31 @@
         "clientWidth": 390,
         "overflow": 0
       }
+    },
+    {
+      "name": "linezap: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "linezap: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "linezap: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "linezap: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:42251/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -355,6 +445,31 @@
       }
     },
     {
+      "name": "kachi: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 8,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "kachi: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "kachi: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "kachi: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:42251/games/kachi/index.html?access=pro"
+    },
+    {
       "name": "kachi: box tab returns to the lobby",
       "ok": true,
       "detail": null
@@ -403,6 +518,31 @@
       }
     },
     {
+      "name": "eleven: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 46,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "eleven: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "eleven: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "eleven: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:42251/games/eleven/index.html?access=pro"
+    },
+    {
       "name": "eleven: box tab returns to the lobby",
       "ok": true,
       "detail": null
@@ -446,6 +586,31 @@
       }
     },
     {
+      "name": "pento-atlas: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "pento-atlas: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "pento-atlas: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-atlas: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:42251/games/pento-atlas/index.html?access=pro"
+    },
+    {
       "name": "pento-atlas: box tab returns to the lobby",
       "ok": true,
       "detail": null
@@ -459,7 +624,7 @@
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796180200496
+          "savedAt": 1796211389773
         }
       }
     },

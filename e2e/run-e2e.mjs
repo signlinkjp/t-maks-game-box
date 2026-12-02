@@ -131,7 +131,15 @@ await page.click('a[data-reader="licenses"]');
 await page.waitForSelector('#sheet-reader:not([hidden])');
 const licenseFrame = page.frameLocator('#reader-frame');
 await licenseFrame.locator('body').waitFor({ timeout: 10000 });
-check('licenses.txt opens inside the app', (await licenseFrame.locator('body').innerText()).trim().length > 20);
+const licenseText = (await licenseFrame.locator('body').innerText()).trim();
+check('licenses.txt opens inside the app', licenseText.length > 20);
+check('the license sheet lists the games that ship', /PENTO ATLAS/.test(licenseText) && /LINEZAP/.test(licenseText), licenseText.slice(0, 80));
+check('the license sheet drops a title that has not shipped', !/JANKeN PoN World/.test(licenseText));
+check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 200));
+check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
+const androidLicense = await page.evaluate(() => window.__TGB__.licenseText('android'));
+check('the Android license sheet carries the Play libraries', /Google Play Billing Library/.test(androidLicense) && /AndroidX/.test(androidLicense), androidLicense.slice(-160));
+check('the Android license sheet drops the Apple frameworks', !/StoreKit/.test(androidLicense));
 await page.click('#sheet-reader .sheet__close');
 
 // language switch (12 languages)
@@ -159,11 +167,38 @@ await page.click('[data-textsize="xlarge"]');
 await page.waitForTimeout(250);
 const bigText = await overflow(page);
 check('extra-large text keeps the lobby inside the screen', bigText.overflow <= 1, bigText);
+
+// 特大 must not push a card or its play button past the screen edge.
+await page.click('[data-tab="games"]');
+await page.waitForTimeout(250);
+const xlargeGrid = await page.evaluate(() => {
+  const width = document.documentElement.clientWidth;
+  const cards = [...document.querySelectorAll('.game-card')];
+  const chips = document.querySelector('.chips');
+  const stuck = cards.filter((card) => {
+    const box = card.getBoundingClientRect();
+    const cta = card.querySelector('.game-card__cta').getBoundingClientRect();
+    return box.right > width - 0.5 || box.left < -0.5 || cta.right > box.right - 0.5;
+  }).map((card) => card.querySelector('.game-card__title').textContent);
+  return {
+    stuck,
+    cardWidth: Math.round(cards[0].getBoundingClientRect().width),
+    gridWidth: Math.round(document.querySelector('.grid').getBoundingClientRect().width),
+    chipsOverflow: chips.scrollWidth - chips.clientWidth
+  };
+});
+check('extra-large text keeps every card and play button on screen', xlargeGrid.stuck.length === 0, xlargeGrid);
+check('extra-large text keeps every card inside its column', xlargeGrid.cardWidth <= xlargeGrid.gridWidth, xlargeGrid);
+check('extra-large text keeps the filter chips on one row', xlargeGrid.chipsOverflow <= 1, xlargeGrid);
 await page.setViewportSize({ width: 320, height: 568 });
 await page.waitForTimeout(250);
 const smallPhone = await overflow(page);
 check('a 320px-wide phone has no horizontal overflow', smallPhone.overflow <= 1, smallPhone);
-await shot(page, 'settings-xlarge');
+const smallCards = await page.evaluate(() => [...document.querySelectorAll('.game-card')]
+  .filter((card) => card.getBoundingClientRect().right > document.documentElement.clientWidth - 0.5).length);
+check('a 320px-wide phone keeps every card on screen at 特大', smallCards === 0, smallCards);
+await shot(page, 'games-xlarge-320');
+await page.setViewportSize({ width: 390, height: 844 });
 
 // The pass sheet with its three promises still fits a small phone.
 await page.evaluate(() => localStorage.removeItem('tgb.entitlement.v1'));
@@ -255,8 +290,20 @@ for (const id of freeGames) {
   const gameOverflow = await overflow(gamePage);
   check(`${id}: no horizontal overflow`, gameOverflow.overflow <= 1, gameOverflow);
 
-  // The box tab goes home.
+  // The box tab sits at the top and always asks before it leaves.
+  const tabBox = await gamePage.locator('#tgb-home-tab').boundingBox();
+  check(`${id}: the box tab is at the top of the screen`, Boolean(tabBox) && tabBox.y < 90 && tabBox.y < gamePage.viewportSize().height / 2, tabBox);
   await gamePage.click('#tgb-home-tab');
+  await gamePage.waitForSelector('.tgb-home-confirm__stay', { timeout: 5000 });
+  const askTitle = await gamePage.locator('.tgb-home-confirm__title').innerText();
+  check(`${id}: the box tab asks in Japanese before leaving`, /ロビーに戻りますか/.test(askTitle), askTitle);
+  check(`${id}: the dialog offers both answers`, (await gamePage.locator('.tgb-home-confirm__stay').count()) === 1 && (await gamePage.locator('.tgb-home-confirm__leave').count()) === 1);
+  await gamePage.click('.tgb-home-confirm__stay');
+  await gamePage.waitForTimeout(250);
+  check(`${id}: "keep playing" leaves the game open`, gamePage.url().includes(`/games/${id}/`) && (await gamePage.locator('.tgb-home-confirm').count()) === 0, gamePage.url());
+  await gamePage.click('#tgb-home-tab');
+  await gamePage.waitForSelector('.tgb-home-confirm__leave', { timeout: 5000 });
+  await gamePage.click('.tgb-home-confirm__leave');
   await gamePage.waitForURL((url) => !url.pathname.includes('/games/'), { timeout: 15000 });
   await gamePage.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 15000 }).catch(() => {});
   const backHome = await gamePage.evaluate(() => document.documentElement.dataset.ready === 'true');

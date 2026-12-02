@@ -28,9 +28,27 @@
   var MODE = nativePlatform ? 'native' : 'web';
 
   var BACK_LABEL = {
-    ja: '箱に戻る', en: 'Back to box', ko: '상자로', 'zh-Hans': '返回箱子', 'zh-Hant': '返回箱子',
-    es: 'Al cofre', fr: 'Retour au coffre', de: 'Zurück zur Truhe', pt: 'Voltar ao baú',
-    it: 'Torna allo scrigno', hi: 'डिब्बे पर लौटें', id: 'Kembali ke peti'
+    ja: 'ロビーに戻る', en: 'Back to the lobby', ko: '로비로 돌아가기', 'zh-Hans': '返回大厅', 'zh-Hant': '返回大廳',
+    es: 'Volver al vestíbulo', fr: 'Retour au hall', de: 'Zurück zur Lobby', pt: 'Voltar ao saguão',
+    it: 'Torna alla lobby', hi: 'लॉबी पर लौटें', id: 'Kembali ke lobi'
+  };
+
+  // The box tab and its confirm dialog, in the box's twelve languages. The tab
+  // sits at the top of the screen (clear of the games' corner controls) and
+  // never leaves in one tap: a game's unsaved progress is worth one question.
+  var CHROME = {
+    ja: { tab: 'ロビー', ask: 'ロビーに戻りますか？', note: 'いまのゲームの進行は保存されません。', stay: 'ゲームを続ける', leave: 'ロビーに戻る' },
+    en: { tab: 'Lobby', ask: 'Back to the lobby?', note: 'Your progress in this game is not saved.', stay: 'Keep playing', leave: 'Back to lobby' },
+    ko: { tab: '로비', ask: '로비로 돌아갈까요?', note: '지금 게임의 진행 상황은 저장되지 않습니다.', stay: '계속 플레이', leave: '로비로 돌아가기' },
+    'zh-Hans': { tab: '大厅', ask: '返回大厅吗？', note: '当前游戏的进度不会被保存。', stay: '继续游戏', leave: '返回大厅' },
+    'zh-Hant': { tab: '大廳', ask: '返回大廳嗎？', note: '目前遊戲的進度不會被儲存。', stay: '繼續遊戲', leave: '返回大廳' },
+    es: { tab: 'Lobby', ask: '¿Volver al vestíbulo?', note: 'El progreso de esta partida no se guarda.', stay: 'Seguir jugando', leave: 'Volver al vestíbulo' },
+    fr: { tab: 'Hall', ask: 'Retourner au hall ?', note: 'La progression de cette partie n’est pas enregistrée.', stay: 'Continuer à jouer', leave: 'Retour au hall' },
+    de: { tab: 'Lobby', ask: 'Zurück zur Lobby?', note: 'Der Fortschritt dieses Spiels wird nicht gespeichert.', stay: 'Weiterspielen', leave: 'Zurück zur Lobby' },
+    pt: { tab: 'Lobby', ask: 'Voltar ao saguão?', note: 'O progresso desta partida não é salvo.', stay: 'Continuar jogando', leave: 'Voltar ao saguão' },
+    it: { tab: 'Lobby', ask: 'Tornare alla lobby?', note: 'I progressi di questa partita non vengono salvati.', stay: 'Continua a giocare', leave: 'Torna alla lobby' },
+    hi: { tab: 'लॉबी', ask: 'लॉबी पर वापस जाएँ?', note: 'इस खेल की प्रगति सहेजी नहीं जाएगी।', stay: 'खेलना जारी रखें', leave: 'लॉबी पर लौटें' },
+    id: { tab: 'Lobi', ask: 'Kembali ke lobi?', note: 'Kemajuan permainan ini tidak disimpan.', stay: 'Lanjut bermain', leave: 'Kembali ke lobi' }
   };
   var LOBBY_STORE_URL = (CONFIG.app && CONFIG.app.storeUrl) || 'https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox';
 
@@ -445,6 +463,7 @@
   // --------------------------------------------------------- box tab / chrome
 
   var RETURN_LABEL = BACK_LABEL[(settings && settings.language) || ''] || BACK_LABEL.ja;
+  var CHROME_TEXT = CHROME[(settings && settings.language) || ''] || CHROME.ja;
 
   function injectStyle() {
     if (document.getElementById('tgb-bridge-style')) return;
@@ -455,18 +474,104 @@
       // the `hidden` attribute to hide it. An author rule beats the UA sheet, so
       // without this the sheet's backdrop stays over the whole game.
       '[hidden]{display:none !important}',
-      // An edge handle at the middle of the left side: no game keeps a control
-      // there (corner buttons and bottom bars stay clear), and the Android back
-      // key remains the primary way home.
-      '.tgb-home-tab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;align-items:center;justify-content:center;width:26px;height:62px;padding:0 2px 0 0;border:2px solid rgba(122,61,18,.35);border-left:0;border-radius:0 14px 14px 0;background:rgba(255,248,232,.72);color:#40260f;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1;box-shadow:0 2px 8px rgba(60,25,0,.16);opacity:.5;transition:opacity .5s ease,transform .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;backdrop-filter:blur(3px)}',
-      '.tgb-home-tab.is-dim{opacity:.22}',
-      '.tgb-home-tab:active{opacity:.95;transform:translateY(-50%) scale(.95)}',
-      '.tgb-home-tab__box{font-size:15px;line-height:1}',
-      '.tgb-home-tab__label{position:absolute;left:30px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:4px 9px;border-radius:999px;background:rgba(46,24,6,.88);color:#fff;font-size:11px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .15s ease}',
-      '.tgb-home-tab:hover .tgb-home-tab__label,.tgb-home-tab:focus-visible .tgb-home-tab__label{opacity:1}'
+      // The box tab hangs from the top edge, centred in the safe area: the games
+      // keep their titles on the left and their controls on the right of a top
+      // bar, so a narrow tab in the middle covers neither. It stays a small tab
+      // of the box's own glyph, dims to half once the game is under way, and
+      // always asks before it leaves.
+      '.tgb-home-tab{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);z-index:2147483000;display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;padding:0;border:2px solid rgba(122,61,18,.4);border-top:0;border-radius:0 0 13px 13px;background:rgba(255,248,232,.92);color:#40260f;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:11px;font-weight:800;line-height:1;letter-spacing:.02em;white-space:nowrap;box-shadow:0 3px 8px rgba(60,25,0,.16);opacity:.95;transition:opacity .4s ease,transform .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}',
+      '.tgb-home-tab.is-dim{opacity:.5}',
+      '.tgb-home-tab:active{opacity:.95;transform:translateX(-50%) scale(.95)}',
+      '.tgb-home-tab__box{font-size:16px;line-height:1}',
+      '.tgb-home-tab__label{display:none}',
+      '.tgb-home-tab.is-left{left:8px;transform:none}',
+      '.tgb-home-tab.is-left:active{transform:scale(.95)}',
+      '.tgb-home-confirm{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(32,15,0,.52);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}',
+      '.tgb-home-confirm__card{width:min(100%,340px);padding:20px 18px 14px;border:3px solid #7a3d12;border-radius:20px;background:linear-gradient(180deg,#fffdf6,#fff3d8);color:#40260f;text-align:center;box-shadow:0 18px 44px rgba(40,15,0,.42)}',
+      '.tgb-home-confirm__seal{display:block;margin:0 0 8px;font-size:26px;line-height:1}',
+      '.tgb-home-confirm__title{margin:0 0 6px;font-size:17px;font-weight:900;line-height:1.35}',
+      '.tgb-home-confirm__note{margin:0 0 16px;font-size:12.5px;line-height:1.55;color:#6d4a26;font-weight:600}',
+      '.tgb-home-confirm__stay{display:block;width:100%;min-height:48px;border:3px solid #7a3d12;border-radius:14px;background:linear-gradient(180deg,#ffe27a,#ffc63d);color:#4a2408;font-family:inherit;font-size:15px;font-weight:900;box-shadow:0 4px 0 #a85f00;cursor:pointer}',
+      '.tgb-home-confirm__stay:active{transform:translateY(2px);box-shadow:0 2px 0 #a85f00}',
+      '.tgb-home-confirm__leave{display:block;width:100%;min-height:42px;margin-top:9px;border:2px solid rgba(122,61,18,.32);border-radius:14px;background:rgba(255,255,255,.62);color:#93401a;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}',
+      '.tgb-home-confirm__leave:active{background:rgba(255,240,214,.9)}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(style);
   }
+
+  var confirmEl = null;
+
+  function closeConfirm() {
+    if (!confirmEl) return;
+    try { confirmEl.parentNode.removeChild(confirmEl); } catch (error) { /* ignore */ }
+    confirmEl = null;
+    var tab = document.getElementById('tgb-home-tab');
+    if (tab) tab.focus({ preventScroll: true });
+  }
+
+  function openConfirm() {
+    if (confirmEl) return;
+    injectStyle();
+    var overlay = document.createElement('div');
+    overlay.className = 'tgb-home-confirm';
+    overlay.id = 'tgb-home-confirm';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'tgb-home-confirm-title');
+    overlay.innerHTML = '<div class="tgb-home-confirm__card">'
+      + '<span class="tgb-home-confirm__seal" aria-hidden="true">📦</span>'
+      + '<p class="tgb-home-confirm__title" id="tgb-home-confirm-title"></p>'
+      + '<p class="tgb-home-confirm__note"></p>'
+      + '<button class="tgb-home-confirm__stay" type="button"></button>'
+      + '<button class="tgb-home-confirm__leave" type="button"></button>'
+      + '</div>';
+    overlay.querySelector('.tgb-home-confirm__title').textContent = CHROME_TEXT.ask;
+    overlay.querySelector('.tgb-home-confirm__note').textContent = CHROME_TEXT.note;
+    overlay.querySelector('.tgb-home-confirm__stay').textContent = CHROME_TEXT.stay;
+    overlay.querySelector('.tgb-home-confirm__leave').textContent = CHROME_TEXT.leave;
+
+    // Tapping the card itself must not close it either.
+    overlay.addEventListener('click', function (event) {
+      event.stopPropagation();
+      if (event.target === overlay) closeConfirm();
+    });
+    overlay.querySelector('.tgb-home-confirm__stay').addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeConfirm();
+    });
+    overlay.querySelector('.tgb-home-confirm__leave').addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeConfirm();
+      home();
+    });
+    document.body.appendChild(overlay);
+    confirmEl = overlay;
+    var stay = overlay.querySelector('.tgb-home-confirm__stay');
+    if (stay) stay.focus({ preventScroll: true });
+    if (!settings || settings.vibration !== false) haptics('light');
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (!confirmEl) return;
+    if (event.key === 'Escape' || event.key === 'Esc') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeConfirm();
+    }
+  }, true);
+
+  // Each game keeps its own chrome in a different place, and a tab that covers
+  // a control (or a game's title art) is worse than no tab. ELEVEN GAME FRESH
+  // runs four round buttons across the centre of its header, so its tab hangs
+  // under that bar; Kachi Kachi Catch fills the centre with its title art, so
+  // its tab sits in the empty top-left corner instead. Everything else hangs
+  // from the top centre, which is where those games keep nothing.
+  var TAB_PLACEMENT = {
+    eleven: { offset: 44 },
+    kachi: { side: 'left' }
+  };
 
   function mountTab() {
     if (document.getElementById('tgb-home-tab')) return;
@@ -476,12 +581,16 @@
     button.className = 'tgb-home-tab';
     button.type = 'button';
     button.setAttribute('aria-label', RETURN_LABEL);
+    button.setAttribute('aria-haspopup', 'dialog');
     button.innerHTML = '<span class="tgb-home-tab__box" aria-hidden="true">📦</span><span class="tgb-home-tab__label"></span>';
-    button.querySelector('.tgb-home-tab__label').textContent = RETURN_LABEL;
+    button.querySelector('.tgb-home-tab__label').textContent = CHROME_TEXT.tab;
+    var spot = TAB_PLACEMENT[gameId] || {};
+    if (spot.side === 'left') button.classList.add('is-left');
+    if (spot.offset) button.style.top = 'calc(env(safe-area-inset-top,0px) + ' + (spot.offset + 2) + 'px)';
     button.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopPropagation();
-      home();
+      openConfirm();
     });
     document.body.appendChild(button);
     setTimeout(function () { button.classList.add('is-dim'); }, 3000);
