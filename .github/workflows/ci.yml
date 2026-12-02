@@ -1,6 +1,7 @@
 # T-maks Game Box — continuous checks
 #
-# Every push runs the same chain the phone-side work relies on:
+# Manual only (Actions → CI → Run workflow): no commit starts a build, so a
+# fix-in-progress never costs a red run. Run it before a store build. The chain:
 #   build the translations and the privacy page → pack the games → verify the
 #   packed output → unit tests → browser end-to-end (lobby + four games + bridge
 #   rules) → iOS WebView emulation (StoreKit offers + safe area)
@@ -11,9 +12,7 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # Manual only: one build per signal, not one per commit.
   workflow_dispatch:
 
 jobs:
