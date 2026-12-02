@@ -363,6 +363,42 @@ async function lobbyPage(options = {}) {
   await context.close();
 }
 
+/* ------------------------------ a free title without the pass, on iOS --- */
+{
+  const context = await browser.newContext({
+    ...devices['iPhone 13'],
+    viewport: { width: 390, height: 844 },
+    locale: 'ja-JP',
+    serviceWorkers: 'block'
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.addInitScript(bridgeMock({ purchased: false }));
+  await page.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'ja', sound: true, bgm: true, vibration: true, textSize: 'standard' }));
+  });
+  await page.goto(`${base}/games/linezap/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForSelector('.size-btn[data-size="5"]', { state: 'attached', timeout: 90000 });
+  await page.waitForTimeout(1500);
+  const free = await page.evaluate(() => {
+    const five = document.querySelector('.size-btn[data-size="5"]');
+    const six = document.querySelector('.size-btn[data-size="6"]');
+    const pro = document.querySelector('#pro-label') ? document.querySelector('#pro-label').parentElement.className : null;
+    return {
+      five: five ? five.className : null,
+      six: six ? six.className : null,
+      pro: pro,
+      purchases: (window.__IOS_CALLS__ && window.__IOS_CALLS__.purchase.length) || 0
+    };
+  });
+  check('a free title keeps PRO on iOS without the pass', /is-owned/.test(free.five || '') && /is-owned/.test(free.six || ''), free);
+  check('the game never opens the pass sheet for a free title', free.purchases === 0, free);
+  check('no uncaught error in LINEZAP', errors.length === 0, errors.slice(0, 4));
+  await context.close();
+}
+
 await browser.close();
 server.close();
 

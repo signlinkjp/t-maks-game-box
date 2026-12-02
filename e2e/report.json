@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-02T11:36:30.371Z",
-  "base": "http://127.0.0.1:42251",
+  "at": "2026-12-02T13:11:09.909Z",
+  "base": "http://127.0.0.1:36041",
   "total": 88,
   "passed": 88,
   "failed": 0,
@@ -332,7 +332,7 @@
         "proSeeded": {
           "entitled": true,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796211373089
+          "savedAt": 1796217052917
         }
       }
     },
@@ -353,14 +353,14 @@
         "proSeeded": {
           "entitled": true,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796211373089
+          "savedAt": 1796217052917
         }
       }
     },
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796211373089}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796217052917}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -394,7 +394,7 @@
     {
       "name": "linezap: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42251/games/linezap/index.html?access=pro"
+      "detail": "http://127.0.0.1:36041/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -467,7 +467,7 @@
     {
       "name": "kachi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42251/games/kachi/index.html?access=pro"
+      "detail": "http://127.0.0.1:36041/games/kachi/index.html?access=pro"
     },
     {
       "name": "kachi: box tab returns to the lobby",
@@ -540,7 +540,7 @@
     {
       "name": "eleven: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42251/games/eleven/index.html?access=pro"
+      "detail": "http://127.0.0.1:36041/games/eleven/index.html?access=pro"
     },
     {
       "name": "eleven: box tab returns to the lobby",
@@ -608,7 +608,7 @@
     {
       "name": "pento-atlas: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42251/games/pento-atlas/index.html?access=pro"
+      "detail": "http://127.0.0.1:36041/games/pento-atlas/index.html?access=pro"
     },
     {
       "name": "pento-atlas: box tab returns to the lobby",
@@ -624,7 +624,7 @@
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796211389773
+          "savedAt": 1796217069267
         }
       }
     },

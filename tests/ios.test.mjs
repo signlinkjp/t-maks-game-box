@@ -163,6 +163,29 @@ test('the billing layer picks the store by plugin, not by a user agent', async (
   assert.match(billing, /promotionalOffer/);
 });
 
+test('a free title opened as PRO keeps it on iOS, whatever the store answers', async () => {
+  const source = await read(join(ROOT, 'www', 'shared', 'bridge.js'));
+  assert.match(source, /function nativePro\(\)/, 'the native PRO wrapper exists');
+  assert.match(source, /if \(MODE !== 'native' \|\| !seedPro\) return;/, 'it only touches pages opened as PRO');
+  for (const name of ['StoreKit', 'IceWolfStoreKit', 'ElevenProBilling', 'NIN2Pro']) {
+    assert.match(source, new RegExp(`${name}: \\{`), `${name} is wrapped`);
+  }
+  assert.match(source, /source: 'box'/, 'the answer names the box as the source');
+  assert.match(source, /\n  nativePro\(\);/, 'the wrapper runs before the game modules');
+  // A trial / new-free page must keep talking to the real store.
+  assert.match(source, /cap\.Plugins = new Proxy\(base/, 'the plugin map answers through a proxy');
+});
+
+test('the web shims answer NIN2Pro like the other purchase plugins', async () => {
+  const source = await read(join(ROOT, 'www', 'shared', 'bridge.js'));
+  assert.match(source, /define\('NIN2Pro', \{/);
+  const block = source.slice(source.indexOf("define('NIN2Pro'"), source.indexOf("define('TGamesBoxBilling'"));
+  for (const method of ['getProducts', 'entitlement', 'purchase', 'restore']) {
+    assert.match(block, new RegExp(`${method}: function`), `NIN2Pro.${method} answers`);
+  }
+  assert.match(block, /deferUnlock\(\)/, 'without PRO it sends the player to the pass');
+});
+
 test('the box tab sits at the top under the safe area and asks before it leaves', () => {
   const bridge = read(join(ROOT, 'www', 'shared', 'bridge.js'));
   return bridge.then((source) => {

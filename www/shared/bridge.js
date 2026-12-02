@@ -294,6 +294,17 @@
       restore: function () { return Promise.resolve({ verified: seedPro, restored: seedPro ? 1 : 0 }); },
       status: function () { return Promise.resolve({ verified: seedPro, entitled: seedPro }); }
     });
+    // NIN×2 asks NIN2Pro; the box answers with the same truth (owned or not).
+    define('NIN2Pro', {
+      getProducts: function () { return Promise.resolve({ products: [] }); },
+      entitlement: function () { return Promise.resolve({ purchased: seedPro, entitled: seedPro, source: seedPro ? 'box' : 'none' }); },
+      purchase: function () {
+        if (seedPro) return Promise.resolve({ purchased: true, status: 'purchased', verified: true });
+        deferUnlock();
+        return Promise.resolve({ purchased: false, status: 'box', verified: false, reason: 'box' });
+      },
+      restore: function () { return Promise.resolve({ purchased: seedPro, entitled: seedPro, restored: seedPro ? 1 : 0 }); }
+    });
 
     var audio = {
       activate: function () { return Promise.resolve({ ok: true, active: true }); },
@@ -354,6 +365,79 @@
   }
 
   if (MODE === 'web') installShims();
+
+  // ------------------------------------------- native PRO (the box owns it)
+  // Each free title is opened as PRO and its flag is written above. On iOS the
+  // game then asks the real StoreKit plugin, and a player without the pass would
+  // get its PRO taken away again — leaving a purchase sheet that speaks of a
+  // one-time unlock while the box actually sells the monthly pass. When the page
+  // was opened as PRO, the box answers for the store: the free titles stay
+  // unlocked and their own purchase sheets never appear. A trial / new-free page
+  // is left alone and keeps talking to the real store.
+
+  function mergedPlugin(original, overrides) {
+    var api = original ? Object.create(original) : {};
+    Object.keys(overrides).forEach(function (key) { api[key] = overrides[key]; });
+    if (original && typeof original.getProducts === 'function') {
+      api.getProducts = function () { return original.getProducts.apply(original, arguments); };
+    }
+    return api;
+  }
+
+  function nativePro() {
+    if (MODE !== 'native' || !seedPro) return;
+    var cap = window.Capacitor;
+    var base = cap && cap.Plugins;
+    if (!base) return;
+
+    var owned = {
+      StoreKit: {
+        entitlement: function () { return Promise.resolve({ entitled: true, available: true, verified: true, source: 'box' }); },
+        purchase: function () { return Promise.resolve({ status: 'purchased', entitled: true, verified: true }); },
+        restore: function () { return Promise.resolve({ entitled: true, verified: true, restored: 1 }); }
+      },
+      IceWolfStoreKit: {
+        proStatus: function () { return Promise.resolve({ pro: true, entitled: true, source: 'box' }); },
+        purchase: function () { return Promise.resolve({ status: 'purchased', verified: true, pro: true }); },
+        restore: function () { return Promise.resolve({ verified: true, pro: true }); }
+      },
+      ElevenProBilling: {
+        purchase: function () { return Promise.resolve({ verified: true }); },
+        restore: function () { return Promise.resolve({ verified: true, restored: 1 }); },
+        status: function () { return Promise.resolve({ verified: true, entitled: true }); }
+      },
+      NIN2Pro: {
+        entitlement: function () { return Promise.resolve({ purchased: true, entitled: true, source: 'box' }); },
+        purchase: function () { return Promise.resolve({ purchased: true, status: 'purchased', verified: true }); },
+        restore: function () { return Promise.resolve({ purchased: true, entitled: true, restored: 1 }); }
+      }
+    };
+
+    function resolve(name) {
+      var original = null;
+      try { original = base[name] || null; } catch (error) { original = null; }
+      return mergedPlugin(original, owned[name]);
+    }
+
+    try {
+      cap.Plugins = new Proxy(base, {
+        get: function (target, prop) {
+          if (typeof prop === 'string' && Object.prototype.hasOwnProperty.call(owned, prop)) return resolve(prop);
+          return target[prop];
+        },
+        has: function (target, prop) {
+          return (typeof prop === 'string' && Object.prototype.hasOwnProperty.call(owned, prop)) || prop in target;
+        }
+      });
+    } catch (error) {
+      // A WebView without Proxy support: patch the entries in place instead.
+      Object.keys(owned).forEach(function (name) {
+        try { base[name] = mergedPlugin(base[name], owned[name]); } catch (inner) { /* leave it */ }
+      });
+    }
+  }
+
+  nativePro();
 
   // ------------------------------------------------------------ entitlement
 
