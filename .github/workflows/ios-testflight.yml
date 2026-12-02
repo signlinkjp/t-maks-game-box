@@ -22,12 +22,13 @@
 #                                   them when the checkout has no work/ folder
 #
 # Signing
-#   automatic (default) imports the distribution certificate from the secrets and
-#                      lets Xcode refresh the profile with the App Store Connect
-#                      API key (`-allowProvisioningUpdates`). No profile secret
-#                      needed.
-#   manual             also needs IOS_PROVISIONING_PROFILE_BASE64, the App Store
-#                      profile installed on the runner.
+#   manual (default)   the distribution certificate + password from the secrets;
+#                      the named App Store profile is installed when its base64
+#                      secret is set, and is otherwise downloaded by Xcode with
+#                      the App Store Connect key (`-allowProvisioningUpdates`).
+#   automatic          asks Xcode to create/refresh the certificate and profile
+#                      by itself; on this team the development certificates are
+#                      already at their limit, so manual is the working path.
 #
 # Build number
 #   ${{ github.run_number }} + 100, or the workflow_dispatch input. The marketing
@@ -46,8 +47,8 @@ on:
       signing:
         description: Signing style
         type: choice
-        options: [automatic, manual]
-        default: automatic
+        options: [manual, automatic]
+        default: manual
       build_number:
         description: Build number (empty = run number + 100)
         required: false
@@ -183,6 +184,10 @@ jobs:
               CODE_SIGN_IDENTITY="Apple Distribution" \
               PROVISIONING_PROFILE_SPECIFIER="$IOS_PROVISIONING_PROFILE_NAME" \
               OTHER_CODE_SIGN_FLAGS="--keychain $SIGNING_KEYCHAIN" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$ASC_KEY_PATH" \
+              -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+              -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
               archive
           fi
 
