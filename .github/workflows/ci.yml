@@ -1,0 +1,118 @@
+# T-maks Game Box — continuous checks
+#
+# Every push runs the same chain the phone-side work relies on:
+#   build the translations and the privacy page → pack the games → verify the
+#   packed output → unit tests → browser end-to-end (lobby + four games + bridge
+#   rules) → iOS WebView emulation (StoreKit offers + safe area)
+#
+# The store builds have their own workflows: android-release.yml and
+# ios-testflight.yml.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (i18n + pack + check)
+        run: npm run build:all
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Install Chromium for the E2E run
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end (lobby, four games, bridge)
+        env:
+          TGB_SHOTS_DIR: artifacts
+        run: npm run e2e
+
+      - name: iOS WebView (StoreKit offers, safe area, privacy)
+        env:
+          TGB_SHOTS_DIR: artifacts
+        run: npm run e2e:ios
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: box-screenshots
+          path: |
+            artifacts/tbox-shot-*.png
+            artifacts/tbox-ios-*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+  ios-compile:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies and build the web app
+        run: |
+          npm ci
+          npm run build:all
+
+      - name: Sync the iOS project
+        run: npx cap sync ios
+
+      - name: Compile for the simulator (no signing)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -sdk iphonesimulator -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
+
+  android-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies and build the web app
+        run: |
+          npm ci
+          npm run build:all
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Compile a debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
