@@ -55,7 +55,7 @@ npm run e2e            # 60 browser checks + screenshots in ../../downloads
 npm run e2e:ios        # 39 iOS WebView checks (StoreKit offers + safe area)
 npm run serve          # http://localhost:4321 for a quick look in a browser
 npx cap sync android && (cd android && ./gradlew :app:bundleRelease)
-npx cap sync ios       # then archive in Xcode, or push for the TestFlight workflow
+npx cap sync ios       # then archive in Xcode, or run the TestFlight workflow by hand
 ```
 
 Local Android builds need JDK 21 and the Android SDK with platform 36;
