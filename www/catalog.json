@@ -2,7 +2,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.0.0",
+    "versionName": "1.1.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -54,6 +54,7 @@
       "releaseOrder": 1,
       "popularity": 90,
       "accent": "#00b3e6",
+      "announceRank": null,
       "addedAt": "2026-12-02T00:00:00+09:00",
       "freeDays": 7
     },
@@ -72,6 +73,7 @@
       "releaseOrder": 2,
       "popularity": 84,
       "accent": "#e4572e",
+      "announceRank": null,
       "addedAt": "2026-12-02T00:00:00+09:00",
       "freeDays": 7
     },
@@ -90,6 +92,7 @@
       "releaseOrder": 3,
       "popularity": 88,
       "accent": "#f2b134",
+      "announceRank": null,
       "addedAt": null,
       "freeDays": 7
     },
@@ -108,6 +111,7 @@
       "releaseOrder": 4,
       "popularity": 76,
       "accent": "#7c5cff",
+      "announceRank": null,
       "addedAt": "2026-12-02T00:00:00+09:00",
       "freeDays": 7
     },
@@ -127,6 +131,7 @@
       "releaseOrder": 5,
       "popularity": 72,
       "accent": "#2b6cff",
+      "announceRank": null,
       "addedAt": null,
       "freeDays": 7
     },
@@ -146,6 +151,7 @@
       "releaseOrder": 6,
       "popularity": 80,
       "accent": "#57c7ff",
+      "announceRank": null,
       "addedAt": null,
       "freeDays": 7
     },
@@ -165,6 +171,7 @@
       "releaseOrder": 7,
       "popularity": 66,
       "accent": "#8e5cff",
+      "announceRank": 5,
       "addedAt": null,
       "freeDays": 7
     },
@@ -184,6 +191,7 @@
       "releaseOrder": 8,
       "popularity": 86,
       "accent": "#20c997",
+      "announceRank": null,
       "addedAt": null,
       "freeDays": 7
     },
@@ -202,6 +210,7 @@
       "releaseOrder": 9,
       "popularity": 70,
       "accent": "#e63946",
+      "announceRank": 3,
       "addedAt": null,
       "freeDays": 7
     },
@@ -220,6 +229,7 @@
       "releaseOrder": 10,
       "popularity": 64,
       "accent": "#4b8f8c",
+      "announceRank": null,
       "addedAt": "2026-12-02T00:00:00+09:00",
       "freeDays": 7
     },
@@ -238,6 +248,7 @@
       "releaseOrder": 11,
       "popularity": 68,
       "accent": "#c98a4b",
+      "announceRank": null,
       "addedAt": null,
       "freeDays": 7
     },
@@ -256,24 +267,142 @@
       "releaseOrder": 12,
       "popularity": 62,
       "accent": "#ff8bb0",
+      "announceRank": null,
       "addedAt": null,
       "freeDays": 7
     },
     {
-      "id": "tono",
-      "title": "TONO PANIC!!",
+      "id": "pento-vehicles",
+      "title": "PENTO VEHICLES",
       "genre": [
-        "reflex"
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pento-vehicles.webp",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 14,
+      "popularity": 66,
+      "accent": "#173b50",
+      "announceRank": null,
+      "addedAt": "2026-12-08T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "tono",
+      "title": "NIN×2",
+      "genre": [
+        "reflex",
+        "versus"
       ],
       "orientation": "portrait",
       "icon": "icons/tono.webp",
-      "version": "0.1.0",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 15,
+      "popularity": 60,
+      "accent": "#fff7de",
+      "announceRank": null,
+      "addedAt": "2026-12-08T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "english-puzzle",
+      "title": "イングリッシュパズル",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/english-puzzle.webp",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 16,
+      "popularity": 58,
+      "accent": "#2b7fbf",
+      "announceRank": null,
+      "addedAt": "2026-12-08T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "five-punch",
+      "title": "FIVE PUNCH!!",
+      "genre": [
+        "versus",
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/five-punch.webp",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 17,
+      "popularity": 62,
+      "accent": "#b43536",
+      "announceRank": null,
+      "addedAt": "2026-12-08T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "puzdebi",
+      "title": "PUZZLE de BINGO!!",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/puzdebi.webp",
+      "version": "0.3.0",
       "tier": "box",
       "status": "coming-soon",
       "online": false,
-      "releaseOrder": 13,
-      "popularity": 58,
-      "accent": "#ff7a1a",
+      "releaseOrder": 18,
+      "popularity": 56,
+      "accent": "#7a3dbf",
+      "announceRank": 1,
+      "addedAt": null,
+      "freeDays": 7
+    },
+    {
+      "id": "pazspin",
+      "title": "PAZSPIN!!",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pazspin.webp",
+      "version": "0.2.8",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 19,
+      "popularity": 54,
+      "accent": "#1fb6c9",
+      "announceRank": 2,
+      "addedAt": null,
+      "freeDays": 7
+    },
+    {
+      "id": "pento-birds",
+      "title": "PENTO BIRDS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pento-birds.webp",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 20,
+      "popularity": 64,
+      "accent": "#3f7d4e",
+      "announceRank": 4,
       "addedAt": null,
       "freeDays": 7
     }

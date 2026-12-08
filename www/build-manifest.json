@@ -2,7 +2,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.0.0",
+    "versionName": "1.1.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -105,9 +105,97 @@
       "patchesApplied": 6,
       "sha256": "f97d136d616165d1",
       "builtAt": "2026-12-02T02:55:08.194Z"
+    },
+    "pento-vehicles": {
+      "id": "pento-vehicles",
+      "title": "PENTO VEHICLES",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 146,
+      "copied": 147,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 1
+      },
+      "bytes": 4710826,
+      "webpConverted": 0,
+      "storeArtRemoved": 2,
+      "patchesApplied": 0,
+      "sha256": "b8dd11ff2a84c829",
+      "builtAt": "2026-12-08T09:34:50.975Z"
+    },
+    "tono": {
+      "id": "tono",
+      "title": "NIN×2",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": true,
+      "files": 153,
+      "copied": 154,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 0
+      },
+      "bytes": 6221271,
+      "webpConverted": 1,
+      "storeArtRemoved": 2,
+      "patchesApplied": 0,
+      "sha256": "e1015e8861cbef90",
+      "builtAt": "2026-12-08T09:37:06.845Z"
+    },
+    "english-puzzle": {
+      "id": "english-puzzle",
+      "title": "イングリッシュパズル",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 11,
+      "copied": 12,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 0
+      },
+      "bytes": 2757471,
+      "webpConverted": 0,
+      "storeArtRemoved": 2,
+      "patchesApplied": 0,
+      "sha256": "82c18bd7fbd549d5",
+      "builtAt": "2026-12-08T09:35:00.865Z"
+    },
+    "five-punch": {
+      "id": "five-punch",
+      "title": "FIVE PUNCH!!",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": true,
+      "files": 13,
+      "copied": 13,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 0
+      },
+      "bytes": 5229615,
+      "webpConverted": 0,
+      "storeArtRemoved": 1,
+      "patchesApplied": 0,
+      "sha256": "7c40d8470a21b297",
+      "builtAt": "2026-12-08T09:35:02.252Z"
     }
   },
-  "generatedAt": "2026-12-02T02:55:08.217Z",
-  "totalBytes": 17303468,
-  "totalFiles": 89
+  "generatedAt": "2026-12-08T09:37:06.868Z",
+  "totalBytes": 36222651,
+  "totalFiles": 412
 }

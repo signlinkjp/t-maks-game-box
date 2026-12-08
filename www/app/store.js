@@ -129,7 +129,9 @@ export function recordsSummary(records, catalog) {
   const launches = Object.values(games).reduce((sum, entry) => sum + (entry.launches || 0), 0);
   const clears = Object.values(games).reduce((sum, entry) => sum + (entry.clears || 0), 0);
   const today = records.days && records.days[todayKey()] ? records.days[todayKey()].length : 0;
-  const allGames = catalog.games.length;
+  // The collector stamp counts what can actually be played now, not the titles
+  // still announced for a later update (those can never be played today).
+  const allGames = catalog.games.filter((game) => (game.status || 'playable') === 'playable').length;
   const puzzlePlayed = played.filter((id) => {
     const game = catalog.games.find((g) => g.id === id);
     return game && game.genre.includes('puzzle');

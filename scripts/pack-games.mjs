@@ -278,6 +278,9 @@ async function gameConfig(game) {
     storagePrefixes: game.storagePrefixes || [],
     proSeed: game.proSeed || [],
     settingsMap: game.settingsMap || {},
+    // Values the game's own save format needs before the box settings make
+    // sense (NIN×2 only honours a text size when its format version is 2).
+    settingsExtra: game.settingsExtra || [],
     app: { storeUrl: catalog.app.storeUrl, id: catalog.app.id }
   };
 }
@@ -435,6 +438,8 @@ const publicCatalog = {
     releaseOrder: game.releaseOrder,
     popularity: game.popularity,
     accent: game.accent,
+    // Order of the announced titles on the home "coming soon" row.
+    announceRank: game.announceRank ?? null,
     // The new-release free window: the lobby's EntitlementManager needs the
     // day a title arrived and how many days it stays open (7 = one week).
     addedAt: game.addedAt ?? null,

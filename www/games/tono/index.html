@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ja" data-text="s">
+<head>
+<script src="tgb-game.js"></script>
+<script src="../../shared/bridge.js" data-game="tono"></script>
+<meta charset="utf-8">
+<title>NIN×2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="screen-orientation" content="portrait">
+<meta name="theme-color" content="#fff7de">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="監視キャラの隙に、宝・お団子・巻物を盗み出せ！ 朝の道場・お昼のお寺・夜のお城の3ステージ。長押しでしのび足、予兆を見て指を離す和風パーティーゲーム。">
+<link rel="icon" href="assets/img/icon-192.webp">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="stylesheet" href="css/style.css?v=0.5.1">
+</head>
+<body>
+<div id="app" class="app">
+
+  <!-- ============ opening cutscene ============ -->
+  <section id="opening" class="opening">
+    <div class="opening__bg"></div>
+    <div class="opening__roof"></div>
+    <div class="opening__ninja">
+      <img src="assets/img/ninja-black-sneak.webp" alt="">
+    </div>
+    <div class="opening__text">
+      <p class="opening__line1" data-i18n="op1"></p>
+      <p class="opening__line2" data-i18n="op2"></p>
+    </div>
+    <button id="btnSkipOpening" class="opening__skip" data-i18n="skip"></button>
+  </section>
+
+  <!-- ============ title ============ -->
+  <section id="titleScreen" class="screen title-screen">
+    <div class="homebar">
+      <div class="brandbox">
+        <img src="assets/img/icon-192.webp" alt="">
+        <b aria-label="NIN×2">NIN<svg class="brand-shuriken" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 2 30 18 46 24 30 30 24 46 18 30 2 24 18 18Z" fill="#f8bd42" stroke="#202d3a" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 5 24 24 43 24 30 30 24 43 24 24 5 24 18 18Z" fill="#d64231" opacity=".84"/><circle cx="24" cy="24" r="4.5" fill="#fff9e9" stroke="#202d3a" stroke-width="2"/></svg><span>2</span></b>
+      </div>
+      <div class="title-links">
+        <button class="ghost-btn" id="btnHowto"><i>▤</i><span data-i18n="howto"></span></button>
+        <button class="ghost-btn" id="btnSettings"><i>⚙</i><span data-i18n="settings"></span></button>
+        <button class="ghost-btn ghost-btn--pro" id="btnPro"><span data-i18n="pro"></span></button>
+      </div>
+    </div>
+
+    <div class="masthead">
+      <div class="logo">
+        <span class="logo-main" role="img" aria-label="NIN×2"><i>NIN</i><svg class="brand-shuriken" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 2 30 18 46 24 30 30 24 46 18 30 2 24 18 18Z" fill="#f8bd42" stroke="#202d3a" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 5 24 24 43 24 30 30 24 43 24 24 5 24 18 18Z" fill="#d64231" opacity=".84"/><circle cx="24" cy="24" r="4.5" fill="#fff9e9" stroke="#202d3a" stroke-width="2"/></svg><b>2</b></span>
+      </div>
+      <p class="tagline" data-i18n="tagline"></p>
+    </div>
+
+    <div class="hero">
+      <img class="hero__art" src="assets/img/title-art.webp" alt="">
+      <div class="hero__fade"></div>
+      <span class="hero__tag"><i>◆</i><span id="heroStage"></span></span>
+    </div>
+
+    <div class="launch">
+      <p class="pick-label"><span data-i18n="stagePick"></span></p>
+      <div class="stage-list" id="stageList">
+        <button class="stage-card" data-stage="morning-dojo">
+          <span class="stage-card__emoji">🌅</span>
+          <span class="stage-card__body">
+            <b data-i18n="stageMorning"></b>
+            <small data-i18n="stageMorningSub"></small>
+          </span>
+          <span class="stage-card__diff" data-i18n="diffBeginner"></span>
+        </button>
+        <button class="stage-card" data-stage="noon-temple">
+          <span class="stage-card__emoji">☀️</span>
+          <span class="stage-card__body">
+            <b data-i18n="stageNoon"></b>
+            <small data-i18n="stageNoonSub"></small>
+          </span>
+          <span class="stage-card__diff" data-i18n="diffMid"></span>
+        </button>
+        <button class="stage-card" data-stage="night-castle">
+          <span class="stage-card__emoji">🌙</span>
+          <span class="stage-card__body">
+            <b data-i18n="stageNight"></b>
+            <small data-i18n="stageNightSub"></small>
+          </span>
+          <span class="stage-card__diff"><span data-i18n="diffAdvanced"></span> · <span class="stage-card__lock" id="nightLock">🔒 PRO</span></span>
+        </button>
+      </div>
+
+      <div class="setup-row">
+        <span class="setup-label" data-i18n="playersLabel"></span>
+        <div class="seg seg--players" id="playerSeg">
+          <button data-p="1">1</button>
+          <button data-p="2">2</button>
+          <button data-p="3">3</button>
+          <button data-p="4">4</button>
+        </div>
+      </div>
+      <div class="setup-row" id="timeRow">
+        <span class="setup-label" data-i18n="timeLabel"></span>
+        <div class="seg" id="timeSeg">
+          <button data-sec="60">60</button>
+          <button data-sec="90">90</button>
+          <button data-sec="120">120</button>
+        </div>
+      </div>
+
+      <button class="primary-btn start-btn" id="btnStart" data-i18n="start"></button>
+      <button class="primary-btn" id="btnOnline" data-i18n="onlineTitle">通信対戦</button>
+    </div>
+
+    <div class="sectionHead">
+      <h2><i>▣</i><span data-i18n="collection"></span></h2>
+      <span class="best"><i>♛</i><span data-i18n="bestStage"></span> <b id="bestScore">0</b></span>
+    </div>
+    <div class="collection" id="collection"></div>
+
+    <footer class="credit-line"><span data-i18n="credit"></span><span class="ver">v0.5.1</span></footer>
+  </section>
+
+  <!-- ============ game ============ -->
+  <section id="gameScreen" class="screen game-screen">
+    <header class="topbar">
+      <div class="hud-left">
+        <span class="stage-chip" id="stageChip"><b id="stageEmoji">🌅</b><i id="stageName">朝一特訓</i></span>
+        <span class="alert-dots" id="alertDots"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="hud-time"><span id="timeValue">90</span><small>s</small></div>
+      <div class="hud-scores" id="hudScores"></div>
+    </header>
+
+    <div id="stage" class="stage">
+      <div class="stage__bg" id="stageBg"></div>
+      <div class="stage__vignette"></div>
+      <div class="stage__warn" id="stageWarn"></div>
+      <div class="aims" id="aims"></div>
+      <div class="watcher" id="watcher">
+        <img id="watcherImg" src="assets/img/lord-sleep.webp" alt="">
+      </div>
+      <div class="warden-ui" id="wardenUi">
+        <div class="watcher__badge" id="wBadge" aria-live="polite">
+          <i class="watcher__ring" id="wRing"></i>
+          <b class="watcher__emoji" id="wEmoji">💤</b>
+          <span class="watcher__label" id="wLabel"></span>
+        </div>
+        <span class="watcher__cry" id="watcherCry"></span>
+      </div>
+      <svg class="route-guides" id="routeGuides" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="lane" id="lanes"></div>
+      <div class="start-line" id="startLine"><span data-i18n="startLine"></span></div>
+      <div class="grab-guide" id="grabGuide"><span></span></div>
+      <div class="fx" id="fxLayer"></div>
+      <div class="toast" id="toast"></div>
+      <div class="turn-flash" id="turnFlash"></div>
+    </div>
+
+    <div class="controls controls-dock" id="controls">
+      <div class="solo-panel" id="soloPanel">
+        <span class="solo-label" data-i18n="soloScore"></span>
+        <b id="soloScore">0</b>
+      </div>
+      <button class="pbtn" data-p="0">
+        <span class="pbtn__ring"></span>
+        <span class="pbtn__label">1P</span>
+        <span class="pbtn__hint" data-i18n="hold"></span>
+        <span class="pbtn__state"></span>
+      </button>
+      <button class="pbtn" data-p="1">
+        <span class="pbtn__ring"></span>
+        <span class="pbtn__label">2P</span>
+        <span class="pbtn__hint" data-i18n="hold"></span>
+        <span class="pbtn__state"></span>
+      </button>
+      <button class="pbtn" data-p="2">
+        <span class="pbtn__ring"></span>
+        <span class="pbtn__label">3P</span>
+        <span class="pbtn__hint" data-i18n="hold"></span>
+        <span class="pbtn__state"></span>
+      </button>
+      <button class="pbtn" data-p="3">
+        <span class="pbtn__ring"></span>
+        <span class="pbtn__label">4P</span>
+        <span class="pbtn__hint" data-i18n="hold"></span>
+        <span class="pbtn__state"></span>
+      </button>
+    </div>
+
+    <button class="quit-btn" id="btnQuit" aria-label="menu">✕</button>
+  </section>
+
+  <!-- ============ result ============ -->
+  <section id="resultScreen" class="screen result-screen">
+    <div class="result-hero"><img id="resultNinja" src="assets/img/ninja-black-win.webp" alt=""></div>
+    <p class="result-stage" id="resultStage"></p>
+    <h2 class="result-title" data-i18n="resTitle"></h2>
+    <div class="result-table" id="resultTable"></div>
+    <div class="result-actions">
+      <button class="primary-btn" id="btnAgain" data-i18n="again"></button>
+      <button class="ghost-btn" id="btnChangeMode" data-i18n="modeBtn"></button>
+    </div>
+  </section>
+
+  <!-- ============ modals ============ -->
+  <div class="modal" id="howtoModal">
+    <div class="modal__card">
+      <h2 data-i18n="htTitle"></h2>
+      <ol class="rules">
+        <li data-i18n="r1"></li>
+        <li data-i18n="r2"></li>
+        <li data-i18n="r3"></li>
+        <li data-i18n="r4"></li>
+        <li data-i18n="r5"></li>
+        <li data-i18n="r6"></li>
+      </ol>
+      <div class="modal__foot"><button class="primary-btn modal-close" data-i18n="ok"></button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal__card">
+      <h2 data-i18n="setTitle"></h2>
+      <div class="setting-row"><span data-i18n="bgm"></span><button class="switch" data-set="bgm"><i></i></button></div>
+      <div class="setting-row"><span data-i18n="se"></span><button class="switch" data-set="se"><i></i></button></div>
+      <div class="setting-row"><span data-i18n="voice"></span><button class="switch" data-set="voice"><i></i></button></div>
+      <div class="setting-row"><span data-i18n="vibration"></span><button class="switch" data-set="vibrate"><i></i></button></div>
+      <div class="setting-row"><span data-i18n="motion"></span><button class="switch" data-set="reduceMotion"><i></i></button></div>
+      <div class="setting-row setting-row--col">
+        <span data-i18n="text"></span>
+        <div class="seg" id="textSeg">
+          <button data-size="s" data-i18n="small"></button>
+          <button data-size="m" data-i18n="medium"></button>
+          <button data-size="l" data-i18n="large"></button>
+        </div>
+      </div>
+      <div class="setting-row setting-row--col">
+        <span data-i18n="language"></span>
+        <select id="langSelect" class="lang-select"></select>
+      </div>
+      <div class="modal__foot"><button class="primary-btn modal-close" data-i18n="close"></button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="onlineModal">
+    <div class="modal__card net-card">
+      <h2 data-i18n="onlineTitle"></h2>
+      <div id="netMenu" class="net-menu">
+      <p class="net-tag"><b>FREE</b><span data-i18n="onlineFreeNote"></span></p>
+      <label class="net-label" for="netQrStage" data-i18n="stagePick"></label>
+      <select id="netQrStage">
+        <option value="morning-dojo" data-i18n="stageMorning"></option>
+        <option value="noon-temple" data-i18n="stageNoon"></option>
+      </select>
+      <button class="primary-btn" id="netQrCreate" data-i18n="onlineQr"></button>
+      <input id="netQrCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" data-i18n-placeholder="onlineCodeHint" aria-label="QR invitation code">
+      <button class="primary-btn" id="netQrJoin" data-i18n="onlineQrJoin"></button>
+      <p class="net-tag net-tag--pro"><b>PRO</b><span data-i18n="onlineProNote"></span></p>
+      <button class="ghost-btn net-pro" id="netQuick"><span data-i18n="onlineQuick"></span><i class="lock" data-i18n="proLock"></i></button>
+      <div class="net-room">
+        <span class="net-label" data-i18n="onlinePlayers"></span>
+        <div class="seg seg--net" id="netCount">
+          <button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
+        </div>
+      </div>
+      <button class="ghost-btn net-pro" id="netRoomCreate"><span data-i18n="onlineRoomCreate"></span><i class="lock" data-i18n="proLock"></i></button>
+      <input id="netCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" data-i18n-placeholder="onlineCodeHint" aria-label="Room code">
+      <button class="ghost-btn net-pro" id="netRoomJoin"><span data-i18n="onlineRoomJoin"></span><i class="lock" data-i18n="proLock"></i></button>
+      </div>
+      <div id="netLobby" class="net-lobby" hidden>
+        <p id="netLobbyInfo" class="net-lobby-info"></p>
+        <p id="netLobbyCode" class="net-lobby-code" hidden></p>
+        <p id="netRoster" class="net-roster" hidden></p>
+        <button class="primary-btn" id="netJoinInvite" data-i18n="onlineQrJoin" hidden></button>
+        <div id="netQr" hidden></div>
+      <input id="netInvite" readonly aria-label="Invite link" hidden>
+      <button class="ghost-btn" id="netCopy" data-i18n="onlineCopy" hidden></button>
+      </div>
+      <div class="net-actions">
+        <p id="netStatus" role="status" aria-live="polite"></p>
+        <button class="primary-btn" id="netStart" data-i18n="onlineStart" disabled hidden></button>
+        <button class="ghost-btn" id="netCancel" data-i18n="onlineCancel"></button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="proModal">
+    <div class="modal__card">
+      <h2><span data-i18n="proTitle"></span></h2>
+      <p class="pro-note" data-i18n="proNote"></p>
+      <ul class="pro-list">
+        <li><span data-i18n="f1"></span><b>✓</b></li>
+        <li><span data-i18n="f2"></span><b>✓</b></li>
+        <li><span data-i18n="f3"></span><b>✓</b></li>
+        <li><span data-i18n="f4"></span><b>✓</b></li>
+      </ul>
+      <p class="pro-price"><b id="proPrice">¥300</b><small data-i18n="proOnce"></small></p>
+      <p class="pro-owned" id="proOwned" hidden data-i18n="proOwnedNote"></p>
+      <button class="primary-btn" id="proBuy" data-i18n="proBuy"></button>
+      <button class="ghost-btn" id="proRestore" data-i18n="proRestore"></button>
+      <p class="pro-web" id="proWeb" data-i18n="proWebOnly"></p>
+      <p class="pro-status" id="proStatus" role="status"></p>
+      <div class="modal__foot"><button class="primary-btn modal-close" data-i18n="close"></button></div>
+    </div>
+  </div>
+
+  <div class="toast-global" id="soundHint" data-i18n="soundTap"></div>
+</div>
+
+<script src="js/i18n.js?v=0.5.1"></script>
+<script src="js/data.js?v=0.5.1"></script>
+<script src="js/audio.js?v=0.5.1"></script>
+<script src="js/game.js?v=0.5.1"></script>
+<script type="module" src="js/pro.js?v=0.5.1"></script>
+<script type="module" src="js/online.js?v=0.5.1"></script>
+</body>
+</html>

@@ -31,7 +31,8 @@ const SHOTS = process.argv.includes('--no-shots')
   : resolve(process.env.TGB_SHOTS_DIR || DOWNLOADS);
 
 const catalog = JSON.parse(await readFile(join(ROOT, 'catalog/catalog.json'), 'utf8'));
-const freeGames = catalog.games.filter((game) => game.status === 'playable').map((game) => game.id);
+const playableGames = catalog.games.filter((game) => game.status === 'playable').map((game) => game.id);
+const freeGames = catalog.games.filter((game) => game.tier === 'free').map((game) => game.id);
 
 const server = await serve(WWW);
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -62,14 +63,23 @@ page.on('console', (message) => { if (message.type() === 'error') errors.push(`c
 await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 20000 });
 const lobbyState = await page.evaluate(() => window.__TGB__.state());
-check('lobby boots', lobbyState.games.length === 13, { games: lobbyState.games.length });
+check('lobby boots', lobbyState.games.length === 19, { games: lobbyState.games.length });
 const publicCatalog = await page.evaluate(() => fetch('catalog.json', { cache: 'no-cache' }).then((response) => response.json()));
 const windowFields = publicCatalog.games.map((game) => [game.id, game.freeDays, game.addedAt]);
 check('the lobby catalog carries the 7-day (one week) new-free window', publicCatalog.games.every((game) => game.freeDays === 7 && Object.prototype.hasOwnProperty.call(game, 'addedAt')), windowFields);
 check('free four are playable', freeGames.length === 4 && ['linezap', 'kachi', 'eleven', 'pento-atlas'].every((id) => freeGames.includes(id)), freeGames);
+check('eight titles ship in 1.1.0', playableGames.length === 8, playableGames);
 check('JANKeN is in the Day 2 queue', lobbyState.games.find((g) => g.id === 'janken').status === 'coming-soon');
 check('free titles carry no time limit', lobbyState.games.filter((g) => g.tier === 'free').every((g) => g.access.kind === 'free' && g.access.canPlay));
 check('lobby language is Japanese', lobbyState.locale === 'ja', lobbyState.locale);
+const signinNames = await page.locator('.mini-card--soon .mini-card__title').allInnerTexts();
+check('the home shows the coming-soon row', signinNames.length === 5, signinNames);
+check('the coming-soon row leads with the announced titles',
+  JSON.stringify(signinNames) === JSON.stringify(['PUZZLE de BINGO!!', 'PAZSPIN!!', 'IAI!!', 'PENTO BIRDS', 'DOROKEI']), signinNames);
+await page.locator('.mini-card--soon').first().click();
+await page.waitForTimeout(200);
+const soonToast = await page.locator('#toast').innerText();
+check('tapping a coming-soon card says it is coming', /順次追加予定/.test(soonToast), soonToast);
 const portrait = await overflow(page);
 check('lobby has no horizontal overflow (portrait)', portrait.overflow <= 1, portrait);
 await shot(page, 'lobby-home');
@@ -77,9 +87,11 @@ await shot(page, 'lobby-home');
 await page.click('[data-tab="games"]');
 await page.waitForTimeout(250);
 const cards = await page.locator('.game-card').count();
-check('games grid lists all 13 titles', cards === 13, cards);
+check('games grid lists all 19 titles', cards === 19, cards);
 const freeBadges = await page.locator('.badge--free').count();
 check('four free badges are shown', freeBadges === 4, freeBadges);
+const soonBadges = await page.locator('#games-grid .badge--soon').count();
+check('eleven coming-soon badges are shown', soonBadges === 11, soonBadges);
 await shot(page, 'games');
 
 await page.setViewportSize({ width: 844, height: 390 });
@@ -103,6 +115,8 @@ check('test purchase unlocks the pass', (await page.evaluate(() => window.__TGB_
 check('entitlement source is the test mode', (await page.evaluate(() => window.__TGB__.state().source)) === 'test');
 const assuranceLines = await page.locator('#unlock-assurances .assurance').allInnerTexts();
 check('the pass sheet lists three promises', assuranceLines.length === 3, assuranceLines);
+const individualNote = await page.locator('#unlock-individual').innerText();
+check('the pass sheet says a title can also be bought on its own', /単体アプリのPRO/.test(individualNote) && /¥200〜/.test(individualNote), individualNote);
 check('founding-member price is promised', /先行メンバー価格/.test(assuranceLines[0] || ''), assuranceLines);
 check('free games are promised to stay free', /自動で課金されることはありません/.test(assuranceLines[1] || ''), assuranceLines);
 check('one-tap cancel is promised', /1タップで解約/.test(assuranceLines[2] || ''), assuranceLines);
@@ -235,10 +249,14 @@ const gameExpectations = {
   linezap: { proKey: 'flip10.pro.v1', proCheck: (v) => JSON.parse(v).entitled === true },
   kachi: { proKey: 'kachi.b1.v1', proCheck: (v) => JSON.parse(v).pro === true },
   eleven: { proKey: 'elevenProEntitled', proCheck: (v) => v === '1' },
-  'pento-atlas': { proKey: null }
+  'pento-atlas': { proKey: null },
+  'pento-vehicles': { proKey: 'pento-vehicles-prototype-v1', proCheck: (v) => JSON.parse(v).pro === true },
+  tono: { proKey: 'nin2_pro_v1', proCheck: (v) => v === '1' },
+  'english-puzzle': { proKey: 'mr.pro.v1', proCheck: (v) => JSON.parse(v).owned === true },
+  'five-punch': { proKey: null }
 };
 
-for (const id of freeGames) {
+for (const id of playableGames) {
   const gameContext = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'ja-JP' });
   const gamePage = await gameContext.newPage();
   const gameErrors = [];
@@ -255,14 +273,7 @@ for (const id of freeGames) {
     mode: window.TGamesBox.mode,
     access: window.TGamesBox.access,
     pro: window.TGamesBox.entitlement.pro,
-    hasTab: Boolean(document.getElementById('tgb-home-tab')),
-    proSeeded: (() => {
-      const exp = window.TGamesBox.gameId;
-      if (exp === 'linezap') return JSON.parse(localStorage.getItem('flip10.pro.v1') || 'null');
-      if (exp === 'kachi') return JSON.parse(localStorage.getItem('kachi.b1.v1') || '{}').pro;
-      if (exp === 'eleven') return localStorage.getItem('elevenProEntitled');
-      return null;
-    })()
+    hasTab: Boolean(document.getElementById('tgb-home-tab'))
   }));
   check(`${id}: bridge is live`, bridgeState.gameId === id && bridgeState.mode === 'web', bridgeState);
   check(`${id}: box tab is present`, bridgeState.hasTab === true);
@@ -385,6 +396,30 @@ for (const id of freeGames) {
   check('box sound/BGM/vibration reach the game', settings.se === false && settings.bgm === false && settings.haptics === false, settings);
   check('box text size reaches the game (xlarge → xlarge)', settings.textSize === 'xlarge', settings);
   await seedContext.close();
+}
+
+// A box title inside its seven-day window opens without PRO, but the box
+// settings still arrive — NIN×2 only keeps a text size when its format
+// version is written first (settingsExtra).
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'en', sound: false, bgm: false, vibration: false, textSize: 'xlarge' }));
+  });
+  await page.goto(`${base}/games/tono/index.html?access=newfree`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 90000 });
+  const state = await page.evaluate(() => ({
+    access: window.TGamesBox.access,
+    pro: window.TGamesBox.entitlement.pro,
+    saved: JSON.parse(localStorage.getItem('tono_settings_v1') || '{}'),
+    standalone: localStorage.getItem('nin2_pro_v1'),
+    heading: document.documentElement.getAttribute('data-text')
+  }));
+  check('a box title in its free week opens without PRO', state.access === 'newfree' && state.pro === false && state.standalone === null, state);
+  check('NIN×2 keeps the box text size (format version 2 first)', state.saved.textScaleVersion === 2 && state.saved.text === 'l', state.saved);
+  check('NIN×2 keeps the box language', state.saved.lang === 'en', state.saved);
+  await context.close();
 }
 
 /* ------------------------------------------------------------------- done -- */

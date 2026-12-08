@@ -163,16 +163,17 @@ test('the billing layer picks the store by plugin, not by a user agent', async (
   assert.match(billing, /promotionalOffer/);
 });
 
-test('a free title opened as PRO keeps it on iOS, whatever the store answers', async () => {
+test('the box answers every game purchase on iOS, and PRO only when it was opened as PRO', async () => {
   const source = await read(join(ROOT, 'www', 'shared', 'bridge.js'));
-  assert.match(source, /function nativePro\(\)/, 'the native PRO wrapper exists');
-  assert.match(source, /if \(MODE !== 'native' \|\| !seedPro\) return;/, 'it only touches pages opened as PRO');
+  assert.match(source, /function nativePro\(\)/, 'the native store wrapper exists');
+  assert.match(source, /if \(MODE !== 'native'\) return;/, 'it runs on every game page, not only PRO pages');
   for (const name of ['StoreKit', 'IceWolfStoreKit', 'ElevenProBilling', 'NIN2Pro']) {
     assert.match(source, new RegExp(`${name}: \\{`), `${name} is wrapped`);
   }
-  assert.match(source, /source: 'box'/, 'the answer names the box as the source');
+  assert.match(source, /seedPro \? 'box' : 'none'/, 'the entitlement answer follows how the page opened');
+  assert.match(source, /function buy\(\)/, 'a game buy button is answered by the box');
+  assert.match(source, /deferUnlock\(\);/, 'without PRO it opens the box pass instead of a standalone unlock');
   assert.match(source, /\n  nativePro\(\);/, 'the wrapper runs before the game modules');
-  // A trial / new-free page must keep talking to the real store.
   assert.match(source, /cap\.Plugins = new Proxy\(base/, 'the plugin map answers through a proxy');
 });
 

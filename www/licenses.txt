@@ -8,6 +8,10 @@ Games in this build
   Kachi Kachi Catch — T-maks
   ELEVEN GAME FRESH — T-maks
   PENTO ATLAS — T-maks
+  PENTO VEHICLES — T-maks
+  NIN×2 — T-maks
+  イングリッシュパズル — T-maks
+  FIVE PUNCH!! — T-maks
 
 Each game is original work by T-maks and keeps its own notices. Further titles are added to the box as they ship.
 
@@ -15,6 +19,13 @@ Third-party software
 
   Capacitor (MIT License) — github.com/ionic-team/capacitor
   The web view, the native bridge and the build tooling, on both stores.
+
+  Three.js (MIT License) — threejs.org
+  The 3D rendering used by FIVE PUNCH!!; its licence notice stays in the
+  game's own vendor/three.module.js.
+
+  DRACO (Apache License 2.0) — github.com/google/draco
+  The compressed 3D mesh decoder used by FIVE PUNCH!!.
 
 Fonts
 

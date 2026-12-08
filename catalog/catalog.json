@@ -3,7 +3,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.0.0",
+    "versionName": "1.1.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -394,7 +394,8 @@
         "localPath": "work/dorokei-game/www",
         "repo": "signlinkjp/dorokei-game",
         "path": "www"
-      }
+      },
+      "announceRank": 5
     },
     {
       "id": "shootout",
@@ -451,7 +452,8 @@
         "localPath": "work/iai-game/www",
         "repo": "signlinkjp/iai-game",
         "path": "www"
-      }
+      },
+      "announceRank": 3
     },
     {
       "id": "pento-atlas",
@@ -571,32 +573,357 @@
       }
     },
     {
-      "id": "tono",
-      "title": "TONO PANIC!!",
+      "id": "pento-vehicles",
+      "title": "PENTO VEHICLES",
       "genre": [
-        "reflex"
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/pento-vehicles.webp",
+      "iconSource": "work/pento-vehicles-game/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 14,
+      "popularity": 66,
+      "accent": "#173b50",
+      "addedAt": "2026-12-08T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "pento-vehicles"
+      ],
+      "proSeed": [
+        {
+          "type": "localStorage-json",
+          "key": "pento-vehicles-prototype-v1",
+          "path": "pro",
+          "value": true
+        }
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "pento-vehicles-prototype-v1",
+          "path": "lang",
+          "valueMap": {
+            "hi": "en"
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "pento-vehicles-prototype-v1",
+          "path": "sound"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "pento-vehicles-prototype-v1",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "pento-vehicles-prototype-v1",
+          "path": "vibration"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "pento-vehicles-prototype-v1",
+          "path": "size",
+          "valueMap": {
+            "standard": "normal",
+            "large": "large",
+            "xlarge": "xlarge"
+          }
+        }
+      },
+      "source": {
+        "localPath": "work/pento-vehicles-game/www",
+        "repo": "signlinkjp/pento-vehicles-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "tono",
+      "title": "NIN×2",
+      "genre": [
+        "reflex",
+        "versus"
       ],
       "orientation": "portrait",
       "entry": "index.html",
       "icon": "icons/tono.webp",
-      "iconSource": "work/tono-panic-game/assets/img/icon-1024.png",
-      "version": "0.1.0",
+      "iconSource": "work/tono-panic-game/www/assets/img/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 15,
+      "popularity": 60,
+      "accent": "#fff7de",
+      "addedAt": "2026-12-08T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "tono_",
+        "nin2_"
+      ],
+      "source": {
+        "localPath": "work/tono-panic-game/www",
+        "repo": "signlinkjp/tono-panic-game",
+        "path": "www"
+      },
+      "proSeed": [
+        {
+          "type": "localStorage",
+          "key": "nin2_pro_v1",
+          "value": "1"
+        }
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "tono_settings_v1",
+          "path": "lang",
+          "valueMap": {
+            "zh-Hans": "zh-CN",
+            "zh-Hant": "zh-TW",
+            "hi": "en"
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "tono_settings_v1",
+          "path": "se"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "tono_settings_v1",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "tono_settings_v1",
+          "path": "vibrate"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "tono_settings_v1",
+          "path": "text",
+          "valueMap": {
+            "standard": "s",
+            "large": "m",
+            "xlarge": "l"
+          }
+        }
+      },
+      "settingsExtra": [
+        {
+          "key": "tono_settings_v1",
+          "path": "textScaleVersion",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "english-puzzle",
+      "title": "イングリッシュパズル",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/english-puzzle.webp",
+      "iconSource": "work/mojiritori-game/www/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 16,
+      "popularity": 58,
+      "accent": "#2b7fbf",
+      "addedAt": "2026-12-08T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "mr."
+      ],
+      "proSeed": [
+        {
+          "type": "localStorage-json",
+          "key": "mr.pro.v1",
+          "path": "owned",
+          "value": true
+        }
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "mr.settings.v1",
+          "path": "uiLang",
+          "valueMap": {
+            "zh-Hans": "en",
+            "zh-Hant": "en",
+            "hi": "en",
+            "id": "en"
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "mr.settings.v1",
+          "path": "sound"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "mr.settings.v1",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "mr.settings.v1",
+          "path": "vibe"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "mr.settings.v1",
+          "path": "text"
+        }
+      },
+      "source": {
+        "localPath": "work/mojiritori-game/www",
+        "repo": "signlinkjp/mojiritori-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "five-punch",
+      "title": "FIVE PUNCH!!",
+      "genre": [
+        "versus",
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/five-punch.webp",
+      "iconSource": "work/gong-boxing-game/www/icon-512.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 17,
+      "popularity": 62,
+      "accent": "#b43536",
+      "addedAt": "2026-12-08T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "fivepunch."
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "fivepunch.settings.v3",
+          "path": "lang",
+          "valueMap": {
+            "pt": "en",
+            "fr": "en",
+            "de": "en",
+            "it": "en",
+            "hi": "en",
+            "id": "en"
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "fivepunch.settings.v3",
+          "path": "sfx"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "fivepunch.settings.v3",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "fivepunch.settings.v3",
+          "path": "haptics"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "fivepunch.settings.v3",
+          "path": "text",
+          "valueMap": {
+            "standard": "std",
+            "large": "lg",
+            "xlarge": "xl"
+          }
+        }
+      },
+      "source": {
+        "localPath": "work/five-punch-b115/www",
+        "repo": "signlinkjp/gong-boxing-game",
+        "path": "www"
+      }
+    },
+    {
+      "id": "puzdebi",
+      "title": "PUZZLE de BINGO!!",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/puzdebi.webp",
+      "iconSource": "work/puzdebi-game/PUZDEBI-TestFlight-Preparation/Puzdebi/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "version": "0.3.0",
       "tier": "box",
       "status": "coming-soon",
       "online": false,
-      "releaseOrder": 13,
-      "popularity": 58,
-      "accent": "#ff7a1a",
+      "releaseOrder": 18,
+      "popularity": 56,
+      "accent": "#7a3dbf",
       "addedAt": null,
       "freeDays": 7,
-      "storagePrefixes": [
-        "tono"
+      "announceRank": 1
+    },
+    {
+      "id": "pazspin",
+      "title": "PAZSPIN!!",
+      "genre": [
+        "puzzle"
       ],
-      "source": {
-        "localPath": "work/tono-panic-game",
-        "repo": "",
-        "path": "."
-      }
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/pazspin.webp",
+      "iconSource": "work/pazspin/icon-final-1024.png",
+      "version": "0.2.8",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 19,
+      "popularity": 54,
+      "accent": "#1fb6c9",
+      "addedAt": null,
+      "freeDays": 7,
+      "announceRank": 2
+    },
+    {
+      "id": "pento-birds",
+      "title": "PENTO BIRDS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/pento-birds.webp",
+      "iconSource": "work/pento-birds-game/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 20,
+      "popularity": 64,
+      "accent": "#3f7d4e",
+      "addedAt": null,
+      "freeDays": 7,
+      "announceRank": 4
     }
   ]
 }

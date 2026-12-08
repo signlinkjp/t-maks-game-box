@@ -73,7 +73,7 @@ test('the lobby files the app needs at runtime are present', async () => {
     assert.ok(existsSync(join(WWW, file)), `www/${file}`);
   }
   const published = JSON.parse(await readFile(join(WWW, 'catalog.json'), 'utf8'));
-  assert.equal(published.games.length, 13);
+  assert.equal(published.games.length, 19);
   for (const game of published.games) {
     assert.ok(game.status, 'the lobby needs the packing status');
     assert.ok(!game.proSeed, 'PRO seeds must not leak into the public catalog');

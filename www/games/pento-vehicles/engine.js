@@ -1,0 +1,18 @@
+// Geometry follows the reviewed PENTO CATS separation of geometry and state.
+// Independent implementation; no dependencies.
+const K=(x,y)=>`${x},${y}`, xy=k=>k.split(',').map(Number), dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+function norm(c){let x=Math.min(...c.map(v=>v[0])),y=Math.min(...c.map(v=>v[1]));return c.map(([a,b])=>[a-x,b-y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
+function rotate(c){return norm(c.map(([x,y])=>[-y,x]));}function flip(c){return norm(c.map(([x,y])=>[-x,y]));}
+function connected(s){if(!s.size)return true;let seen=new Set(),q=[[...s][0]];while(q.length){let k=q.pop();if(seen.has(k))continue;seen.add(k);let [x,y]=xy(k);for(let [a,b] of dirs){let n=K(x+a,y+b);if(s.has(n)&&!seen.has(n))q.push(n);}}return seen.size===s.size;}
+function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+function makeStage(v,l){let rows=v.shape.split('/'),scale=[1,1.25,1.5,1.75,2][l],w=Math.ceil(Math.max(...rows.map(x=>x.length))*scale),h=Math.ceil(rows.length*scale),mask=new Map();for(let y=0;y<h;y++)for(let x=0;x<w;x++){let ink=rows[Math.floor(y/scale)]?.[Math.floor(x/scale)];if(COLORS[ink])mask.set(K(x,y),ink);}
+// Fill any disconnected component's gap via shortest Manhattan route. This preserves a single puzzle silhouette.
+let seen=new Set();const flood=()=>{seen.clear();let q=[[...mask.keys()][0]];while(q.length){let k=q.pop();if(seen.has(k))continue;seen.add(k);let [x,y]=xy(k);for(let [a,b] of dirs){let n=K(x+a,y+b);if(mask.has(n)&&!seen.has(n))q.push(n);}}};flood();while(seen.size<mask.size){let best=null;for(let a of seen)for(let b of mask.keys())if(!seen.has(b)){let [x,y]=xy(a),[u,t]=xy(b),d=Math.abs(x-u)+Math.abs(y-t);if(!best||d<best.d)best={x,y,u,t,d};}let {x,y,u,t}=best;while(x!==u){x+=Math.sign(u-x);if(!mask.has(K(x,y)))mask.set(K(x,y),'o');}while(y!==t){y+=Math.sign(t-y);if(!mask.has(K(x,y)))mask.set(K(x,y),'o');}flood();}
+let rand=rng(v.id.split('').reduce((s,c)=>s*31+c.charCodeAt(0),l+11)>>>0),remaining=new Set(mask.keys()),parts=[];
+while(remaining.size){let target=l===0?Math.max(4,Math.ceil(mask.size/5)):5;target=Math.min(target,remaining.size);let chosen=null;for(let attempt=0;attempt<80&&!chosen;attempt++){let arr=[...remaining],group=new Set([arr[Math.floor(rand()*arr.length)]]);while(group.size<target){let fringe=[...new Set([...group].flatMap(k=>{let [x,y]=xy(k);return dirs.map(([a,b])=>K(x+a,y+b));}))].filter(k=>remaining.has(k)&&!group.has(k));if(!fringe.length)break;group.add(fringe[Math.floor(rand()*fringe.length)]);}if(group.size===target&&connected(new Set([...remaining].filter(k=>!group.has(k)))))chosen=group;}
+if(!chosen){let leaf=[...remaining].find(k=>connected(new Set([...remaining].filter(x=>x!==k))));chosen=new Set([leaf]);}for(let k of chosen)remaining.delete(k);let abs=[...chosen].map(xy),at=[Math.min(...abs.map(x=>x[0])),Math.min(...abs.map(x=>x[1]))];parts.push({at,cells:norm(abs)});}
+return {id:v.id+'-'+l,v,l,w,h,mask,parts};}
+function occupied(pieces,skip=-1){let s=new Set();pieces.forEach((p,i)=>{if(i!==skip&&p.at)p.cells.forEach(([x,y])=>s.add(K(x+p.at[0],y+p.at[1])));});return s;}
+function valid(stage,pieces,i,at){let used=occupied(pieces,i);return pieces[i].cells.every(([x,y])=>{let k=K(x+at[0],y+at[1]);return stage.mask.has(k)&&!used.has(k);});}
+function solved(stage,pieces){return pieces.every(p=>p.at)&&pieces.reduce((s,p)=>s+p.cells.length,0)===stage.mask.size&&occupied(pieces).size===stage.mask.size&&[...occupied(pieces)].every(k=>stage.mask.has(k));}
+function startPieces(stage){return stage.parts.map((p,i)=>{let c=p.cells;if(stage.l>0){if(i%2)c=flip(c);for(let n=0;n<(i+1)%4;n++)c=rotate(c);}return {cells:c,at:null};});}

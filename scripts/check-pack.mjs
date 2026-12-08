@@ -49,7 +49,7 @@ for (const id of packed) {
   if (!expected.has(id)) problems.push(`www/games/${id} is packed but not playable in the catalog`);
 }
 
-const idPattern = /^(linezap|kachi|janken|eleven|code-duel|ice-wolf|dorokei|shootout|iai|pento-atlas|pento-dogs|pento-cats|tono)$/;
+const idPattern = /^(linezap|kachi|janken|eleven|code-duel|ice-wolf|dorokei|shootout|iai|pento-atlas|pento-dogs|pento-cats|tono|pento-vehicles|english-puzzle|five-punch|puzdebi|pazspin|pento-birds)$/;
 
 const ATTR = /\b(?:src|href)\s*=\s*["']([^"']+)["']/gi;
 // A bare `url(...)` inside prose or a function named `qrUrl(code)` is not a

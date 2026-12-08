@@ -21,8 +21,10 @@ test('app identity is the settled one', () => {
   assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
 });
 
-test('the catalog carries all thirteen titles with unique ids', () => {
-  assert.equal(catalog.games.length, 13);
+test('the catalog carries every title (8 shipping, 11 announced) with unique ids', () => {
+  assert.equal(catalog.games.length, 19);
+  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 8);
+  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 11);
   const ids = catalog.games.map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const game of catalog.games) {
@@ -91,6 +93,42 @@ test('THE PRO seeds match each game\'s own storage format', () => {
 
   const eleven = byId.eleven.proSeed[0];
   assert.deepEqual(eleven, { type: 'localStorage', key: 'elevenProEntitled', value: '1' });
+});
+
+test('the four titles added in 1.1.0 carry their own PRO and settings formats', () => {
+  const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
+
+  const vehicles = byId['pento-vehicles'];
+  assert.equal(vehicles.status, 'playable');
+  assert.deepEqual(vehicles.proSeed[0], { type: 'localStorage-json', key: 'pento-vehicles-prototype-v1', path: 'pro', value: true });
+  assert.equal(vehicles.settingsMap.textSize.valueMap.xlarge, 'xlarge');
+
+  const nin = byId.tono;
+  assert.equal(nin.title, 'NIN×2');
+  assert.equal(nin.status, 'playable');
+  assert.deepEqual(nin.proSeed[0], { type: 'localStorage', key: 'nin2_pro_v1', value: '1' });
+  assert.deepEqual(nin.settingsExtra[0], { key: 'tono_settings_v1', path: 'textScaleVersion', value: 2 });
+  assert.equal(nin.settingsMap.language.valueMap['zh-Hans'], 'zh-CN');
+  assert.equal(nin.settingsMap.textSize.valueMap.xlarge, 'l');
+
+  const english = byId['english-puzzle'];
+  assert.equal(english.status, 'playable');
+  assert.deepEqual(english.proSeed[0], { type: 'localStorage-json', key: 'mr.pro.v1', path: 'owned', value: true });
+  assert.equal(english.settingsMap.vibration.path, 'vibe');
+
+  const five = byId['five-punch'];
+  assert.equal(five.status, 'playable');
+  assert.equal(five.proSeed, undefined, 'FIVE PUNCH!! has no PRO to seed');
+  assert.equal(five.settingsMap.textSize.valueMap.standard, 'std');
+  assert.equal(five.version, '1.0.0', 'it ships the Build 115 tree');
+
+  for (const id of ['puzdebi', 'pazspin', 'pento-birds']) {
+    assert.equal(byId[id].status, 'coming-soon', `${id} is announced only`);
+    assert.ok(byId[id].announceRank >= 1, `${id} can appear in the coming-soon row`);
+    assert.equal(byId[id].addedAt, null, `${id} is not in the box yet`);
+  }
+  assert.equal(byId.dorokei.status, 'coming-soon', 'DOROKEI stays out until its hand-over is done');
+  assert.equal(byId.iai.announceRank, 3);
 });
 
 test('the 12 locales are the ones the games already speak', () => {

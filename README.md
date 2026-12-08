@@ -13,9 +13,18 @@ lobby, the games themselves, one monthly pass, and a thin native shell
   StoreKit 2. All prices live in the stores, never in the app text.
 - targetSdk 36, minSdk 24, Java/Kotlin 21 (Capacitor 8 requirement); iOS 15+,
   Capacitor 8.6.2 via Swift Package Manager
-- MVP free lineup: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS**
-- Day 2 queue: **JANKeN PoN World**, then CODE DUEL, ICE WOLF, DOROKEI,
-  SHOOTOUT 4, IAI!!, PENTO DOGS, PENTO CATS, TONO PANIC!!
+- Always free: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS**
+- 1.1.0 adds four pass titles: **PENTO VEHICLES / NIN×2 / イングリッシュパズル /
+  FIVE PUNCH!!** (each free for its first seven days, then the pass or one trial)
+  — before firing the 1.1.0 build, set all four `addedAt` values to the day that
+  build actually goes on sale; the seven-day window counts from `addedAt`
+- Coming-soon row on the lobby: **PUZZLE de BINGO!! / PAZSPIN!! / IAI!! /
+  PENTO BIRDS / DOROKEI**, then JANKeN PoN World, CODE DUEL, ICE WOLF,
+  SHOOTOUT 4, PENTO DOGS, PENTO CATS
+- The pass sheet also says a favourite title can be bought as PRO in its own
+  standalone app (one-time, from ¥200); the store description memo lives at
+  `notes/t-maks-game-box-store-description-1.1.0.md` in the workspace root
+  (`../../notes/` from this repository)
 
 ## What is in here
 
@@ -30,7 +39,7 @@ www/                          the WebView app (lobby + packed games + privacy.ht
 www/shared/bridge.js          the one script inserted into every game
 www/app/                      lobby UI, entitlement rules, billing, storage
 tests/                        node --test: catalog, i18n, entitlement, store, pack, billing, iOS project
-e2e/run-e2e.mjs               real Chromium: lobby + four games + bridge rules + shots
+e2e/run-e2e.mjs               real Chromium: lobby + every shipping game + bridge rules + shots
 e2e/ios-webview.mjs           iOS WebView emulation: StoreKit paths, offers, safe area, privacy
 tools/make-ios-assets.py      icon 512 → AppIcon set (incl. 1024) + launch screen
 android/                      Capacitor 8 project (Kotlin plugins, Play Billing v8)
@@ -50,9 +59,9 @@ so `npm run pack` keeps the committed copy when a game's source is absent, and
 ```bash
 npm ci
 npm run build:all      # build:i18n → pack → check
-npm test               # 63 unit checks
-npm run e2e            # 60 browser checks + screenshots in ../../downloads
-npm run e2e:ios        # 39 iOS WebView checks (StoreKit offers + safe area)
+npm test               # 76 unit checks
+npm run e2e            # 136 browser checks + screenshots in ../../downloads
+npm run e2e:ios        # 47 iOS WebView checks (StoreKit offers + safe area)
 npm run serve          # http://localhost:4321 for a quick look in a browser
 npx cap sync android && (cd android && ./gradlew :app:bundleRelease)
 npx cap sync ios       # then archive in Xcode, or run the TestFlight workflow by hand

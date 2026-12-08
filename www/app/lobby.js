@@ -96,6 +96,17 @@ function playableGames() {
   return state.catalog.games.filter((game) => game.gameStatus === 'playable');
 }
 
+/** Titles announced for the next updates, in the order the catalog ranks them. */
+function upcomingGames() {
+  return state.catalog.games
+    .filter((game) => game.gameStatus === 'coming-soon' && Number.isFinite(game.announceRank))
+    .sort((a, b) => a.announceRank - b.announceRank);
+}
+
+function otherSoonCount() {
+  return state.catalog.games.filter((game) => game.gameStatus === 'coming-soon' && !Number.isFinite(game.announceRank)).length;
+}
+
 function iconOf(game) {
   return game.icon;
 }
@@ -124,7 +135,8 @@ function badgesFor(game) {
   const access = accessOf(game);
   const out = [];
   if (access.kind === 'soon') out.push(badge(t('badge.soon'), 'soon'));
-  if (isNew(game) && access.kind !== 'soon') out.push(badge(t('badge.new'), 'new'));
+  // "NEW · 7 days free" already says NEW; two red badges would only repeat it.
+  if (isNew(game) && access.kind !== 'soon' && access.kind !== 'newfree') out.push(badge(t('badge.new'), 'new'));
   if (access.kind === 'free') out.push(badge(t('badge.free'), 'free'));
   if (access.kind === 'unlocked') out.push(badge(t('unlock.ownedTitle'), 'owned'));
   if (access.kind === 'newfree') out.push(badge(t('badge.newfree', { n: access.daysLeft }), 'new'));
@@ -164,7 +176,7 @@ function renderHome() {
   const pick = dailyPick();
   const last = state.records.lastGame ? gameById(state.records.lastGame) : null;
   const lastPlayable = last && last.gameStatus === 'playable' ? last : null;
-  const newest = playableGames().slice().sort((a, b) => b.releaseOrder - a.releaseOrder).slice(0, 3);
+  const newest = playableGames().slice().sort((a, b) => b.releaseOrder - a.releaseOrder).slice(0, 4);
   const reco = playableGames().slice().sort((a, b) => b.popularity - a.popularity).slice(0, 3);
   const stampsDone = summary.stamps.filter((stamp) => stamp.done).length;
 
@@ -214,6 +226,10 @@ function renderHome() {
     <div class="section-head"><h2>${esc(t('home.newTitle'))}</h2><span class="section-head__note">${esc(t('games.count', { n: total }))}</span></div>
     <div class="scroller">${newest.map((game) => miniCard(game)).join('')}</div>
 
+    <div class="section-head"><h2>${esc(t('home.upcomingTitle'))}</h2><span class="section-head__note">${esc(t('home.upcomingNote'))}</span></div>
+    <div class="scroller">${upcomingGames().map((game) => upcomingCard(game)).join('')}</div>
+    <p class="upcoming__more">${esc(t('home.upcomingMore', { n: otherSoonCount() }))}</p>
+
     <div class="section-head"><h2>${esc(t('home.recoTitle'))}</h2></div>
     <div class="scroller">${reco.map((game) => miniCard(game)).join('')}</div>
   `;
@@ -229,6 +245,17 @@ function miniCard(game) {
         <p class="mini-card__sub">${esc(t(`game.${game.id}.desc`))}</p>
       </span>
       ${locked ? '<svg class="icon" style="flex:none;color:#a03a00"><use href="#i-lock"></use></svg>' : ''}
+    </button>`;
+}
+
+function upcomingCard(game) {
+  return `
+    <button class="mini-card mini-card--soon" type="button" data-soon="${esc(game.id)}">
+      <img class="mini-card__icon" src="${esc(iconOf(game))}" alt="" loading="lazy" />
+      <span>
+        <p class="mini-card__title">${esc(game.title)}</p>
+        <p class="mini-card__sub">${badge(t('badge.soon'), 'soon')}</p>
+      </span>
     </button>`;
 }
 
@@ -276,7 +303,7 @@ function renderGrid() {
     <button class="game-card${game.gameStatus === 'coming-soon' ? ' game-card--soon' : ''}${accessible(game) ? '' : ' game-card--locked'}" type="button" data-open="${esc(game.id)}">
       <img class="game-card__icon" src="${esc(iconOf(game))}" alt="" loading="lazy" />
       <span class="game-card__main">
-        <span class="game-card__title">${esc(game.title)}</span>
+        <span class="game-card__title${game.title.length > 9 ? ' game-card__title--long' : ''}">${esc(game.title)}</span>
         <span class="game-card__desc">${esc(t(`game.${game.id}.desc`))}</span>
         <span class="game-card__meta">${badgesFor(game)}</span>
       </span>
@@ -365,7 +392,7 @@ function renderSettings() {
     </div>
 
     <div class="settings-group">
-      <div class="about"><strong>${esc(t('settings.about'))}</strong><br>${esc(t('settings.aboutBody'))}</div>
+      <div class="about"><strong>${esc(t('settings.about'))}</strong><br>${esc(t('settings.aboutBody'))}<br><span class="about__note">${esc(t('unlock.individualNote'))}</span></div>
     </div>
   `;
 }
@@ -534,6 +561,11 @@ function renderUnlockSheet() {
       .map((key) => `<p class="assurance" role="listitem"><svg class="icon icon--sm"><use href="#i-check"></use></svg><span>${esc(t(key))}</span></p>`).join('');
   }
 
+  // The player can also buy a favourite as its own app; the box pass is not the
+  // only way in. Same sentence in the settings sheet and the store copy memo.
+  const individual = $('unlock-individual');
+  if (individual) individual.textContent = t('unlock.individualNote');
+
   const buy = $('unlock-buy');
   buy.textContent = state.entitlement.unlocked ? t('unlock.ownedBody') : t('unlock.cta');
   buy.disabled = state.entitlement.unlocked || state.busy;
@@ -577,6 +609,12 @@ function launch(game) {
 /* ----------------------------------------------------------------- events -- */
 
 function onPanelClick(event) {
+  const soonTarget = event.target.closest('[data-soon]');
+  if (soonTarget) {
+    const game = gameById(soonTarget.getAttribute('data-soon'));
+    toast(game ? `${game.title} — ${t('card.soon')}` : t('card.soon'));
+    return;
+  }
   const openTarget = event.target.closest('[data-open]');
   if (openTarget) {
     const game = gameById(openTarget.getAttribute('data-open'));
@@ -827,7 +865,7 @@ async function boot() {
       source: state.entitlement.source,
       games: state.catalog.games.map((game) => ({
         id: game.id, title: game.title, status: game.gameStatus, tier: game.tier, icon: game.icon, genre: game.genre,
-        access: accessOf(game)
+        announceRank: game.announceRank ?? null, access: accessOf(game)
       })),
       summary: {
         played: state.summary.playedCount, launches: state.summary.launches,

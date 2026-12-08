@@ -1,15 +1,15 @@
 {
-  "at": "2026-12-02T13:11:09.909Z",
-  "base": "http://127.0.0.1:36041",
-  "total": 88,
-  "passed": 88,
+  "at": "2026-12-08T09:48:07.660Z",
+  "base": "http://127.0.0.1:45709",
+  "total": 136,
+  "passed": 136,
   "failed": 0,
   "results": [
     {
       "name": "lobby boots",
       "ok": true,
       "detail": {
-        "games": 13
+        "games": 19
       }
     },
     {
@@ -77,7 +77,37 @@
           null
         ],
         [
+          "pento-vehicles",
+          7,
+          "2026-12-08T00:00:00+09:00"
+        ],
+        [
           "tono",
+          7,
+          "2026-12-08T00:00:00+09:00"
+        ],
+        [
+          "english-puzzle",
+          7,
+          "2026-12-08T00:00:00+09:00"
+        ],
+        [
+          "five-punch",
+          7,
+          "2026-12-08T00:00:00+09:00"
+        ],
+        [
+          "puzdebi",
+          7,
+          null
+        ],
+        [
+          "pazspin",
+          7,
+          null
+        ],
+        [
+          "pento-birds",
           7,
           null
         ]
@@ -91,6 +121,20 @@
         "kachi",
         "eleven",
         "pento-atlas"
+      ]
+    },
+    {
+      "name": "eight titles ship in 1.1.0",
+      "ok": true,
+      "detail": [
+        "linezap",
+        "kachi",
+        "eleven",
+        "pento-atlas",
+        "pento-vehicles",
+        "tono",
+        "english-puzzle",
+        "five-punch"
       ]
     },
     {
@@ -109,6 +153,33 @@
       "detail": "ja"
     },
     {
+      "name": "the home shows the coming-soon row",
+      "ok": true,
+      "detail": [
+        "PUZZLE de BINGO!!",
+        "PAZSPIN!!",
+        "IAI!!",
+        "PENTO BIRDS",
+        "DOROKEI"
+      ]
+    },
+    {
+      "name": "the coming-soon row leads with the announced titles",
+      "ok": true,
+      "detail": [
+        "PUZZLE de BINGO!!",
+        "PAZSPIN!!",
+        "IAI!!",
+        "PENTO BIRDS",
+        "DOROKEI"
+      ]
+    },
+    {
+      "name": "tapping a coming-soon card says it is coming",
+      "ok": true,
+      "detail": "PUZZLE de BINGO!! — 順次追加予定"
+    },
+    {
       "name": "lobby has no horizontal overflow (portrait)",
       "ok": true,
       "detail": {
@@ -118,14 +189,19 @@
       }
     },
     {
-      "name": "games grid lists all 13 titles",
+      "name": "games grid lists all 19 titles",
       "ok": true,
-      "detail": 13
+      "detail": 19
     },
     {
       "name": "four free badges are shown",
       "ok": true,
       "detail": 4
+    },
+    {
+      "name": "eleven coming-soon badges are shown",
+      "ok": true,
+      "detail": 11
     },
     {
       "name": "lobby has no horizontal overflow (landscape)",
@@ -159,6 +235,11 @@
         "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
         "毎月自動更新・いつでも1タップで解約できます"
       ]
+    },
+    {
+      "name": "the pass sheet says a title can also be bought on its own",
+      "ok": true,
+      "detail": "気に入ったタイトルは、単体アプリのPRO（買い切り・¥200〜）でも購入できます。"
     },
     {
       "name": "founding-member price is promised",
@@ -245,7 +326,7 @@
     {
       "name": "switching to English re-renders the lobby",
       "ok": true,
-      "detail": "Open the box. Thirteen games."
+      "detail": "Open the box. Nineteen games."
     },
     {
       "name": "the three promises follow the language",
@@ -328,12 +409,7 @@
         "mode": "web",
         "access": "pro",
         "pro": true,
-        "hasTab": true,
-        "proSeeded": {
-          "entitled": true,
-          "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796217052917
-        }
+        "hasTab": true
       }
     },
     {
@@ -349,18 +425,13 @@
         "mode": "web",
         "access": "pro",
         "pro": true,
-        "hasTab": true,
-        "proSeeded": {
-          "entitled": true,
-          "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796217052917
-        }
+        "hasTab": true
       }
     },
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796217052917}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796723252405}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -394,7 +465,7 @@
     {
       "name": "linezap: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:36041/games/linezap/index.html?access=pro"
+      "detail": "http://127.0.0.1:45709/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -409,8 +480,7 @@
         "mode": "web",
         "access": "pro",
         "pro": true,
-        "hasTab": true,
-        "proSeeded": true
+        "hasTab": true
       }
     },
     {
@@ -426,8 +496,7 @@
         "mode": "web",
         "access": "pro",
         "pro": true,
-        "hasTab": true,
-        "proSeeded": true
+        "hasTab": true
       }
     },
     {
@@ -467,7 +536,7 @@
     {
       "name": "kachi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:36041/games/kachi/index.html?access=pro"
+      "detail": "http://127.0.0.1:45709/games/kachi/index.html?access=pro"
     },
     {
       "name": "kachi: box tab returns to the lobby",
@@ -482,8 +551,7 @@
         "mode": "web",
         "access": "pro",
         "pro": true,
-        "hasTab": true,
-        "proSeeded": "1"
+        "hasTab": true
       }
     },
     {
@@ -499,8 +567,7 @@
         "mode": "web",
         "access": "pro",
         "pro": true,
-        "hasTab": true,
-        "proSeeded": "1"
+        "hasTab": true
       }
     },
     {
@@ -540,7 +607,7 @@
     {
       "name": "eleven: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:36041/games/eleven/index.html?access=pro"
+      "detail": "http://127.0.0.1:45709/games/eleven/index.html?access=pro"
     },
     {
       "name": "eleven: box tab returns to the lobby",
@@ -555,8 +622,7 @@
         "mode": "web",
         "access": "pro",
         "pro": true,
-        "hasTab": true,
-        "proSeeded": null
+        "hasTab": true
       }
     },
     {
@@ -572,8 +638,7 @@
         "mode": "web",
         "access": "pro",
         "pro": true,
-        "hasTab": true,
-        "proSeeded": null
+        "hasTab": true
       }
     },
     {
@@ -608,10 +673,289 @@
     {
       "name": "pento-atlas: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:36041/games/pento-atlas/index.html?access=pro"
+      "detail": "http://127.0.0.1:45709/games/pento-atlas/index.html?access=pro"
     },
     {
       "name": "pento-atlas: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-vehicles: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-vehicles",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pento-vehicles: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-vehicles: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-vehicles",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pento-vehicles: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"taxi\"}"
+    },
+    {
+      "name": "pento-vehicles: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "pento-vehicles: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "pento-vehicles: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "pento-vehicles: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-vehicles: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:45709/games/pento-vehicles/index.html?access=pro"
+    },
+    {
+      "name": "pento-vehicles: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "tono: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "tono",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "tono: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "tono: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "tono",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "tono: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "tono: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "tono: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 88,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "tono: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "tono: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "tono: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:45709/games/tono/index.html?access=pro"
+    },
+    {
+      "name": "tono: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "english-puzzle: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "english-puzzle",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "english-puzzle: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "english-puzzle: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "english-puzzle",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "english-puzzle: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "{\"owned\":true,\"checked\":1796723276905}"
+    },
+    {
+      "name": "english-puzzle: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "english-puzzle: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "english-puzzle: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "english-puzzle: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "english-puzzle: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:45709/games/english-puzzle/index.html?access=pro"
+    },
+    {
+      "name": "english-puzzle: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "five-punch: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "five-punch",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "five-punch: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "five-punch: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "five-punch",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "five-punch: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "five-punch: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "five-punch: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "five-punch: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "five-punch: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:45709/games/five-punch/index.html?access=pro"
+    },
+    {
+      "name": "five-punch: box tab returns to the lobby",
       "ok": true,
       "detail": null
     },
@@ -624,7 +968,7 @@
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796217069267
+          "savedAt": 1796723286757
         }
       }
     },
@@ -714,6 +1058,48 @@
         "bgm": false,
         "haptics": false,
         "textSize": "xlarge"
+      }
+    },
+    {
+      "name": "a box title in its free week opens without PRO",
+      "ok": true,
+      "detail": {
+        "access": "newfree",
+        "pro": false,
+        "saved": {
+          "lang": "en",
+          "se": false,
+          "bgm": false,
+          "vibrate": false,
+          "text": "l",
+          "textScaleVersion": 2
+        },
+        "standalone": null,
+        "heading": "l"
+      }
+    },
+    {
+      "name": "NIN×2 keeps the box text size (format version 2 first)",
+      "ok": true,
+      "detail": {
+        "lang": "en",
+        "se": false,
+        "bgm": false,
+        "vibrate": false,
+        "text": "l",
+        "textScaleVersion": 2
+      }
+    },
+    {
+      "name": "NIN×2 keeps the box language",
+      "ok": true,
+      "detail": {
+        "lang": "en",
+        "se": false,
+        "bgm": false,
+        "vibrate": false,
+        "text": "l",
+        "textScaleVersion": 2
       }
     }
   ]

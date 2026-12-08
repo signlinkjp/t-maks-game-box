@@ -222,6 +222,16 @@
         }
       } catch (error) { /* a locked storage must not stop the game */ }
     });
+    // A game's save format sometimes needs a value of its own before the box
+    // setting is accepted (NIN×2 resets the text size unless the format
+    // version is 2). These are declared per game in the catalog, never guessed.
+    (CONFIG.settingsExtra || []).forEach(function (extra) {
+      if (!extra || !extra.key) return;
+      try {
+        var current = readJson(extra.key) || {};
+        writeJson(extra.key, extra.path ? (setByPath(current, extra.path, extra.value), current) : extra.value);
+      } catch (error) { /* a locked storage must not stop the game */ }
+    });
   }
 
   applySettings();
@@ -385,31 +395,45 @@
   }
 
   function nativePro() {
-    if (MODE !== 'native' || !seedPro) return;
+    if (MODE !== 'native') return;
     var cap = window.Capacitor;
     var base = cap && cap.Plugins;
     if (!base) return;
 
+    // The box owns every purchase inside it. A game opened as PRO sees PRO; a
+    // game opened inside its free week or single trial sees no PRO, and its own
+    // "buy PRO" button opens the box pass instead of the title's standalone
+    // unlock — the box never sells a second, one-time unlock next to its pass.
+    function buy() {
+      if (seedPro) return Promise.resolve({ status: 'purchased', entitled: true, purchased: true, verified: true, pro: true });
+      deferUnlock();
+      return Promise.resolve({ status: 'box', entitled: false, purchased: false, verified: false, pro: false, reason: 'box' });
+    }
+
+    function restoreAnswer() {
+      return Promise.resolve({ entitled: seedPro, purchased: seedPro, verified: seedPro, restored: seedPro ? 1 : 0, pro: seedPro });
+    }
+
     var owned = {
       StoreKit: {
-        entitlement: function () { return Promise.resolve({ entitled: true, available: true, verified: true, source: 'box' }); },
-        purchase: function () { return Promise.resolve({ status: 'purchased', entitled: true, verified: true }); },
-        restore: function () { return Promise.resolve({ entitled: true, verified: true, restored: 1 }); }
+        entitlement: function () { return Promise.resolve({ entitled: seedPro, purchased: seedPro, available: true, verified: seedPro, source: seedPro ? 'box' : 'none' }); },
+        purchase: buy,
+        restore: restoreAnswer
       },
       IceWolfStoreKit: {
-        proStatus: function () { return Promise.resolve({ pro: true, entitled: true, source: 'box' }); },
-        purchase: function () { return Promise.resolve({ status: 'purchased', verified: true, pro: true }); },
-        restore: function () { return Promise.resolve({ verified: true, pro: true }); }
+        proStatus: function () { return Promise.resolve({ pro: seedPro, entitled: seedPro, source: seedPro ? 'box' : 'none' }); },
+        purchase: buy,
+        restore: restoreAnswer
       },
       ElevenProBilling: {
-        purchase: function () { return Promise.resolve({ verified: true }); },
-        restore: function () { return Promise.resolve({ verified: true, restored: 1 }); },
-        status: function () { return Promise.resolve({ verified: true, entitled: true }); }
+        purchase: buy,
+        restore: restoreAnswer,
+        status: function () { return Promise.resolve({ verified: seedPro, entitled: seedPro }); }
       },
       NIN2Pro: {
-        entitlement: function () { return Promise.resolve({ purchased: true, entitled: true, source: 'box' }); },
-        purchase: function () { return Promise.resolve({ purchased: true, status: 'purchased', verified: true }); },
-        restore: function () { return Promise.resolve({ purchased: true, entitled: true, restored: 1 }); }
+        entitlement: function () { return Promise.resolve({ purchased: seedPro, entitled: seedPro, source: seedPro ? 'box' : 'none' }); },
+        purchase: buy,
+        restore: restoreAnswer
       }
     };
 
@@ -654,7 +678,10 @@
   // from the top centre, which is where those games keep nothing.
   var TAB_PLACEMENT = {
     eleven: { offset: 44 },
-    kachi: { side: 'left' }
+    kachi: { side: 'left' },
+    // NIN×2 keeps 遊び方 / 設定 / PRO across the top centre; the tab sits in the
+    // empty space between the logo and that row instead of on its top edge.
+    tono: { left: '88px' }
   };
 
   function mountTab() {
@@ -669,7 +696,8 @@
     button.innerHTML = '<span class="tgb-home-tab__box" aria-hidden="true">📦</span><span class="tgb-home-tab__label"></span>';
     button.querySelector('.tgb-home-tab__label').textContent = CHROME_TEXT.tab;
     var spot = TAB_PLACEMENT[gameId] || {};
-    if (spot.side === 'left') button.classList.add('is-left');
+    if (spot.side === 'left' || spot.left) button.classList.add('is-left');
+    if (spot.left) button.style.left = spot.left;
     if (spot.offset) button.style.top = 'calc(env(safe-area-inset-top,0px) + ' + (spot.offset + 2) + 'px)';
     button.addEventListener('click', function (event) {
       event.preventDefault();

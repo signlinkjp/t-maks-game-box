@@ -367,10 +367,18 @@ body::after {
   font-size: 1rem;
   font-weight: 900;
   color: var(--ink);
-  white-space: nowrap;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  /* Long Japanese titles wrap between words where the engine can, never in
+   * the middle of a katakana word if it can be helped. */
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
 }
+/* A long Japanese title keeps one readable line beside the play button. */
+.game-card__title--long { font-size: 0.86rem; }
 
 .game-card__desc {
   margin: 0;
@@ -467,6 +475,16 @@ body::after {
 }
 .mini-card__title { margin: 0; font-size: 0.9rem; font-weight: 900; }
 .mini-card__sub { margin: 2px 0 0; font-size: 0.72rem; color: var(--ink-soft); font-weight: 600; }
+
+/* Announced but not in the box yet: the card is a notice, not a door. */
+.mini-card--soon {
+  border-style: dashed;
+  background: linear-gradient(180deg, #fbf3e4, #f4e8d4);
+  box-shadow: 0 2px 0 rgba(122, 61, 18, 0.18);
+}
+.mini-card--soon .mini-card__icon { filter: saturate(0.72); }
+.mini-card--soon .badge { margin-top: 3px; }
+.upcoming__more { margin: -4px 2px 0; font-size: 0.72rem; color: var(--ink-soft); font-weight: 700; }
 
 .today {
   position: relative;
@@ -675,6 +693,7 @@ body::after {
 .segmented button[aria-pressed="true"] { background: var(--gold); color: #4a2408; }
 
 .about { padding: 12px 14px; font-size: 0.74rem; color: var(--ink-soft); font-weight: 600; line-height: 1.55; }
+.about__note { display: inline-block; margin-top: 6px; color: #6d4a26; }
 .ver { text-align: center; font-size: 0.7rem; color: #7a4a1c; font-weight: 700; padding: 4px 0 0; }
 
 /* ------------------------------------------------------------------ tabbar */
@@ -786,6 +805,8 @@ body::after {
 .assurances { display: grid; gap: 7px; margin: 2px 0 14px; padding: 11px 12px; border-radius: 14px; background: rgba(18, 116, 76, 0.07); border: 1px solid rgba(18, 116, 76, 0.18); }
 .assurance { display: flex; gap: 7px; align-items: flex-start; margin: 0; font-size: 0.74rem; line-height: 1.55; font-weight: 700; color: #4a5a4c; }
 .assurance .icon { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--mint); }
+
+.unlock-individual { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #fff6e2; border: 2px dashed rgba(122, 61, 18, 0.28); font-size: 0.74rem; line-height: 1.55; font-weight: 700; color: #6d4a26; text-align: center; }
 
 #unlock-restore { margin-top: 8px; }
 .sheet__note { margin: 10px 0 0; text-align: center; font-size: 0.7rem; color: #8a6a44; font-weight: 700; min-height: 1em; }
