@@ -101,7 +101,7 @@ jobs:
           echo "BUILD_NUMBER=$CODE" >> "$GITHUB_ENV"
           echo "building $SCHEME build $CODE"
           cd ios/App
-          xcrun agvtool new-marketing-version 1.0.0
+          xcrun agvtool new-marketing-version 1.1.0
           xcrun agvtool new-version -all "$CODE"
 
       - name: Write the App Store Connect key
