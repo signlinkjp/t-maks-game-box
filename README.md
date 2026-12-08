@@ -14,13 +14,19 @@ lobby, the games themselves, one monthly pass, and a thin native shell
 - targetSdk 36, minSdk 24, Java/Kotlin 21 (Capacitor 8 requirement); iOS 15+,
   Capacitor 8.6.2 via Swift Package Manager
 - Always free: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS**
-- 1.1.0 adds four pass titles: **PENTO VEHICLES / NIN×2 / イングリッシュパズル /
-  FIVE PUNCH!!** (each free for its first seven days, then the pass or one trial)
-  — before firing the 1.1.0 build, set all four `addedAt` values to the day that
-  build actually goes on sale; the seven-day window counts from `addedAt`
+  (full PRO behaviour, no time limit)
+- 1.1.0 adds six titles: **PENTO VEHICLES / NIN×2 / イングリッシュパズル /
+  FIVE PUNCH!! / JANKeN PoN World / CODE DUEL**. Every shipped title's normal
+  version is free to play at any time; the 3-day PRO ticket below and the pass
+  open the PRO features. Each of the six is also in its own 72-hour PRO window
+  from `addedAt` (set `addedAt` to the day the build actually goes on sale)
+- **3-day PRO ticket**: one per device, untouched until the player presses it,
+  then every shipped title runs in PRO for 72 hours. The press is kept in
+  localStorage and mirrored to the iOS Keychain (`TGamesTicket`), so deleting
+  and reinstalling the app neither restarts nor refills it. No server, no
+  account; App Privacy stays "Data Not Collected".
 - Coming-soon row on the lobby: **PUZZLE de BINGO!! / PAZSPIN!! / IAI!! /
-  PENTO BIRDS / DOROKEI**, then JANKeN PoN World, CODE DUEL, ICE WOLF,
-  SHOOTOUT 4, PENTO DOGS, PENTO CATS
+  PENTO BIRDS / DOROKEI**, then ICE WOLF, SHOOTOUT 4, PENTO DOGS, PENTO CATS
 - The pass sheet also says a favourite title can be bought as PRO in its own
   standalone app (one-time, from ¥200); the store description memo lives at
   `notes/t-maks-game-box-store-description-1.1.0.md` in the workspace root
@@ -105,10 +111,10 @@ Local Android builds need JDK 21 and the Android SDK with platform 36;
 4. `npm test && npm run e2e`
 5. `npx cap sync android` and ship a new versionCode.
 
-`addedAt` is the moment the game becomes downloadable. A game with
-`tier: "box"` is open to free users for `freeDays` (7) days — one week,
-168 hours — from `addedAt`, then falls back to one trial play, then to the
-T-maks Pass.
+`addedAt` is the moment the game joins the box. Every shipped title (`tier:
+"box"`) plays in its normal version for free at any time; for 72 hours from
+`addedAt` that title's PRO is open too (`NEW_PRO_HOURS`). The pass opens PRO
+everywhere with no end date. There is no "one trial play" any more.
 
 ## How the shell works
 

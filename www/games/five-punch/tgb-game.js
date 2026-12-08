@@ -9,7 +9,14 @@ window.__TGB_GAME__ = {
   "storagePrefixes": [
     "fivepunch."
   ],
-  "proSeed": [],
+  "proSeed": [
+    {
+      "type": "localStorage-json",
+      "key": "fivepunch.pro.v1",
+      "path": "owned",
+      "value": true
+    }
+  ],
   "settingsMap": {
     "language": {
       "type": "localStorage-json",

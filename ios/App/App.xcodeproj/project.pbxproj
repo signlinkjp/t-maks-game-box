@@ -18,6 +18,7 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		54AE2AD473B5495B975153FF /* TGamesBoxStoreKitPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C26CF74AD9C467C93078782 /* TGamesBoxStoreKitPlugin.swift */; };
 		CCD393FB99294DB2AAD89C29 /* TGamesShellPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38F1BF44F8B48D790ECB92B /* TGamesShellPlugin.swift */; };
+		7B3F2C1A9D4E4A55A1F0C6D2 /* TGamesTicketPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C9E7A2B5F3D4E6BA8C1D0E7 /* TGamesTicketPlugin.swift */; };
 		0BD192F8A0744B84AECB5624 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1750ABB649034666A209CB0D /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
@@ -35,6 +36,7 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		7C26CF74AD9C467C93078782 /* TGamesBoxStoreKitPlugin.swift */ = {isa = PBXFileReference; name = "TGamesBoxStoreKitPlugin.swift"; path = "TGamesBoxStoreKitPlugin.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		C38F1BF44F8B48D790ECB92B /* TGamesShellPlugin.swift */ = {isa = PBXFileReference; name = "TGamesShellPlugin.swift"; path = "TGamesShellPlugin.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		4C9E7A2B5F3D4E6BA8C1D0E7 /* TGamesTicketPlugin.swift */ = {isa = PBXFileReference; name = "TGamesTicketPlugin.swift"; path = "TGamesTicketPlugin.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		1750ABB649034666A209CB0D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; name = "PrivacyInfo.xcprivacy"; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
@@ -81,6 +83,7 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 				7C26CF74AD9C467C93078782 /* TGamesBoxStoreKitPlugin.swift */,
 				C38F1BF44F8B48D790ECB92B /* TGamesShellPlugin.swift */,
+				4C9E7A2B5F3D4E6BA8C1D0E7 /* TGamesTicketPlugin.swift */,
 				1750ABB649034666A209CB0D /* PrivacyInfo.xcprivacy */,
 			);
 			path = App;
@@ -172,6 +175,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				54AE2AD473B5495B975153FF /* TGamesBoxStoreKitPlugin.swift in Sources */,
 				CCD393FB99294DB2AAD89C29 /* TGamesShellPlugin.swift in Sources */,
+				7B3F2C1A9D4E4A55A1F0C6D2 /* TGamesTicketPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

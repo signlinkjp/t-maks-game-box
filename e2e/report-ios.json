@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-08T09:49:09.282Z",
-  "base": "http://127.0.0.1:46805",
-  "total": 47,
-  "passed": 47,
+  "at": "2026-12-08T11:19:36.971Z",
+  "base": "http://127.0.0.1:45539",
+  "total": 50,
+  "passed": 50,
   "failed": 0,
   "results": [
     {
@@ -42,6 +42,26 @@
       "detail": null
     },
     {
+      "name": "a fresh iOS install carries the ticket unused",
+      "ok": true,
+      "detail": {
+        "status": "unused",
+        "usedAt": 0,
+        "expiresAt": 0,
+        "leftMs": 0
+      }
+    },
+    {
+      "name": "the iOS ticket is written to the Keychain",
+      "ok": true,
+      "detail": "{\"version\":1,\"usedAt\":1796728767698,\"expiresAt\":1796987967698,\"source\":\"device\"}"
+    },
+    {
+      "name": "PRO opens on iOS while the ticket runs",
+      "ok": true,
+      "detail": null
+    },
+    {
       "name": "the pass sheet shows the App Store price",
       "ok": true,
       "detail": "¥300/月\n初回1ヶ月 ¥100"
@@ -56,7 +76,7 @@
       "ok": true,
       "detail": [
         "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
-        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
         "毎月自動更新・いつでも1タップで解約できます"
       ]
     },
@@ -65,7 +85,7 @@
       "ok": true,
       "detail": [
         "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
-        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
         "毎月自動更新・いつでも1タップで解約できます"
       ]
     },
@@ -74,7 +94,7 @@
       "ok": true,
       "detail": [
         "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
-        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
         "毎月自動更新・いつでも1タップで解約できます"
       ]
     },
@@ -83,7 +103,7 @@
       "ok": true,
       "detail": [
         "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
-        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
         "毎月自動更新・いつでも1タップで解約できます"
       ]
     },
@@ -141,7 +161,7 @@
           "period": "P1M"
         },
         "promotional": [],
-        "checkedAt": 1796723341792
+        "checkedAt": 1796728770170
       }
     },
     {
@@ -221,7 +241,7 @@
       "detail": null
     },
     {
-      "name": "the iOS license sheet lists PENTO ATLAS, not the unreleased JANKeN",
+      "name": "the iOS license sheet lists PENTO ATLAS, not the unreleased PUZZLE de BINGO",
       "ok": true,
       "detail": null
     },

@@ -82,6 +82,8 @@ function bridgeMock(options = {}) {
         stopVoice: noop, preloadVoices: noop, stopAll: noop
       };
       const entitled = ${purchased ? 'true' : 'false'};
+      // The native Keychain plugin, in memory; the lobby mirrors the ticket here.
+      const keychain = (window.__IOS_KEYCHAIN__ = {});
       const storeKit = {
         getProducts: () => Promise.resolve({ products: [product] }),
         entitlement: () => Promise.resolve({ entitled: entitled, available: true, source: entitled ? 'box' : 'none' }),
@@ -121,6 +123,11 @@ function bridgeMock(options = {}) {
             manageSubscriptions: () => Promise.resolve({ ok: true })
           },
           TGamesShell: { setOrientation: noop, setKeepAwake: noop, setImmersive: noop, openExternal: noop, exitApp: noop, stopAllAudio: noop },
+          TGamesTicket: {
+            get: ({ key }) => Promise.resolve({ key: key, value: keychain[key] || null }),
+            set: ({ key, value }) => { keychain[key] = String(value); return Promise.resolve({ key: key, ok: true }); },
+            remove: ({ key }) => { delete keychain[key]; return Promise.resolve({ key: key, ok: true }); }
+          },
           StoreKit: storeKit,
           IceWolfStoreKit: {
             proStatus: () => Promise.resolve({ pro: entitled, entitled: entitled }),
@@ -184,6 +191,17 @@ async function lobbyPage(options = {}) {
   check('the price comes from StoreKit, not the catalog', info.price.label === '¥300', info.price);
   check('the introductory offer is reported eligible', info.price.introEligible === true, info.price);
   check('getProducts reached TGamesBoxStoreKit', (await page.evaluate(() => window.__IOS_CALLS__.getProducts)) >= 1);
+
+  // The 3-day ticket, on the iOS side: the press must reach the Keychain.
+  const ticketNow = await page.evaluate(() => window.__TGB__.state().ticket);
+  check('a fresh iOS install carries the ticket unused', ticketNow.status === 'unused', ticketNow);
+  await page.click('#ticket-use');
+  await page.waitForSelector('#sheet-ticket:not([hidden])');
+  await page.click('#ticket-sheet-use');
+  await page.waitForFunction(() => window.__TGB__.state().ticket.status === 'active', null, { timeout: 10000 });
+  const keychainValue = await page.evaluate(() => window.__IOS_KEYCHAIN__['pro-ticket-v1'] || null);
+  check('the iOS ticket is written to the Keychain', typeof keychainValue === 'string' && JSON.parse(keychainValue).expiresAt > Date.now(), keychainValue);
+  check('PRO opens on iOS while the ticket runs', (await page.evaluate(() => window.__TGB__.state().games.filter((g) => g.status === 'playable' && g.tier !== 'free').every((g) => g.access.pro))));
 
   await page.click('#hero-unlock');
   await page.waitForSelector('#sheet-unlock:not([hidden])');
@@ -268,7 +286,7 @@ async function lobbyPage(options = {}) {
   check('licenses.txt opens inside the app', licenseText.trim().length > 20, licenseText.slice(0, 60));
   check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 160));
   check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
-  check('the iOS license sheet lists PENTO ATLAS, not the unreleased JANKeN', /PENTO ATLAS/.test(licenseText) && !/JANKeN PoN World/.test(licenseText));
+  check('the iOS license sheet lists PENTO ATLAS, not the unreleased PUZZLE de BINGO', /PENTO ATLAS/.test(licenseText) && !/PUZZLE de BINGO/.test(licenseText));
   await context.close();
 }
 

@@ -8,10 +8,14 @@
  * What it proves (the brief's acceptance list):
  *   - the lobby renders in Japanese at 390×844 and 844×390 with no horizontal
  *     overflow, no uncaught errors, and every catalog title present
+ *   - the 3-day PRO ticket: unused → confirm → running (72 hours, every shipped
+ *     title in PRO) → survives a reload; a spent ticket points at the pass
  *   - the unlock sheet opens, the test purchase unlocks the pass, restoring works
- *   - each of the four free games starts, its bridge is live, PRO is seeded,
- *     the box tab returns to the lobby, and it also lays out in landscape
- *   - a trial launch (access=trial) does NOT seed PRO
+ *   - each shipped game starts, its bridge is live, PRO is seeded when the box
+ *     opens it as PRO, the box tab returns to the lobby, and it lays out in
+ *     landscape
+ *   - a normal-version launch (access=basic) clears an old PRO flag instead of
+ *     seeding it
  *   - localStorage keys are namespaced per game and the box settings reach the
  *     game's own storage keys
  *
@@ -49,6 +53,9 @@ function check(name, ok, detail) {
 async function shot(page, name) {
   if (!SHOTS) return;
   await mkdir(SHOTS, { recursive: true });
+  // The screenshots are for a look check: a toast left over from an earlier
+  // assertion should not sit over the card being reviewed.
+  await page.evaluate(() => { const node = document.getElementById('toast'); if (node) node.hidden = true; }).catch(() => {});
   await page.screenshot({ path: join(SHOTS, `tbox-shot-${name}.png`) });
   console.log(`shot  downloads/tbox-shot-${name}.png`);
 }
@@ -68,8 +75,8 @@ const publicCatalog = await page.evaluate(() => fetch('catalog.json', { cache: '
 const windowFields = publicCatalog.games.map((game) => [game.id, game.freeDays, game.addedAt]);
 check('the lobby catalog carries the 7-day (one week) new-free window', publicCatalog.games.every((game) => game.freeDays === 7 && Object.prototype.hasOwnProperty.call(game, 'addedAt')), windowFields);
 check('free four are playable', freeGames.length === 4 && ['linezap', 'kachi', 'eleven', 'pento-atlas'].every((id) => freeGames.includes(id)), freeGames);
-check('eight titles ship in 1.1.0', playableGames.length === 8, playableGames);
-check('JANKeN is in the Day 2 queue', lobbyState.games.find((g) => g.id === 'janken').status === 'coming-soon');
+check('ten titles ship in 1.1.0', playableGames.length === 10, playableGames);
+check('JANKeN and CODE DUEL are playable in 1.1.0', ['janken', 'code-duel'].every((id) => lobbyState.games.find((g) => g.id === id).status === 'playable'));
 check('free titles carry no time limit', lobbyState.games.filter((g) => g.tier === 'free').every((g) => g.access.kind === 'free' && g.access.canPlay));
 check('lobby language is Japanese', lobbyState.locale === 'ja', lobbyState.locale);
 const signinNames = await page.locator('.mini-card--soon .mini-card__title').allInnerTexts();
@@ -91,7 +98,7 @@ check('games grid lists all 19 titles', cards === 19, cards);
 const freeBadges = await page.locator('.badge--free').count();
 check('four free badges are shown', freeBadges === 4, freeBadges);
 const soonBadges = await page.locator('#games-grid .badge--soon').count();
-check('eleven coming-soon badges are shown', soonBadges === 11, soonBadges);
+check('nine coming-soon badges are shown', soonBadges === 9, soonBadges);
 await shot(page, 'games');
 
 await page.setViewportSize({ width: 844, height: 390 });
@@ -100,6 +107,58 @@ const landscape = await overflow(page);
 check('lobby has no horizontal overflow (landscape)', landscape.overflow <= 1, landscape);
 await shot(page, 'games-landscape');
 await page.setViewportSize({ width: 390, height: 844 });
+
+/* -------------------------------------------------------------- ticket -- */
+{
+  await page.click('[data-tab="home"]');
+  await page.waitForTimeout(200);
+  const fresh = await page.evaluate(() => window.__TGB__.state());
+  check('a fresh install carries the 3-day PRO ticket unused', fresh.ticket.status === 'unused', fresh.ticket);
+  check('the home shows the ticket', (await page.locator('#ticket-card[data-ticket-state="unused"]').count()) === 1);
+  await shot(page, 'ticket');
+
+  await page.click('#ticket-use');
+  await page.waitForSelector('#sheet-ticket:not([hidden])');
+  const confirmBody = await page.locator('#ticket-sheet-body').innerText();
+  check('the ticket asks before the 72 hours start', /72|3日/.test(confirmBody), confirmBody);
+  await shot(page, 'ticket-confirm');
+
+  // "Not yet" must leave the one ticket untouched.
+  await page.click('#ticket-sheet-later');
+  await page.waitForTimeout(200);
+  check('"not yet" leaves the ticket unused', (await page.evaluate(() => window.__TGB__.state().ticket.status)) === 'unused');
+
+  await page.click('#ticket-use');
+  await page.waitForSelector('#sheet-ticket:not([hidden])');
+  await page.click('#ticket-sheet-use');
+  await page.waitForFunction(() => window.__TGB__.state().ticket.status === 'active', null, { timeout: 10000 });
+  const active = await page.evaluate(() => window.__TGB__.state());
+  check('pressing the ticket starts exactly 72 hours', active.ticket.leftMs > 71 * 60 * 60 * 1000 && active.ticket.leftMs <= 72 * 60 * 60 * 1000, active.ticket);
+  const boxTitles = active.games.filter((game) => game.status === 'playable' && game.tier !== 'free');
+  check('every shipped box title is PRO while the ticket runs', boxTitles.length >= 4 && boxTitles.every((game) => game.access.pro === true), boxTitles);
+  check('the card counts the remaining time', /あと/.test(await page.locator('#ticket-left').innerText()), await page.locator('#ticket-left').innerText());
+  await shot(page, 'ticket-active');
+
+  // The same card in English, for the translation check.
+  await page.evaluate(() => window.__TGB__.setLocale('en'));
+  await page.waitForTimeout(250);
+  await shot(page, 'ticket-active-en');
+  await page.evaluate(() => window.__TGB__.setLocale('ja'));
+  await page.waitForTimeout(250);
+
+  await page.click('[data-tab="games"]');
+  await page.waitForTimeout(250);
+  check('the games grid marks the ticket PRO', (await page.locator('.badge--pro').count()) >= 4, await page.locator('.badge--pro').count());
+  await shot(page, 'games-ticket');
+  await page.click('[data-tab="home"]');
+
+  // A relaunch keeps the same ticket (no second one, no restart).
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 20000 });
+  const afterReload = await page.evaluate(() => window.__TGB__.state());
+  check('the running ticket survives a relaunch', afterReload.ticket.status === 'active' && afterReload.ticket.usedAt === active.ticket.usedAt, afterReload.ticket);
+  check('the home shows the running ticket', (await page.locator('#ticket-card[data-ticket-state="active"]').count()) === 1);
+}
 
 // unlock sheet + test purchase
 await page.click('[data-tab="home"]');
@@ -145,10 +204,16 @@ await page.click('a[data-reader="licenses"]');
 await page.waitForSelector('#sheet-reader:not([hidden])');
 const licenseFrame = page.frameLocator('#reader-frame');
 await licenseFrame.locator('body').waitFor({ timeout: 10000 });
+// licenses.txt is fetched and written into the frame: an empty body means the
+// fetch has not landed yet, not that the sheet is broken.
+await page.waitForFunction(() => {
+  const frame = document.getElementById('reader-frame');
+  try { return Boolean(frame && frame.contentDocument && /LINEZAP/.test(frame.contentDocument.body.textContent || '')); } catch (error) { return false; }
+}, null, { timeout: 15000 }).catch(() => {});
 const licenseText = (await licenseFrame.locator('body').innerText()).trim();
 check('licenses.txt opens inside the app', licenseText.length > 20);
 check('the license sheet lists the games that ship', /PENTO ATLAS/.test(licenseText) && /LINEZAP/.test(licenseText), licenseText.slice(0, 80));
-check('the license sheet drops a title that has not shipped', !/JANKeN PoN World/.test(licenseText));
+check('the license sheet drops a title that has not shipped', !/PUZZLE de BINGO/.test(licenseText));
 check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 200));
 check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
 const androidLicense = await page.evaluate(() => window.__TGB__.licenseText('android'));
@@ -253,7 +318,9 @@ const gameExpectations = {
   'pento-vehicles': { proKey: 'pento-vehicles-prototype-v1', proCheck: (v) => JSON.parse(v).pro === true },
   tono: { proKey: 'nin2_pro_v1', proCheck: (v) => v === '1' },
   'english-puzzle': { proKey: 'mr.pro.v1', proCheck: (v) => JSON.parse(v).owned === true },
-  'five-punch': { proKey: null }
+  'five-punch': { proKey: 'fivepunch.pro.v1', proCheck: (v) => JSON.parse(v).owned === true },
+  janken: { proKey: 'janken-pon.pro.v1', proCheck: (v) => JSON.parse(v).entitled === true },
+  'code-duel': { proKey: 'codeDuel.pro', proCheck: (v) => JSON.parse(v).entitled === true }
 };
 
 for (const id of playableGames) {
@@ -300,6 +367,7 @@ for (const id of playableGames) {
   await shot(gamePage, `game-${id}`);
   const gameOverflow = await overflow(gamePage);
   check(`${id}: no horizontal overflow`, gameOverflow.overflow <= 1, gameOverflow);
+  check(`${id}: no uncaught page error`, gameErrors.filter((entry) => entry.startsWith('pageerror:')).length === 0, gameErrors.slice(0, 3));
 
   // The box tab sits at the top and always asks before it leaves.
   const tabBox = await gamePage.locator('#tgb-home-tab').boundingBox();
@@ -322,26 +390,91 @@ for (const id of playableGames) {
   await gameContext.close();
 }
 
-/* ------------------------------------------------- trial, isolation, seed -- */
+/* --------------------------------- JANKeN / CODE DUEL box wiring -- */
+// JANKeN keeps PRO in its own store cache and in the profile flag the UI
+// reads; the bridge has to write both. CODE DUEL keeps its settings as plain
+// keys, so the box's on/off and text-size values need mapping.
 {
-  const trialContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
-  const trialPage = await trialContext.newPage();
-  await trialPage.goto(`${base}/games/linezap/index.html?access=trial`, { waitUntil: 'domcontentloaded' });
-  await trialPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
-  const trial = await trialPage.evaluate(() => ({
+  const jkContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const jkPage = await jkContext.newPage();
+  await jkPage.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'en', sound: false, bgm: false, vibration: false, textSize: 'xlarge' }));
+  });
+  await jkPage.goto(`${base}/games/janken/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await jkPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 90000 });
+  await jkPage.waitForTimeout(1200);
+  const jk = await jkPage.evaluate(() => {
+    const profile = JSON.parse(localStorage.getItem('janken-pon.profile.v1') || '{}');
+    const pro = JSON.parse(localStorage.getItem('janken-pon.pro.v1') || '{}');
+    return {
+      pro: Boolean(pro.entitled),
+      profilePro: Boolean(profile.pro),
+      locale: profile.locale,
+      sound: profile.sound,
+      textScale: profile.textScale
+    };
+  });
+  check('JANKeN: PRO is written to both of its storage keys', jk.pro === true && jk.profilePro === true, jk);
+  check('JANKeN: box language / sound / text size reach the profile', jk.locale === 'en' && jk.sound === false && jk.textScale === 'xlarge', jk);
+  await shot(jkPage, 'game-janken-menu');
+  await jkContext.close();
+}
+
+{
+  const cdContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const cdPage = await cdContext.newPage();
+  await cdPage.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'en', sound: false, bgm: false, vibration: false, textSize: 'xlarge' }));
+  });
+  await cdPage.goto(`${base}/games/code-duel/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await cdPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 90000 });
+  await cdPage.waitForTimeout(3200);
+  const cd = await cdPage.evaluate(() => ({
+    pro: (() => { try { return JSON.parse(localStorage.getItem('codeDuel.pro') || '{}').entitled; } catch (error) { return 'bad'; } })(),
+    language: localStorage.getItem('codeDuel.language'),
+    sound: localStorage.getItem('codeDuel.sound'),
+    haptics: localStorage.getItem('codeDuel.haptics'),
+    textSize: localStorage.getItem('codeDuel.textSize')
+  }));
+  check('CODE DUEL: PRO is written to its store cache', cd.pro === true, cd);
+  check('CODE DUEL: box language / sound / text size map to its keys', cd.language === 'en' && cd.sound === 'off' && cd.haptics === 'off' && cd.textSize === 'xl', cd);
+  // The first launch asks its own language question; answer it so the shot
+  // shows the home screen the box actually hands the player.
+  const cdContinue = cdPage.getByRole('button', { name: /CONTINUE/i });
+  if (await cdContinue.count() && await cdContinue.first().isVisible().catch(() => false)) {
+    await cdContinue.first().click({ timeout: 5000 }).catch(() => {});
+    await cdPage.waitForTimeout(1500);
+  }
+  await shot(cdPage, 'game-code-duel-menu');
+  await cdContext.close();
+}
+
+/* ----------------------------------- normal version, isolation, seed -- */
+{
+  const basicContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const basicPage = await basicContext.newPage();
+  // The player once had PRO (an ended ticket), so the game's own storage still
+  // says "owned". Opening the normal version must take that away.
+  await basicPage.addInitScript(() => {
+    localStorage.setItem('flip10.pro.v1', JSON.stringify({ entitled: true, productId: 'jp.signlink.Flip10.pro', savedAt: Date.now() }));
+  });
+  await basicPage.goto(`${base}/games/linezap/index.html?access=basic`, { waitUntil: 'domcontentloaded' });
+  await basicPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  const basic = await basicPage.evaluate(() => ({
     access: window.TGamesBox.access,
     pro: window.TGamesBox.entitlement.pro,
+    source: window.TGamesBox.entitlement.source,
     seeded: (() => {
       try { return JSON.parse(localStorage.getItem('flip10.pro.v1') || 'null'); } catch (error) { return 'unparsable'; }
     })()
   }));
-  const trialEntitled = await trialPage.evaluate(() => window.Capacitor.Plugins.StoreKit.entitlement().then((r) => r.entitled));
-  const seededPro = trial.seeded && trial.seeded.entitled === true;
-  check('trial launch is not seeded with PRO', trial.pro === false && !seededPro, trial);
-  check('trial launch answers "not entitled" to the game', trialEntitled === false, trialEntitled);
+  const basicEntitled = await basicPage.evaluate(() => window.Capacitor.Plugins.StoreKit.entitlement().then((r) => r.entitled));
+  check('a normal-version launch runs without PRO', basic.access === 'basic' && basic.pro === false && basic.source === 'basic', basic);
+  check('a normal-version launch clears the old PRO flag', !basic.seeded || basic.seeded.entitled !== true, basic.seeded);
+  check('a normal-version launch answers "not entitled" to the game', basicEntitled === false, basicEntitled);
 
   // localStorage isolation
-  const isolation = await trialPage.evaluate(() => {
+  const isolation = await basicPage.evaluate(() => {
     const rawKeys = () => {
       const keys = [];
       for (let i = 0; i < localStorage.length; i += 1) keys.push(localStorage.key(i));
@@ -364,22 +497,21 @@ for (const id of playableGames) {
   check('unknown keys are namespaced to the game', isolation.mapped === '{"volume":1}' && isolation.rawHasPrefixed && !isolation.rawHasPlain, isolation);
   check('already-namespaced keys are left alone', isolation.namespaced === 'yes', isolation);
   check('clear() only drops the game’s own unknown keys', isolation.keepAfterClear === 'yes' && isolation.prefixedAfterClear === false, isolation);
-  await trialContext.close();
+  await basicContext.close();
+}
 
-  // A game inside its seven-day (one week) free-open window also runs without PRO.
-  const newfreeContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
-  const newfreePage = await newfreeContext.newPage();
-  await newfreePage.goto(`${base}/games/linezap/index.html?access=newfree`, { waitUntil: 'domcontentloaded' });
-  await newfreePage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
-  const newfree = await newfreePage.evaluate(() => ({
-    access: window.TGamesBox.access,
-    pro: window.TGamesBox.entitlement.pro,
-    source: window.TGamesBox.entitlement.source
-  }));
-  const newfreeEntitled = await newfreePage.evaluate(() => window.Capacitor.Plugins.StoreKit.entitlement().then((r) => r.entitled));
-  check('seven-day free-open launch runs basic mode (no PRO)', newfree.access === 'newfree' && newfree.pro === false && newfree.source === 'new-free', newfree);
-  check('seven-day free-open answers "not entitled"', newfreeEntitled === false, newfreeEntitled);
-  await newfreeContext.close();
+// The pre-ticket URL values still mean "normal version" (older builds kept in
+// TestFlight send them).
+{
+  const legacyContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const legacyPage = await legacyContext.newPage();
+  for (const access of ['trial', 'newfree']) {
+    await legacyPage.goto(`${base}/games/linezap/index.html?access=${access}`, { waitUntil: 'domcontentloaded' });
+    await legacyPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+    const legacy = await legacyPage.evaluate(() => ({ access: window.TGamesBox.access, pro: window.TGamesBox.entitlement.pro }));
+    check(`the legacy access=${access} still runs the normal version`, legacy.pro === false && legacy.access === access, legacy);
+  }
+  await legacyContext.close();
 }
 
 // Box settings reach the game's own storage keys before it boots.
@@ -398,16 +530,18 @@ for (const id of playableGames) {
   await seedContext.close();
 }
 
-// A box title inside its seven-day window opens without PRO, but the box
-// settings still arrive — NIN×2 only keeps a text size when its format
-// version is written first (settingsExtra).
+// A box title in its normal version opens without PRO, but the box settings
+// still arrive — NIN×2 only keeps a text size when its format version is
+// written first (settingsExtra).
 {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
   const page = await context.newPage();
   await page.addInitScript(() => {
     localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'en', sound: false, bgm: false, vibration: false, textSize: 'xlarge' }));
+    // an ended ticket left the standalone PRO flag behind
+    localStorage.setItem('nin2_pro_v1', '1');
   });
-  await page.goto(`${base}/games/tono/index.html?access=newfree`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.goto(`${base}/games/tono/index.html?access=basic`, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 90000 });
   const state = await page.evaluate(() => ({
     access: window.TGamesBox.access,
@@ -416,10 +550,100 @@ for (const id of playableGames) {
     standalone: localStorage.getItem('nin2_pro_v1'),
     heading: document.documentElement.getAttribute('data-text')
   }));
-  check('a box title in its free week opens without PRO', state.access === 'newfree' && state.pro === false && state.standalone === null, state);
+  check('a box title in its normal version opens without PRO', state.access === 'basic' && state.pro === false && state.standalone === null, state);
   check('NIN×2 keeps the box text size (format version 2 first)', state.saved.textScaleVersion === 2 && state.saved.text === 'l', state.saved);
   check('NIN×2 keeps the box language', state.saved.lang === 'en', state.saved);
   await context.close();
+}
+
+/* ------------------------------------------- FIVE PUNCH!! PRO modes -- */
+// The Build 116 tree gates Room, QR and the Tournament behind PRO. Inside the
+// box those modes must open while the box says PRO, and lock in the normal
+// version (where the sheet offers the box pass instead of a second unlock).
+{
+  for (const [access, expected] of [['pro', true], ['basic', false]]) {
+    const fpContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+    const fpPage = await fpContext.newPage();
+    await fpPage.addInitScript((mode) => {
+      localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'ja', sound: false, bgm: false, vibration: false, textSize: 'standard' }));
+      localStorage.removeItem('fivepunch.pro.v1');
+      // The box opens this page inside the native shell; the game trusts its
+      // cached PRO flag only there, and the bridge answers StoreKit for the box.
+      window.Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => 'ios',
+        Plugins: {
+          StoreKit: {
+            getProducts: async () => ({ products: [] }),
+            entitlement: async () => ({ entitled: false, source: 'none' }),
+            purchase: async () => ({ status: 'box', entitled: false }),
+            restore: async () => ({ entitled: false, restored: 0 })
+          }
+        }
+      };
+      window.__FP_ACCESS__ = mode;
+    }, access);
+    await fpPage.goto(`${base}/games/five-punch/index.html?access=${access}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await fpPage.waitForFunction(() => window.TGamesBox && window.GongBoxingPro, null, { timeout: 90000 });
+    await fpPage.waitForTimeout(600);
+    const gate = await fpPage.evaluate(() => ({
+      owned: Boolean(window.GongBoxingPro && window.GongBoxingPro.owned),
+      roomLocked: (document.getElementById('btnRoom') || { classList: { contains: () => null } }).classList.contains('proLocked'),
+      cached: (() => { try { return JSON.parse(localStorage.getItem('fivepunch.pro.v1') || 'null'); } catch (error) { return 'bad'; } })()
+    }));
+    check(`FIVE PUNCH!! in ${access}: the PRO modes are ${expected ? 'open' : 'locked'}`, gate.owned === expected && gate.roomLocked === !expected, gate);
+    await fpContext.close();
+  }
+}
+
+/* ------------------------------------- spent ticket and Keychain restore -- */
+{
+  const spentContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const spentPage = await spentContext.newPage();
+  await spentPage.addInitScript(() => {
+    const now = Date.now();
+    localStorage.setItem('tgb.ticket.v1', JSON.stringify({ version: 1, usedAt: now - 80 * 3600 * 1000, expiresAt: now - 8 * 3600 * 1000, source: 'device' }));
+  });
+  await spentPage.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
+  await spentPage.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 20000 });
+  check('a spent ticket shows as spent', (await spentPage.locator('#ticket-card[data-ticket-state="expired"]').count()) === 1);
+  await shot(spentPage, 'ticket-expired');
+  const spentState = await spentPage.evaluate(() => window.__TGB__.state());
+  const wronglyPro = spentState.games.filter((game) => game.access.pro && !['free', 'unlocked', 'newpro'].includes(game.access.kind));
+  check('a spent ticket is not PRO by itself (a new title may still be in its own 72h window)', spentState.ticket.status === 'expired' && wronglyPro.length === 0, wronglyPro);
+  await spentPage.locator('#ticket-card .btn').click();
+  await spentPage.waitForSelector('#sheet-unlock:not([hidden])');
+  check('the spent ticket points at the pass', !(await spentPage.locator('#sheet-unlock').isHidden()));
+  await spentContext.close();
+}
+
+// A reinstall: the browser storage is empty, the (fake) Keychain still has the
+// running ticket — the lobby has to come up in PRO, not hand out a new one.
+{
+  const keychainContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  await keychainContext.addInitScript(() => {
+    const now = Date.now();
+    const value = JSON.stringify({ version: 1, usedAt: now - 3600 * 1000, expiresAt: now + 71 * 3600 * 1000, source: 'device' });
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => 'ios',
+      Plugins: {
+        TGamesTicket: {
+          get: async ({ key }) => ({ key, value }),
+          set: async () => ({ ok: true }),
+          remove: async () => ({ ok: true })
+        }
+      }
+    };
+  });
+  const keychainPage = await keychainContext.newPage();
+  await keychainPage.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
+  await keychainPage.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 20000 });
+  const restored = await keychainPage.evaluate(() => window.__TGB__.state());
+  check('a reinstall restores the running ticket from the Keychain', restored.ticket.status === 'active', restored.ticket);
+  check('the restored ticket opens PRO again', restored.games.filter((g) => g.status === 'playable' && g.tier !== 'free').every((g) => g.access.pro === true));
+  await shot(keychainPage, 'ticket-restored');
+  await keychainContext.close();
 }
 
 /* ------------------------------------------------------------------- done -- */

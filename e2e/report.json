@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-08T09:48:07.660Z",
-  "base": "http://127.0.0.1:45709",
-  "total": 136,
-  "passed": 136,
+  "at": "2026-12-08T11:19:26.185Z",
+  "base": "http://127.0.0.1:39601",
+  "total": 189,
+  "passed": 189,
   "failed": 0,
   "results": [
     {
@@ -29,7 +29,7 @@
         [
           "janken",
           7,
-          null
+          "2026-12-10T00:00:00+09:00"
         ],
         [
           "eleven",
@@ -39,7 +39,7 @@
         [
           "code-duel",
           7,
-          null
+          "2026-12-10T00:00:00+09:00"
         ],
         [
           "ice-wolf",
@@ -79,22 +79,22 @@
         [
           "pento-vehicles",
           7,
-          "2026-12-08T00:00:00+09:00"
+          "2026-12-10T00:00:00+09:00"
         ],
         [
           "tono",
           7,
-          "2026-12-08T00:00:00+09:00"
+          "2026-12-10T00:00:00+09:00"
         ],
         [
           "english-puzzle",
           7,
-          "2026-12-08T00:00:00+09:00"
+          "2026-12-10T00:00:00+09:00"
         ],
         [
           "five-punch",
           7,
-          "2026-12-08T00:00:00+09:00"
+          "2026-12-10T00:00:00+09:00"
         ],
         [
           "puzdebi",
@@ -124,12 +124,14 @@
       ]
     },
     {
-      "name": "eight titles ship in 1.1.0",
+      "name": "ten titles ship in 1.1.0",
       "ok": true,
       "detail": [
         "linezap",
         "kachi",
+        "janken",
         "eleven",
+        "code-duel",
         "pento-atlas",
         "pento-vehicles",
         "tono",
@@ -138,7 +140,7 @@
       ]
     },
     {
-      "name": "JANKeN is in the Day 2 queue",
+      "name": "JANKeN and CODE DUEL are playable in 1.1.0",
       "ok": true,
       "detail": null
     },
@@ -199,9 +201,9 @@
       "detail": 4
     },
     {
-      "name": "eleven coming-soon badges are shown",
+      "name": "nine coming-soon badges are shown",
       "ok": true,
-      "detail": 11
+      "detail": 9
     },
     {
       "name": "lobby has no horizontal overflow (landscape)",
@@ -211,6 +213,183 @@
         "clientWidth": 844,
         "overflow": 0
       }
+    },
+    {
+      "name": "a fresh install carries the 3-day PRO ticket unused",
+      "ok": true,
+      "detail": {
+        "status": "unused",
+        "usedAt": 0,
+        "expiresAt": 0,
+        "leftMs": 0
+      }
+    },
+    {
+      "name": "the home shows the ticket",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the ticket asks before the 72 hours start",
+      "ok": true,
+      "detail": "押した瞬間から72時間のカウントが始まります。ゆっくり遊べる日に使うのがおすすめです。"
+    },
+    {
+      "name": "\"not yet\" leaves the ticket unused",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pressing the ticket starts exactly 72 hours",
+      "ok": true,
+      "detail": {
+        "status": "active",
+        "usedAt": 1796728680381,
+        "expiresAt": 1796987880381,
+        "leftMs": 259199988
+      }
+    },
+    {
+      "name": "every shipped box title is PRO while the ticket runs",
+      "ok": true,
+      "detail": [
+        {
+          "id": "janken",
+          "title": "JANKeN PoN World",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/janken.webp",
+          "genre": [
+            "versus"
+          ],
+          "announceRank": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199988,
+            "reason": "ticket"
+          }
+        },
+        {
+          "id": "code-duel",
+          "title": "CODE DUEL",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/code-duel.webp",
+          "genre": [
+            "puzzle",
+            "versus"
+          ],
+          "announceRank": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199988,
+            "reason": "ticket"
+          }
+        },
+        {
+          "id": "pento-vehicles",
+          "title": "PENTO VEHICLES",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/pento-vehicles.webp",
+          "genre": [
+            "puzzle"
+          ],
+          "announceRank": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199988,
+            "reason": "ticket"
+          }
+        },
+        {
+          "id": "tono",
+          "title": "NIN×2",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/tono.webp",
+          "genre": [
+            "reflex",
+            "versus"
+          ],
+          "announceRank": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199988,
+            "reason": "ticket"
+          }
+        },
+        {
+          "id": "english-puzzle",
+          "title": "イングリッシュパズル",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/english-puzzle.webp",
+          "genre": [
+            "puzzle"
+          ],
+          "announceRank": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199988,
+            "reason": "ticket"
+          }
+        },
+        {
+          "id": "five-punch",
+          "title": "FIVE PUNCH!!",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/five-punch.webp",
+          "genre": [
+            "versus",
+            "reflex"
+          ],
+          "announceRank": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199988,
+            "reason": "ticket"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the card counts the remaining time",
+      "ok": true,
+      "detail": "あと2日23時間"
+    },
+    {
+      "name": "the games grid marks the ticket PRO",
+      "ok": true,
+      "detail": 7
+    },
+    {
+      "name": "the running ticket survives a relaunch",
+      "ok": true,
+      "detail": {
+        "status": "active",
+        "usedAt": 1796728680381,
+        "expiresAt": 1796987880381,
+        "leftMs": 259198369
+      }
+    },
+    {
+      "name": "the home shows the running ticket",
+      "ok": true,
+      "detail": null
     },
     {
       "name": "unlock sheet shows a price",
@@ -232,7 +411,7 @@
       "ok": true,
       "detail": [
         "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
-        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
         "毎月自動更新・いつでも1タップで解約できます"
       ]
     },
@@ -246,7 +425,7 @@
       "ok": true,
       "detail": [
         "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
-        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
         "毎月自動更新・いつでも1タップで解約できます"
       ]
     },
@@ -255,7 +434,7 @@
       "ok": true,
       "detail": [
         "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
-        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
         "毎月自動更新・いつでも1タップで解約できます"
       ]
     },
@@ -264,7 +443,7 @@
       "ok": true,
       "detail": [
         "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
-        "無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません",
+        "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
         "毎月自動更新・いつでも1タップで解約できます"
       ]
     },
@@ -331,7 +510,7 @@
     {
       "name": "the three promises follow the language",
       "ok": true,
-      "detail": "Founding member price: join by the end of February and keep the same price for as long as you stay subscribed (new members from March pay the regular price).The free games (four titles plus each new release’s first seven days) stay free with no sign-up, and you are never charged for them automatically.Renews automatically every month. Cancel anytime with one tap."
+      "detail": "Founding member price: join by the end of February and keep the same price for as long as you stay subscribed (new members from March pay the regular price).Every game’s normal version stays free without an account — nothing is ever charged automaticallyRenews automatically every month. Cancel anytime with one tap."
     },
     {
       "name": "extra-large text keeps the lobby inside the screen",
@@ -431,7 +610,7 @@
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796723252405}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796728719052}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -441,6 +620,11 @@
         "clientWidth": 390,
         "overflow": 0
       }
+    },
+    {
+      "name": "linezap: no uncaught page error",
+      "ok": true,
+      "detail": []
     },
     {
       "name": "linezap: the box tab is at the top of the screen",
@@ -465,7 +649,7 @@
     {
       "name": "linezap: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45709/games/linezap/index.html?access=pro"
+      "detail": "http://127.0.0.1:39601/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -514,6 +698,11 @@
       }
     },
     {
+      "name": "kachi: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
       "name": "kachi: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
@@ -536,10 +725,86 @@
     {
       "name": "kachi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45709/games/kachi/index.html?access=pro"
+      "detail": "http://127.0.0.1:39601/games/kachi/index.html?access=pro"
     },
     {
       "name": "kachi: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "janken: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "janken",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "janken: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "janken: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "janken",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "janken: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1796728726644}"
+    },
+    {
+      "name": "janken: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "janken: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "janken: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "janken: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "janken: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "janken: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:39601/games/janken/index.html?access=pro"
+    },
+    {
+      "name": "janken: box tab returns to the lobby",
       "ok": true,
       "detail": null
     },
@@ -585,6 +850,11 @@
       }
     },
     {
+      "name": "eleven: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
       "name": "eleven: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
@@ -607,10 +877,86 @@
     {
       "name": "eleven: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45709/games/eleven/index.html?access=pro"
+      "detail": "http://127.0.0.1:39601/games/eleven/index.html?access=pro"
     },
     {
       "name": "eleven: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "code-duel: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "code-duel",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "code-duel: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "code-duel: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "code-duel",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "code-duel: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1796728733727}"
+    },
+    {
+      "name": "code-duel: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "code-duel: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "code-duel: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "code-duel: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "code-duel: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "code-duel: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:39601/games/code-duel/index.html?access=pro"
+    },
+    {
+      "name": "code-duel: box tab returns to the lobby",
       "ok": true,
       "detail": null
     },
@@ -651,6 +997,11 @@
       }
     },
     {
+      "name": "pento-atlas: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
       "name": "pento-atlas: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
@@ -673,7 +1024,7 @@
     {
       "name": "pento-atlas: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45709/games/pento-atlas/index.html?access=pro"
+      "detail": "http://127.0.0.1:39601/games/pento-atlas/index.html?access=pro"
     },
     {
       "name": "pento-atlas: box tab returns to the lobby",
@@ -710,7 +1061,7 @@
     {
       "name": "pento-vehicles: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"taxi\"}"
+      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"motorcycle\"}"
     },
     {
       "name": "pento-vehicles: no horizontal overflow",
@@ -720,6 +1071,11 @@
         "clientWidth": 390,
         "overflow": 0
       }
+    },
+    {
+      "name": "pento-vehicles: no uncaught page error",
+      "ok": true,
+      "detail": []
     },
     {
       "name": "pento-vehicles: the box tab is at the top of the screen",
@@ -744,7 +1100,7 @@
     {
       "name": "pento-vehicles: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45709/games/pento-vehicles/index.html?access=pro"
+      "detail": "http://127.0.0.1:39601/games/pento-vehicles/index.html?access=pro"
     },
     {
       "name": "pento-vehicles: box tab returns to the lobby",
@@ -793,6 +1149,11 @@
       }
     },
     {
+      "name": "tono: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
       "name": "tono: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
@@ -815,7 +1176,7 @@
     {
       "name": "tono: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45709/games/tono/index.html?access=pro"
+      "detail": "http://127.0.0.1:39601/games/tono/index.html?access=pro"
     },
     {
       "name": "tono: box tab returns to the lobby",
@@ -852,7 +1213,7 @@
     {
       "name": "english-puzzle: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"owned\":true,\"checked\":1796723276905}"
+      "detail": "{\"owned\":true,\"checked\":1796728749131}"
     },
     {
       "name": "english-puzzle: no horizontal overflow",
@@ -862,6 +1223,11 @@
         "clientWidth": 390,
         "overflow": 0
       }
+    },
+    {
+      "name": "english-puzzle: no uncaught page error",
+      "ok": true,
+      "detail": []
     },
     {
       "name": "english-puzzle: the box tab is at the top of the screen",
@@ -886,7 +1252,7 @@
     {
       "name": "english-puzzle: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45709/games/english-puzzle/index.html?access=pro"
+      "detail": "http://127.0.0.1:39601/games/english-puzzle/index.html?access=pro"
     },
     {
       "name": "english-puzzle: box tab returns to the lobby",
@@ -921,6 +1287,11 @@
       }
     },
     {
+      "name": "five-punch: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "{\"owned\":true}"
+    },
+    {
       "name": "five-punch: no horizontal overflow",
       "ok": true,
       "detail": {
@@ -928,6 +1299,11 @@
         "clientWidth": 390,
         "overflow": 0
       }
+    },
+    {
+      "name": "five-punch: no uncaught page error",
+      "ok": true,
+      "detail": []
     },
     {
       "name": "five-punch: the box tab is at the top of the screen",
@@ -952,7 +1328,7 @@
     {
       "name": "five-punch: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45709/games/five-punch/index.html?access=pro"
+      "detail": "http://127.0.0.1:39601/games/five-punch/index.html?access=pro"
     },
     {
       "name": "five-punch: box tab returns to the lobby",
@@ -960,20 +1336,74 @@
       "detail": null
     },
     {
-      "name": "trial launch is not seeded with PRO",
+      "name": "JANKeN: PRO is written to both of its storage keys",
       "ok": true,
       "detail": {
-        "access": "trial",
+        "pro": true,
+        "profilePro": true,
+        "locale": "en",
+        "sound": false,
+        "textScale": "xlarge"
+      }
+    },
+    {
+      "name": "JANKeN: box language / sound / text size reach the profile",
+      "ok": true,
+      "detail": {
+        "pro": true,
+        "profilePro": true,
+        "locale": "en",
+        "sound": false,
+        "textScale": "xlarge"
+      }
+    },
+    {
+      "name": "CODE DUEL: PRO is written to its store cache",
+      "ok": true,
+      "detail": {
+        "pro": true,
+        "language": "en",
+        "sound": "off",
+        "haptics": "off",
+        "textSize": "xl"
+      }
+    },
+    {
+      "name": "CODE DUEL: box language / sound / text size map to its keys",
+      "ok": true,
+      "detail": {
+        "pro": true,
+        "language": "en",
+        "sound": "off",
+        "haptics": "off",
+        "textSize": "xl"
+      }
+    },
+    {
+      "name": "a normal-version launch runs without PRO",
+      "ok": true,
+      "detail": {
+        "access": "basic",
         "pro": false,
+        "source": "basic",
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796723286757
+          "savedAt": 1796728762985
         }
       }
     },
     {
-      "name": "trial launch answers \"not entitled\" to the game",
+      "name": "a normal-version launch clears the old PRO flag",
+      "ok": true,
+      "detail": {
+        "entitled": false,
+        "productId": "jp.signlink.Flip10.pro",
+        "savedAt": 1796728762985
+      }
+    },
+    {
+      "name": "a normal-version launch answers \"not entitled\" to the game",
       "ok": true,
       "detail": false
     },
@@ -1014,18 +1444,20 @@
       }
     },
     {
-      "name": "seven-day free-open launch runs basic mode (no PRO)",
+      "name": "the legacy access=trial still runs the normal version",
       "ok": true,
       "detail": {
-        "access": "newfree",
-        "pro": false,
-        "source": "new-free"
+        "access": "trial",
+        "pro": false
       }
     },
     {
-      "name": "seven-day free-open answers \"not entitled\"",
+      "name": "the legacy access=newfree still runs the normal version",
       "ok": true,
-      "detail": false
+      "detail": {
+        "access": "newfree",
+        "pro": false
+      }
     },
     {
       "name": "box language reaches the game",
@@ -1061,10 +1493,10 @@
       }
     },
     {
-      "name": "a box title in its free week opens without PRO",
+      "name": "a box title in its normal version opens without PRO",
       "ok": true,
       "detail": {
-        "access": "newfree",
+        "access": "basic",
         "pro": false,
         "saved": {
           "lang": "en",
@@ -1101,6 +1533,60 @@
         "text": "l",
         "textScaleVersion": 2
       }
+    },
+    {
+      "name": "FIVE PUNCH!! in pro: the PRO modes are open",
+      "ok": true,
+      "detail": {
+        "owned": true,
+        "roomLocked": false,
+        "cached": {
+          "owned": true,
+          "at": 1796728763650
+        }
+      }
+    },
+    {
+      "name": "FIVE PUNCH!! in basic: the PRO modes are locked",
+      "ok": true,
+      "detail": {
+        "owned": false,
+        "roomLocked": true,
+        "cached": {
+          "owned": false,
+          "at": 1796728764665
+        }
+      }
+    },
+    {
+      "name": "a spent ticket shows as spent",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "a spent ticket is not PRO by itself (a new title may still be in its own 72h window)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "the spent ticket points at the pass",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "a reinstall restores the running ticket from the Keychain",
+      "ok": true,
+      "detail": {
+        "status": "active",
+        "usedAt": 1796725165882,
+        "expiresAt": 1796984365882,
+        "leftMs": 255599925
+      }
+    },
+    {
+      "name": "the restored ticket opens PRO again",
+      "ok": true,
+      "detail": null
     }
   ]
 }

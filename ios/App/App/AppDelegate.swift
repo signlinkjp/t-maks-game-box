@@ -69,6 +69,8 @@ final class TGamesBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TGamesShellPlugin())
         bridge?.registerPluginInstance(TGamesBoxStoreKitPlugin())
+        // The 3-day PRO ticket's Keychain item (survives a reinstall).
+        bridge?.registerPluginInstance(TGamesTicketPlugin())
 
         // Names the individual games already call.
         bridge?.registerPluginInstance(StoreKitCompatPlugin())

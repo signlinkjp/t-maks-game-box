@@ -93,6 +93,21 @@
   </div>
 </div>
 
+<div class="sheet" id="sheet-ticket" hidden role="dialog" aria-modal="true" aria-labelledby="ticket-sheet-title">
+  <div class="sheet__backdrop" data-close-sheet></div>
+  <div class="sheet__card" role="document">
+    <button class="sheet__close" type="button" data-close-sheet aria-label="Close">
+      <svg class="icon"><use href="#i-close"></use></svg>
+    </button>
+    <p class="sheet__seal sheet__seal--ticket" aria-hidden="true">3</p>
+    <h2 class="sheet__title" id="ticket-sheet-title"></h2>
+    <p class="sheet__lead" id="ticket-sheet-body"></p>
+    <p class="ticket-sheet__note" id="ticket-sheet-note"></p>
+    <button class="btn btn--gold btn--wide" id="ticket-sheet-use" type="button"></button>
+    <button class="btn btn--ghost btn--wide" id="ticket-sheet-later" type="button" data-close-sheet></button>
+  </div>
+</div>
+
 <div class="sheet" id="sheet-lang" hidden role="dialog" aria-modal="true" aria-labelledby="lang-title">
   <div class="sheet__backdrop" data-close-sheet></div>
   <div class="sheet__card sheet__card--list" role="document">

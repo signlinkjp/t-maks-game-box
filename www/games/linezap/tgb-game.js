@@ -52,6 +52,7 @@ window.__TGB_GAME__ = {
       }
     }
   },
+  "settingsExtra": [],
   "app": {
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "id": "jp.signlink.tgamesbox"

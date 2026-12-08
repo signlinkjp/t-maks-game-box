@@ -21,10 +21,10 @@ test('app identity is the settled one', () => {
   assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
 });
 
-test('the catalog carries every title (8 shipping, 11 announced) with unique ids', () => {
+test('the catalog carries every title (10 shipping, 9 announced) with unique ids', () => {
   assert.equal(catalog.games.length, 19);
-  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 8);
-  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 11);
+  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 10);
+  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 9);
   const ids = catalog.games.map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const game of catalog.games) {
@@ -44,10 +44,24 @@ test('the free four are ELEVEN, Kachi, LINEZAP and PENTO ATLAS', () => {
   }
 });
 
-test('JANKeN moved to the Day 2 queue', () => {
+test('JANKeN and CODE DUEL joined 1.1.0 with their own PRO formats', () => {
   const janken = catalog.games.find((game) => game.id === 'janken');
-  assert.equal(janken.status, 'coming-soon');
+  assert.equal(janken.status, 'playable');
   assert.equal(janken.tier, 'box');
+  assert.ok(janken.addedAt, 'JANKeN has its arrival day');
+  // The game keeps PRO twice: its own store cache, and the profile flag the UI
+  // reads. Both must follow the box, or a ticket that ended leaves PRO on.
+  assert.equal(janken.proSeed.length, 2);
+  assert.deepEqual(janken.proSeed[1], { type: 'localStorage-json', key: 'janken-pon.profile.v1', path: 'pro', value: true });
+  assert.equal(janken.settingsMap.textSize.path, 'textScale');
+
+  const duel = catalog.games.find((game) => game.id === 'code-duel');
+  assert.equal(duel.status, 'playable');
+  assert.ok(duel.addedAt, 'CODE DUEL has its arrival day');
+  assert.deepEqual(duel.proSeed[0], { type: 'localStorage-json', key: 'codeDuel.pro', value: { entitled: true, productId: 'jp.diamondcodeduel.app.pro' } });
+  assert.deepEqual(duel.settingsMap.sound, { type: 'localStorage', key: 'codeDuel.sound', valueMap: { true: 'on', false: 'off' } });
+  assert.equal(duel.settingsMap.textSize.valueMap.xlarge, 'xl');
+  assert.equal(duel.settingsMap.language.key, 'codeDuel.language');
 });
 
 test('every title carries the 7-day free window metadata', () => {
@@ -118,9 +132,10 @@ test('the four titles added in 1.1.0 carry their own PRO and settings formats', 
 
   const five = byId['five-punch'];
   assert.equal(five.status, 'playable');
-  assert.equal(five.proSeed, undefined, 'FIVE PUNCH!! has no PRO to seed');
+  // The Build 116 tree gates Room, QR and the Tournament behind PRO.
+  assert.deepEqual(five.proSeed[0], { type: 'localStorage-json', key: 'fivepunch.pro.v1', path: 'owned', value: true });
   assert.equal(five.settingsMap.textSize.valueMap.standard, 'std');
-  assert.equal(five.version, '1.0.0', 'it ships the Build 115 tree');
+  assert.match(five.source.localPath, /five-punch-b116/, 'the PRO build is what ships in the box');
 
   for (const id of ['puzdebi', 'pazspin', 'pento-birds']) {
     assert.equal(byId[id].status, 'coming-soon', `${id} is announced only`);

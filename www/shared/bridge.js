@@ -175,16 +175,46 @@
 
   // ------------------------------------------------------------- PRO seeding
   // Written before the game's modules run: the game sees "already owned".
-  // A game opened as a 5-day free-open or a one-play trial must NOT be seeded,
-  // so it runs its own basic mode instead of the full PRO one.
+  // A game opened in its normal version (`access=basic`) must NOT keep an old
+  // PRO flag, or a ticket that has ended would leave the game unlocked: the
+  // same keys the seed writes are switched off before its modules run. The
+  // pre-ticket values (`trial`, `newfree`) still mean "no PRO".
 
   var access = 'pro';
   try {
     var params = new URLSearchParams(location.search || '');
     var requested = params.get('access');
-    if (requested === 'trial' || requested === 'newfree') access = requested;
+    if (requested === 'basic' || requested === 'trial' || requested === 'newfree') access = requested;
   } catch (error) { access = 'pro'; }
   var seedPro = access === 'pro';
+
+  // A seed with no `path` and an object value (LINEZAP writes a whole record)
+  // is switched off field by field; anything else is simply set to false or
+  // removed, which is what each game's own storage format reads as "not PRO".
+  var PRO_OFF_FIELDS = ['entitled', 'owned', 'purchased', 'pro'];
+
+  function clearProSeed(seed) {
+    if (!seed || !seed.key || !rawStorage) return;
+    if (seed.type === 'localStorage') {
+      rawStorage.removeItem(seed.key);
+      return;
+    }
+    if (seed.type !== 'localStorage-json') return;
+    if (seed.path) {
+      var record = readJson(seed.key) || {};
+      writeJson(seed.key, setByPath(record, seed.path, false));
+      return;
+    }
+    if (seed.value && typeof seed.value === 'object') {
+      var copy = readJson(seed.key) || {};
+      PRO_OFF_FIELDS.forEach(function (field) {
+        if (Object.prototype.hasOwnProperty.call(seed.value, field)) copy[field] = false;
+      });
+      writeJson(seed.key, copy);
+      return;
+    }
+    rawStorage.removeItem(seed.key);
+  }
 
   if (seedPro) {
     (CONFIG.proSeed || []).forEach(function (seed) {
@@ -198,6 +228,10 @@
           writeJson(seed.key, next);
         }
       } catch (error) { log('proSeedFailed', { key: seed.key }); }
+    });
+  } else {
+    (CONFIG.proSeed || []).forEach(function (seed) {
+      try { clearProSeed(seed); } catch (error) { log('proClearFailed', { key: seed && seed.key }); }
     });
   }
 
@@ -377,13 +411,15 @@
   if (MODE === 'web') installShims();
 
   // ------------------------------------------- native PRO (the box owns it)
-  // Each free title is opened as PRO and its flag is written above. On iOS the
-  // game then asks the real StoreKit plugin, and a player without the pass would
-  // get its PRO taken away again — leaving a purchase sheet that speaks of a
-  // one-time unlock while the box actually sells the monthly pass. When the page
-  // was opened as PRO, the box answers for the store: the free titles stay
-  // unlocked and their own purchase sheets never appear. A trial / new-free page
-  // is left alone and keeps talking to the real store.
+  // Each game is opened in its PRO or normal version by the lobby: PRO when the
+  // pass is running, while the 3-day ticket is running, or inside a new title's
+  // 72-hour window. On iOS the game then asks the real StoreKit plugin, and a
+  // player without the pass would get its PRO taken away again — leaving a
+  // purchase sheet that speaks of a one-time unlock while the box actually
+  // sells the monthly pass. When the page was opened as PRO, the box answers
+  // for the store: PRO stays unlocked and the title's own purchase sheet never
+  // appears. A normal-version page is left alone and keeps talking to the real
+  // store.
 
   function mergedPlugin(original, overrides) {
     var api = original ? Object.create(original) : {};
@@ -467,7 +503,7 @@
 
   var entitlement = {
     pro: seedPro,
-    source: seedPro ? 'box' : (access === 'newfree' ? 'new-free' : 'trial'),
+    source: seedPro ? 'box' : (access === 'newfree' ? 'new-free' : access === 'trial' ? 'trial' : 'basic'),
     access: access
   };
 

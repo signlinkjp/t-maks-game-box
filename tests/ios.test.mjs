@@ -15,6 +15,7 @@ const plist = await read(join(IOS, 'App', 'Info.plist'));
 const pbx = await read(join(IOS, 'App.xcodeproj', 'project.pbxproj'));
 const storeKit = await read(join(IOS, 'App', 'TGamesBoxStoreKitPlugin.swift'));
 const shell = await read(join(IOS, 'App', 'TGamesShellPlugin.swift'));
+const ticketPlugin = await read(join(IOS, 'App', 'TGamesTicketPlugin.swift'));
 const appDelegate = await read(join(IOS, 'App', 'AppDelegate.swift'));
 const privacyManifest = await read(join(IOS, 'App', 'PrivacyInfo.xcprivacy'));
 const packageSwift = await read(join(IOS, 'CapApp-SPM', 'Package.swift'));
@@ -56,6 +57,33 @@ test('the StoreKit 2 plugin is in the app target and registered in the bridge', 
   assert.match(appDelegate, /registerPluginInstance\(TGamesBoxStoreKitPlugin\(\)\)/);
   assert.match(appDelegate, /registerPluginInstance\(TGamesShellPlugin\(\)\)/);
   assert.match(storeKit, /jsName = "TGamesBoxStoreKit"/);
+});
+
+test('the 3-day ticket is kept in the iOS Keychain (one per device)', async () => {
+  assert.match(pbx, /TGamesTicketPlugin\.swift in Sources/);
+  assert.match(appDelegate, /registerPluginInstance\(TGamesTicketPlugin\(\)\)/);
+  assert.match(ticketPlugin, /jsName = "TGamesTicket"/);
+  // The three SecItem calls the ticket needs, and nothing else.
+  assert.match(ticketPlugin, /SecItemAdd\(/);
+  assert.match(ticketPlugin, /SecItemCopyMatching\(/);
+  assert.match(ticketPlugin, /SecItemUpdate\(/);
+  assert.match(ticketPlugin, /SecItemDelete\(/);
+  assert.match(ticketPlugin, /kSecClassGenericPassword/);
+  assert.match(ticketPlugin, /kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly/);
+  assert.match(ticketPlugin, /jp\.signlink\.tgamesbox\.ticket/);
+  // Local only: no network API and no tracking in the plugin.
+  assert.ok(!/URLSession|URLRequest|NSURLConnection|Analytics|AdSupport/.test(ticketPlugin), 'the Keychain plugin talks to nothing');
+});
+
+test('the lobby keeps the ticket beside the Keychain copy', async () => {
+  const ticket = await read(join(ROOT, 'www', 'app', 'ticket.js'));
+  assert.match(ticket, /KEYCHAIN_PLUGIN = 'TGamesTicket'/);
+  assert.match(ticket, /syncTicket/);
+  assert.match(ticket, /beginTicket/);
+  const bridge = await read(join(ROOT, 'www', 'shared', 'bridge.js'));
+  // A normal-version page must clear an old PRO flag, not just skip the seed.
+  assert.match(bridge, /clearProSeed/);
+  assert.match(bridge, /requested === 'basic'/);
 });
 
 test('the plugin implements purchase, restore and current entitlements', () => {

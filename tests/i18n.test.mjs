@@ -57,7 +57,7 @@ test('the Japanese promises say exactly what the brief asked', () => {
   );
   assert.equal(
     tables.ja['unlock.assureFree'],
-    '無料ゲーム（4本＋新着7日間）は登録なしでもずっと無料のまま、自動で課金されることはありません'
+    '配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません'
   );
   assert.equal(tables.ja['unlock.assureCancel'], '毎月自動更新・いつでも1タップで解約できます');
 });
@@ -84,9 +84,23 @@ test('the generated bundle matches the source files', async () => {
   }
 });
 
+test('every ticket sentence carries its countdown token in all 12 languages', () => {
+  for (const locale of catalog.locales) {
+    for (const key of ['ticket.left', 'ticket.leftD', 'ticket.leftHm', 'ticket.leftM']) {
+      assert.ok(tables[locale][key], `${locale} is missing ${key}`);
+    }
+    assert.match(tables[locale]['ticket.left'], /\{d\}/, `${locale} ticket.left days`);
+    assert.match(tables[locale]['ticket.leftD'], /\{d\}/, `${locale} ticket.leftD days`);
+    assert.match(tables[locale]['ticket.leftHm'], /\{h\}/, `${locale} ticket.leftHm hours`);
+    assert.match(tables[locale]['ticket.leftM'], /\{m\}/, `${locale} ticket.leftM minutes`);
+  }
+});
+
 test('the lobby copy names the settled free lineup', () => {
-  // The hero line says four games are free; the catalog agrees.
-  const freeCount = catalog.games.filter((game) => game.tier === 'free').length;
-  assert.equal(freeCount, 4);
-  assert.ok(/4本|four/i.test(tables.ja['home.heroBody'] + tables.en['home.heroBody']));
+  // Every shipped title plays in its normal version without paying: the hero
+  // says ten games (1.1.0's playable lineup), not "four free".
+  const shipped = catalog.games.filter((game) => game.status === 'playable').length;
+  assert.equal(shipped, 10);
+  assert.match(tables.ja['home.heroBody'], /10本/);
+  assert.match(tables.en['home.heroBody'], /ten games/i);
 });

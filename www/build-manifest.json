@@ -33,12 +33,12 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 429079,
+      "bytes": 429102,
       "webpConverted": 1,
       "storeArtRemoved": 15,
       "patchesApplied": 0,
-      "sha256": "44be68b975c31496",
-      "builtAt": "2026-12-02T02:54:51.276Z"
+      "sha256": "89c1fcf30271353a",
+      "builtAt": "2026-12-08T11:16:43.496Z"
     },
     "kachi": {
       "id": "kachi",
@@ -55,12 +55,12 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 864434,
+      "bytes": 864457,
       "webpConverted": 7,
       "storeArtRemoved": 1,
       "patchesApplied": 0,
-      "sha256": "4079f0e2fbc011fc",
-      "builtAt": "2026-12-02T02:55:06.316Z"
+      "sha256": "380153346941848e",
+      "builtAt": "2026-12-08T11:16:57.533Z"
     },
     "eleven": {
       "id": "eleven",
@@ -77,12 +77,12 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 295549,
+      "bytes": 295572,
       "webpConverted": 0,
       "storeArtRemoved": 1,
       "patchesApplied": 0,
-      "sha256": "114b7299b24a75bb",
-      "builtAt": "2026-12-02T02:55:06.941Z"
+      "sha256": "6cdb7a402c0d4959",
+      "builtAt": "2026-12-08T11:17:03.843Z"
     },
     "pento-atlas": {
       "id": "pento-atlas",
@@ -99,12 +99,12 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 15714406,
+      "bytes": 15714429,
       "webpConverted": 0,
       "storeArtRemoved": 0,
       "patchesApplied": 6,
-      "sha256": "f97d136d616165d1",
-      "builtAt": "2026-12-02T02:55:08.194Z"
+      "sha256": "a740e68ad237295c",
+      "builtAt": "2026-12-08T11:17:06.590Z"
     },
     "pento-vehicles": {
       "id": "pento-vehicles",
@@ -126,7 +126,7 @@
       "storeArtRemoved": 2,
       "patchesApplied": 0,
       "sha256": "b8dd11ff2a84c829",
-      "builtAt": "2026-12-08T09:34:50.975Z"
+      "builtAt": "2026-12-08T11:17:14.244Z"
     },
     "tono": {
       "id": "tono",
@@ -148,7 +148,7 @@
       "storeArtRemoved": 2,
       "patchesApplied": 0,
       "sha256": "e1015e8861cbef90",
-      "builtAt": "2026-12-08T09:37:06.845Z"
+      "builtAt": "2026-12-08T11:17:23.205Z"
     },
     "english-puzzle": {
       "id": "english-puzzle",
@@ -170,12 +170,56 @@
       "storeArtRemoved": 2,
       "patchesApplied": 0,
       "sha256": "82c18bd7fbd549d5",
-      "builtAt": "2026-12-08T09:35:00.865Z"
+      "builtAt": "2026-12-08T11:17:24.108Z"
     },
     "five-punch": {
       "id": "five-punch",
       "title": "FIVE PUNCH!!",
       "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": true,
+      "files": 12,
+      "copied": 12,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 0
+      },
+      "bytes": 3977111,
+      "webpConverted": 0,
+      "storeArtRemoved": 1,
+      "patchesApplied": 0,
+      "sha256": "a0c768813e33d92a",
+      "builtAt": "2026-12-08T11:17:25.270Z"
+    },
+    "janken": {
+      "id": "janken",
+      "title": "JANKeN PoN World",
+      "version": "1.0.1",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": true,
+      "files": 93,
+      "copied": 92,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 0,
+        "workers": 0
+      },
+      "bytes": 958693,
+      "webpConverted": 1,
+      "storeArtRemoved": 0,
+      "patchesApplied": 0,
+      "sha256": "c150e9e774ad0cba",
+      "builtAt": "2026-12-08T11:17:03.146Z"
+    },
+    "code-duel": {
+      "id": "code-duel",
+      "title": "CODE DUEL",
+      "version": "1.2.2",
       "tier": "box",
       "status": "playable",
       "orientation": "portrait",
@@ -187,15 +231,15 @@
         "manifests": 1,
         "workers": 0
       },
-      "bytes": 5229615,
-      "webpConverted": 0,
+      "bytes": 519067,
+      "webpConverted": 1,
       "storeArtRemoved": 1,
       "patchesApplied": 0,
-      "sha256": "7c40d8470a21b297",
-      "builtAt": "2026-12-08T09:35:02.252Z"
+      "sha256": "a75597aaeae6f27d",
+      "builtAt": "2026-12-08T11:17:05.066Z"
     }
   },
-  "generatedAt": "2026-12-08T09:37:06.868Z",
-  "totalBytes": 36222651,
-  "totalFiles": 412
+  "generatedAt": "2026-12-08T11:17:25.291Z",
+  "totalBytes": 36447999,
+  "totalFiles": 517
 }

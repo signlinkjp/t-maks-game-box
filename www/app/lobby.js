@@ -10,7 +10,8 @@ import {
   KEYS, TEXT_SIZES, loadSettings, saveSettings, loadRecords, recordsSummary,
   formatDuration, loadEntitlement
 } from './store.js';
-import { accessFor, accessParam, loadTrials, markTrialUsed } from './entitlement.js';
+import { accessFor, accessParam, splitLeft, ticketAt } from './entitlement.js';
+import { currentTicket, syncTicket, useTicket } from './ticket.js';
 import { createBilling } from './billing.js';
 
 const I18N = window.TGB_I18N;
@@ -27,7 +28,7 @@ const state = {
   records: null,
   summary: null,
   entitlement: null,
-  trials: {},
+  ticket: null,
   tab: 'home',
   filter: 'all',
   sort: 'new',
@@ -85,7 +86,19 @@ function gameById(id) {
 }
 
 function accessOf(game) {
-  return accessFor(game, { unlocked: state.entitlement.unlocked, trials: state.trials });
+  return accessFor(game, { unlocked: state.entitlement.unlocked, ticket: state.ticket });
+}
+
+function ticketState() {
+  return ticketAt(state.ticket);
+}
+
+/** "あと2日5時間" in the player's language. */
+function leftText(ms) {
+  const left = splitLeft(ms);
+  if (left.days > 0) return left.hours > 0 ? t('ticket.left', { d: left.days, h: left.hours }) : t('ticket.leftD', { d: left.days });
+  if (left.hours > 0) return t('ticket.leftHm', { h: left.hours, m: left.minutes });
+  return t('ticket.leftM', { m: Math.max(1, left.minutes) });
 }
 
 function accessible(game) {
@@ -135,14 +148,11 @@ function badgesFor(game) {
   const access = accessOf(game);
   const out = [];
   if (access.kind === 'soon') out.push(badge(t('badge.soon'), 'soon'));
-  // "NEW · 7 days free" already says NEW; two red badges would only repeat it.
-  if (isNew(game) && access.kind !== 'soon' && access.kind !== 'newfree') out.push(badge(t('badge.new'), 'new'));
+  if (isNew(game) && access.kind !== 'soon' && access.kind !== 'newpro') out.push(badge(t('badge.new'), 'new'));
   if (access.kind === 'free') out.push(badge(t('badge.free'), 'free'));
   if (access.kind === 'unlocked') out.push(badge(t('unlock.ownedTitle'), 'owned'));
-  if (access.kind === 'newfree') out.push(badge(t('badge.newfree', { n: access.daysLeft }), 'new'));
-  if (access.kind === 'trial') out.push(badge(t('badge.trial'), 'popular'));
-  if (access.kind === 'trial-used') out.push(badge(t('badge.trialUsed'), 'locked'));
-  if (access.kind === 'trial-used') out.push(badge(t('badge.locked'), 'locked'));
+  if (access.kind === 'ticket') out.push(badge(t('badge.pro'), 'pro'));
+  if (access.kind === 'newpro') out.push(badge(t('badge.newpro', { d: Math.max(1, Math.ceil(access.leftMs / (24 * 60 * 60 * 1000))) }), 'pro'));
   if (game.online) out.push(badge(t('badge.online'), 'online'));
   return out.join('');
 }
@@ -151,9 +161,7 @@ function ctaFor(game) {
   const access = accessOf(game);
   const icon = '<svg class="icon icon--sm"><use href="#i-play"></use></svg>';
   if (access.kind === 'soon') return `<span class="game-card__cta game-card__cta--soon">${esc(t('card.soon'))}</span>`;
-  if (access.kind === 'trial-used') return `<span class="game-card__cta game-card__cta--lock"><svg class="icon icon--sm"><use href="#i-lock"></use></svg>${esc(t('card.locked'))}</span>`;
-  if (access.kind === 'newfree') return `<span class="game-card__cta">${icon}${esc(t('card.newfree'))}</span>`;
-  if (access.kind === 'trial') return `<span class="game-card__cta">${icon}${esc(t('card.trial'))}</span>`;
+  if (access.pro && access.kind !== 'free') return `<span class="game-card__cta game-card__cta--pro"><svg class="icon icon--sm"><use href="#i-star"></use></svg>${esc(t('card.pro'))}</span>`;
   const played = state.records.games[game.id] && state.records.games[game.id].launches > 0;
   return `<span class="game-card__cta">${icon}${esc(played ? t('card.resume') : t('card.play'))}</span>`;
 }
@@ -180,8 +188,6 @@ function renderHome() {
   const reco = playableGames().slice().sort((a, b) => b.popularity - a.popularity).slice(0, 3);
   const stampsDone = summary.stamps.filter((stamp) => stamp.done).length;
 
-  const ownCount = state.catalog.games.filter((g) => g.tier === 'box' && g.gameStatus === 'playable').length;
-
   panel.innerHTML = `
     <section class="hero card">
       <img class="hero__img" src="${esc(state.catalog.brand.feature)}" alt="" fetchpriority="high" />
@@ -196,6 +202,8 @@ function renderHome() {
         </div>
       </div>
     </section>
+
+    ${ticketCard()}
 
     <div class="stats">
       <div class="stat"><span class="stat__value">${total}</span><span class="stat__label">${esc(t('home.statsGames'))}</span></div>
@@ -233,6 +241,64 @@ function renderHome() {
     <div class="section-head"><h2>${esc(t('home.recoTitle'))}</h2></div>
     <div class="scroller">${reco.map((game) => miniCard(game)).join('')}</div>
   `;
+}
+
+/** The one-shot ticket: untouched, running with its countdown, or spent. */
+function ticketCard() {
+  if (state.entitlement.unlocked) return '';
+  const ticket = ticketState();
+
+  if (ticket.status === 'active') {
+    return `
+    <section class="ticket ticket--active card" id="ticket-card" data-ticket-state="active">
+      <div class="ticket__stub" aria-hidden="true">
+        <svg class="ticket__stub-icon" aria-hidden="true"><use href="#i-star"></use></svg>
+        <span class="ticket__stub-label">PRO</span>
+      </div>
+      <div class="ticket__body">
+        <p class="ticket__kicker">${esc(t('ticket.activeKicker'))}</p>
+        <h2 class="ticket__title">${esc(t('ticket.activeTitle'))}</h2>
+        <p class="ticket__text">${esc(t('ticket.activeBody', { left: leftText(ticket.leftMs) }))}</p>
+        <div class="ticket__row">
+          <span class="badge badge--pro" id="ticket-left"><svg class="icon icon--sm"><use href="#i-sparkle"></use></svg>${esc(leftText(ticket.leftMs))}</span>
+          <button class="btn btn--sm btn--primary" type="button" data-ticket-unlock>${esc(t('ticket.activeCta'))}</button>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  if (ticket.status === 'expired') {
+    return `
+    <section class="ticket ticket--expired card" id="ticket-card" data-ticket-state="expired">
+      <div class="ticket__stub" aria-hidden="true">
+        <svg class="ticket__stub-icon" aria-hidden="true"><use href="#i-star"></use></svg>
+        <span class="ticket__stub-label">PRO</span>
+      </div>
+      <div class="ticket__body">
+        <p class="ticket__kicker">${esc(t('ticket.expiredKicker'))}</p>
+        <h2 class="ticket__title">${esc(t('ticket.expiredTitle'))}</h2>
+        <p class="ticket__text">${esc(t('ticket.expiredBody'))}</p>
+        <div class="ticket__row">
+          <span class="badge badge--locked">${esc(t('ticket.usedBadge'))}</span>
+          <button class="btn btn--sm btn--primary" type="button" data-ticket-unlock>${esc(t('ticket.expiredCta'))}</button>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  return `
+    <section class="ticket card" id="ticket-card" data-ticket-state="unused">
+      <div class="ticket__stub" aria-hidden="true">
+        <svg class="ticket__stub-icon" aria-hidden="true"><use href="#i-star"></use></svg>
+        <span class="ticket__stub-label">PRO</span>
+      </div>
+      <div class="ticket__body">
+        <p class="ticket__kicker">${esc(t('ticket.kicker'))}</p>
+        <h2 class="ticket__title">${esc(t('ticket.title'))}</h2>
+        <p class="ticket__text">${esc(t('ticket.body'))}</p>
+        <button class="btn btn--gold btn--wide" type="button" id="ticket-use" data-ticket-use><svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"></use></svg>${esc(t('ticket.useCta'))}</button>
+      </div>
+    </section>`;
 }
 
 function miniCard(game) {
@@ -533,13 +599,7 @@ function renderUnlockSheet() {
   const introEligible = price.introEligible !== false;
   const winBack = offers.winBack && offers.winBack.eligible ? offers.winBack : null;
   const lead = $('unlock-lead');
-  if (lead) {
-    lead.textContent = state.unlockReason === 'trial'
-      ? t('unlock.fromTrial')
-      : state.unlockReason === 'newfree'
-        ? t('unlock.fromNewFree')
-        : t('unlock.lead');
-  }
+  if (lead) lead.textContent = t('unlock.lead');
   const priceNode = $('unlock-price');
   priceNode.innerHTML = state.entitlement.unlocked
     ? `<span class="price__now"><svg class="icon" style="color:#12744c"><use href="#i-check"></use></svg></span><span class="price__was">${esc(t('unlock.ownedTitle'))}</span>`
@@ -578,6 +638,31 @@ function renderUnlockSheet() {
   }
 }
 
+/* ---------------------------------------------------------------- ticket --
+ * One ticket per device: the sheet asks before the 72 hours start, because a
+ * press cannot be taken back. */
+
+function renderTicketSheet() {
+  $('ticket-sheet-title').textContent = t('ticket.confirmTitle');
+  $('ticket-sheet-body').textContent = t('ticket.confirmBody');
+  $('ticket-sheet-note').textContent = t('ticket.confirmNote');
+  $('ticket-sheet-use').textContent = t('ticket.confirmUse');
+  $('ticket-sheet-later').textContent = t('ticket.confirmLater');
+}
+
+function openTicketConfirm() {
+  renderTicketSheet();
+  openSheet('sheet-ticket');
+}
+
+async function useTicketNow() {
+  const before = ticketState().status;
+  closeSheet('sheet-ticket');
+  state.ticket = await useTicket();
+  renderAll();
+  if (before !== 'active') toast(t('ticket.usedToast'));
+}
+
 /* ------------------------------------------------------------- navigation -- */
 
 function launch(game) {
@@ -585,16 +670,6 @@ function launch(game) {
   if (access.kind === 'soon') {
     toast(t('card.soon'));
     return;
-  }
-  if (!access.canPlay) {
-    state.unlockReason = access.kind === 'trial-used' ? 'trial' : 'default';
-    renderUnlockSheet();
-    openSheet('sheet-unlock');
-    return;
-  }
-  if (access.kind === 'trial') {
-    state.trials = markTrialUsed(game.id);
-    try { sessionStorage.setItem('tgb.trialJustUsed', game.id); } catch (error) { /* ignore */ }
   }
   try {
     const records = loadRecords();
@@ -657,6 +732,16 @@ function onPanelClick(event) {
   }
   if (event.target.closest('#restore-purchase')) {
     restorePurchase();
+    return;
+  }
+  if (event.target.closest('[data-ticket-use]')) {
+    openTicketConfirm();
+    return;
+  }
+  if (event.target.closest('[data-ticket-unlock]')) {
+    state.unlockReason = 'default';
+    renderUnlockSheet();
+    openSheet('sheet-unlock');
     return;
   }
   const reader = event.target.closest('[data-reader]');
@@ -770,7 +855,11 @@ async function boot() {
   state.records = loadRecords();
   state.summary = recordsSummary(state.records, catalog);
   state.entitlement = loadEntitlement();
-  state.trials = loadTrials();
+  // The Keychain copy is the truth after a reinstall; on the web this is just
+  // the local record. Reading it before the first render avoids a flash of an
+  // unused ticket on a device that already spent it.
+  state.ticket = currentTicket();
+  try { state.ticket = await syncTicket() || state.ticket; } catch (error) { /* local copy stands */ }
 
   billing = createBilling({
     app: catalog.app,
@@ -788,22 +877,13 @@ async function boot() {
   renderLangList();
   switchTab('home');
 
-  // A game's "buy PRO" button lands here with #unlock: open the pass sheet.
+  // Coming back from a game.
   if (String(location.hash || '').startsWith('#unlock')) {
     state.unlockReason = 'default';
     renderUnlockSheet();
     openSheet('sheet-unlock');
     try { history.replaceState(null, '', location.pathname + location.search); } catch (error) { /* ignore */ }
   }
-
-  // Coming back from the one allowed trial play.
-  try {
-    const justTried = sessionStorage.getItem('tgb.trialJustUsed');
-    if (justTried) {
-      sessionStorage.removeItem('tgb.trialJustUsed');
-      setTimeout(() => toast(t('trial.usedToast')), 450);
-    }
-  } catch (error) { /* ignore */ }
 
   $('main').addEventListener('click', onPanelClick);
   $('lang-btn').addEventListener('click', () => { renderLangList(); openSheet('sheet-lang'); });
@@ -812,6 +892,7 @@ async function boot() {
     await restorePurchase();
     renderUnlockSheet();
   });
+  $('ticket-sheet-use').addEventListener('click', useTicketNow);
   $('lang-list').addEventListener('click', (event) => {
     const button = event.target.closest('[data-locale]');
     if (button) setLocale(button.getAttribute('data-locale'));
@@ -851,9 +932,27 @@ async function boot() {
     state.records = loadRecords();
     state.summary = recordsSummary(state.records, catalog);
     state.entitlement = loadEntitlement();
-    state.trials = loadTrials();
+    state.ticket = currentTicket();
     renderAll();
   });
+
+  // A running ticket counts down on screen, and ends without a reload.
+  let lastTicketStatus = ticketState().status;
+  setInterval(() => {
+    const status = ticketState().status;
+    const changed = status !== lastTicketStatus;
+    lastTicketStatus = status;
+    if (changed) { renderAll(); return; }
+    if (status !== 'active') return;
+    const card = $('ticket-card');
+    const stamp = ticketState();
+    if (card) {
+      const badgeNode = card.querySelector('#ticket-left');
+      if (badgeNode) badgeNode.textContent = leftText(stamp.leftMs);
+      const text = card.querySelector('.ticket__text');
+      if (text) text.textContent = t('ticket.activeBody', { left: leftText(stamp.leftMs) });
+    }
+  }, 30000);
 
   // Testing / automation hook — read-only view plus explicit actions.
   window.__TGB__ = {
@@ -863,6 +962,7 @@ async function boot() {
       tab: state.tab,
       unlocked: state.entitlement.unlocked,
       source: state.entitlement.source,
+      ticket: ticketState(),
       games: state.catalog.games.map((game) => ({
         id: game.id, title: game.title, status: game.gameStatus, tier: game.tier, icon: game.icon, genre: game.genre,
         announceRank: game.announceRank ?? null, access: accessOf(game)
@@ -876,6 +976,8 @@ async function boot() {
     switchTab,
     buy,
     restore: restorePurchase,
+    useTicket: useTicketNow,
+    openTicketConfirm,
     billing: () => ({ platform: billing.platform(), mode: billing.mode(), price: billing.price, offers: billing.offers }),
     launch: (id) => { const game = gameById(id); if (game) launch(game); },
     licenseText: (platform) => licenseText(platform),
