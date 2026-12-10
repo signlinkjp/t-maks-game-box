@@ -102,9 +102,9 @@ body::after {
   justify-content: space-between;
   gap: 10px;
   padding: calc(max(env(safe-area-inset-top, 0px), var(--tgb-safe-top, 0px)) + 10px) calc(14px + max(env(safe-area-inset-right, 0px), var(--tgb-safe-right, 0px))) 8px calc(14px + max(env(safe-area-inset-left, 0px), var(--tgb-safe-left, 0px)));
-  background: rgba(255, 206, 78, 0.36);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 203, 72, 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.05);
+  backdrop-filter: blur(14px) saturate(1.05);
   transition: box-shadow 0.18s ease;
 }
 

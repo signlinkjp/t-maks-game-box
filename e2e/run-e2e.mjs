@@ -683,7 +683,7 @@ for (const id of playableGames) {
 
   // News: the 1.2.0 column on the home screen and its sheet.
   const newsItems = await page.locator('#home-news .news-item').count();
-  check('the home column carries the news items', newsItems === 2, newsItems);
+  check('the home column carries the newest announcement', newsItems === 1, newsItems);
   await page.click('#open-news');
   await page.waitForSelector('#sheet-news:not([hidden])');
   const allNews = await page.locator('#news-list .news-item').count();

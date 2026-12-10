@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-10T22:13:56.655Z",
-  "base": "http://127.0.0.1:39911",
+  "at": "2026-12-10T22:45:32.596Z",
+  "base": "http://127.0.0.1:46151",
   "total": 54,
   "passed": 54,
   "failed": 0,
@@ -54,7 +54,7 @@
     {
       "name": "the iOS ticket is written to the Keychain",
       "ok": true,
-      "detail": "{\"version\":1,\"usedAt\":1796940825711,\"expiresAt\":1797200025711,\"source\":\"device\"}"
+      "detail": "{\"version\":1,\"usedAt\":1796942721933,\"expiresAt\":1797201921933,\"source\":\"device\"}"
     },
     {
       "name": "PRO opens on iOS while the ticket runs",
@@ -161,7 +161,7 @@
           "period": "P1M"
         },
         "promotional": [],
-        "checkedAt": 1796940828515
+        "checkedAt": 1796942724704
       }
     },
     {

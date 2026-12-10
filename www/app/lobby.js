@@ -337,14 +337,14 @@ function newsItemHtml(item) {
     </article>`;
 }
 
-/** The home column: the newest two, then a way into the whole sheet. */
+/** The home column: the newest announcement, then a way into the whole sheet. */
 function newsCard() {
   return `<section class="news-card card" id="home-news">
     <div class="news-card__head">
       <h2 class="news-card__title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sparkle"></use></svg>${esc(t('news.title'))}</h2>
       <button class="news-more" type="button" id="open-news">${esc(t('news.more'))}</button>
     </div>
-    ${NEWS.slice(0, 2).map(newsItemHtml).join('')}
+    ${NEWS.slice(0, 1).map(newsItemHtml).join('')}
   </section>`;
 }
 
