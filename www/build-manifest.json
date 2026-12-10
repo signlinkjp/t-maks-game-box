@@ -2,7 +2,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.1.0",
+    "versionName": "1.2.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -165,12 +165,12 @@
         "manifests": 1,
         "workers": 0
       },
-      "bytes": 4137210,
+      "bytes": 4137304,
       "webpConverted": 0,
       "storeArtRemoved": 2,
       "patchesApplied": 0,
-      "sha256": "3eb72e903b47e1c9",
-      "builtAt": "2026-12-10T22:09:41.296Z"
+      "sha256": "695db9b70a16f44c",
+      "builtAt": "2026-12-10T22:46:20.482Z"
     },
     "five-punch": {
       "id": "five-punch",
@@ -349,7 +349,7 @@
       "builtAt": "2026-12-10T21:52:11.289Z"
     }
   },
-  "generatedAt": "2026-12-10T22:09:41.320Z",
-  "totalBytes": 87447766,
+  "generatedAt": "2026-12-10T22:46:20.510Z",
+  "totalBytes": 87447860,
   "totalFiles": 1468
 }
