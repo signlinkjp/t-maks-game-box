@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-08T11:19:36.971Z",
-  "base": "http://127.0.0.1:45539",
-  "total": 50,
-  "passed": 50,
+  "at": "2026-12-10T22:13:56.655Z",
+  "base": "http://127.0.0.1:39911",
+  "total": 54,
+  "passed": 54,
   "failed": 0,
   "results": [
     {
@@ -54,7 +54,7 @@
     {
       "name": "the iOS ticket is written to the Keychain",
       "ok": true,
-      "detail": "{\"version\":1,\"usedAt\":1796728767698,\"expiresAt\":1796987967698,\"source\":\"device\"}"
+      "detail": "{\"version\":1,\"usedAt\":1796940825711,\"expiresAt\":1797200025711,\"source\":\"device\"}"
     },
     {
       "name": "PRO opens on iOS while the ticket runs",
@@ -161,7 +161,7 @@
           "period": "P1M"
         },
         "promotional": [],
-        "checkedAt": 1796728770170
+        "checkedAt": 1796940828515
       }
     },
     {
@@ -213,7 +213,7 @@
     {
       "name": "the privacy policy is bilingual",
       "ok": true,
-      "detail": "page is updated and the date above is revised.\n\n8. Contact\n\nQuestions about the App or this policy: ts19831106@gmail.com"
+      "detail": " page is updated and the date above is revised.\n\n8. Contact\n\nQuestions about the App or this policy: t.maks.ts@gmail.com"
     },
     {
       "name": "the privacy policy names both stores",
@@ -241,7 +241,7 @@
       "detail": null
     },
     {
-      "name": "the iOS license sheet lists PENTO ATLAS, not the unreleased PUZZLE de BINGO",
+      "name": "the iOS license sheet lists what ships, not the unreleased ICE WOLF",
       "ok": true,
       "detail": null
     },
@@ -318,6 +318,41 @@
     },
     {
       "name": "no uncaught error with safe-area insets",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "the view's own inset clears the clock without a CSS environment",
+      "ok": true,
+      "detail": {
+        "topbarTop": 63,
+        "tabbarBottom": 40,
+        "safeTop": "53px",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "the view's own inset clears the home indicator",
+      "ok": true,
+      "detail": {
+        "topbarTop": 63,
+        "tabbarBottom": 40,
+        "safeTop": "53px",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "the native inset reaches --tgb-safe-top",
+      "ok": true,
+      "detail": {
+        "topbarTop": 63,
+        "tabbarBottom": 40,
+        "safeTop": "53px",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "no uncaught error with the native inset",
       "ok": true,
       "detail": []
     },

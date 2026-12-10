@@ -51,6 +51,8 @@ async function shot(page, name) {
 function bridgeMock(options = {}) {
   const winBack = options.winBack || null;
   const purchased = Boolean(options.purchased);
+  // The view's own safe-area insets, as TGamesShell reports them on a device.
+  const insets = options.insets || { top: 0, right: 0, bottom: 0, left: 0 };
   return `
     (() => {
       const product = {
@@ -122,7 +124,10 @@ function bridgeMock(options = {}) {
             },
             manageSubscriptions: () => Promise.resolve({ ok: true })
           },
-          TGamesShell: { setOrientation: noop, setKeepAwake: noop, setImmersive: noop, openExternal: noop, exitApp: noop, stopAllAudio: noop },
+          TGamesShell: {
+            setOrientation: noop, setKeepAwake: noop, setImmersive: noop, openExternal: noop, exitApp: noop, stopAllAudio: noop,
+            safeArea: () => Promise.resolve(${JSON.stringify(insets)})
+          },
           TGamesTicket: {
             get: ({ key }) => Promise.resolve({ key: key, value: keychain[key] || null }),
             set: ({ key, value }) => { keychain[key] = String(value); return Promise.resolve({ key: key, ok: true }); },
@@ -286,7 +291,7 @@ async function lobbyPage(options = {}) {
   check('licenses.txt opens inside the app', licenseText.trim().length > 20, licenseText.slice(0, 60));
   check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 160));
   check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
-  check('the iOS license sheet lists PENTO ATLAS, not the unreleased PUZZLE de BINGO', /PENTO ATLAS/.test(licenseText) && !/PUZZLE de BINGO/.test(licenseText));
+  check('the iOS license sheet lists what ships, not the unreleased ICE WOLF', /PENTO ATLAS/.test(licenseText) && /PUZZLE de BINGO/.test(licenseText) && !/ICE WOLF/.test(licenseText));
   await context.close();
 }
 
@@ -338,6 +343,32 @@ async function lobbyPage(options = {}) {
   const big = await overflow(page);
   check('extra-large text still fits under the notch', big.overflow <= 1, big);
   check('no uncaught error with safe-area insets', errors.length === 0, errors.slice(0, 4));
+  await context.close();
+}
+
+/* ------------------------ safe area the view reports, with no CSS env --- */
+/* The field report: on iOS the WebView fills the screen (the box paints its own
+   insets) and `env(safe-area-inset-top)` comes back as 0, so the brand row and a
+   section head scrolled to the top sat behind the clock. The lobby now asks
+   TGamesShell for the view's own insets; this page has no CSS environment at
+   all, so the answer is the only thing that can hold the bar down. */
+{
+  const { context, page, errors } = await lobbyPage({ insets: { top: 53, right: 0, bottom: 34, left: 0 } });
+  await page.waitForTimeout(400);
+  const metrics = await page.evaluate(() => {
+    const topbar = getComputedStyle(document.querySelector('.topbar'));
+    const tabbar = getComputedStyle(document.querySelector('.tabbar'));
+    return {
+      topbarTop: parseFloat(topbar.paddingTop) || 0,
+      tabbarBottom: parseFloat(tabbar.paddingBottom) || 0,
+      safeTop: getComputedStyle(document.documentElement).getPropertyValue('--tgb-safe-top').trim(),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    };
+  });
+  check("the view's own inset clears the clock without a CSS environment", metrics.topbarTop >= 63, metrics);
+  check("the view's own inset clears the home indicator", metrics.tabbarBottom >= 40, metrics);
+  check('the native inset reaches --tgb-safe-top', metrics.safeTop === '53px', metrics);
+  check('no uncaught error with the native inset', errors.length === 0, errors.slice(0, 3));
   await context.close();
 }
 

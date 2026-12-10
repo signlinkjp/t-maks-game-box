@@ -24,7 +24,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 import { serve, overflow } from './harness.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,15 +74,15 @@ check('lobby boots', lobbyState.games.length === 19, { games: lobbyState.games.l
 const publicCatalog = await page.evaluate(() => fetch('catalog.json', { cache: 'no-cache' }).then((response) => response.json()));
 const windowFields = publicCatalog.games.map((game) => [game.id, game.freeDays, game.addedAt]);
 check('the lobby catalog carries the 7-day (one week) new-free window', publicCatalog.games.every((game) => game.freeDays === 7 && Object.prototype.hasOwnProperty.call(game, 'addedAt')), windowFields);
-check('free four are playable', freeGames.length === 4 && ['linezap', 'kachi', 'eleven', 'pento-atlas'].every((id) => freeGames.includes(id)), freeGames);
-check('ten titles ship in 1.1.0', playableGames.length === 10, playableGames);
+check('the always-free titles are playable', freeGames.length === 7 && ['linezap', 'kachi', 'eleven', 'pento-atlas', 'pento-birds', 'pazspin', 'puzdebi'].every((id) => freeGames.includes(id)), freeGames);
+check('fifteen titles ship in 1.2.0', playableGames.length === 15, playableGames);
 check('JANKeN and CODE DUEL are playable in 1.1.0', ['janken', 'code-duel'].every((id) => lobbyState.games.find((g) => g.id === id).status === 'playable'));
 check('free titles carry no time limit', lobbyState.games.filter((g) => g.tier === 'free').every((g) => g.access.kind === 'free' && g.access.canPlay));
 check('lobby language is Japanese', lobbyState.locale === 'ja', lobbyState.locale);
 const signinNames = await page.locator('.mini-card--soon .mini-card__title').allInnerTexts();
-check('the home shows the coming-soon row', signinNames.length === 5, signinNames);
+check('the home shows the coming-soon row', signinNames.length === 2, signinNames);
 check('the coming-soon row leads with the announced titles',
-  JSON.stringify(signinNames) === JSON.stringify(['PUZZLE de BINGO!!', 'PAZSPIN!!', 'IAI!!', 'PENTO BIRDS', 'DOROKEI']), signinNames);
+  JSON.stringify(signinNames) === JSON.stringify(['IAI!!', 'DOROKEI']), signinNames);
 await page.locator('.mini-card--soon').first().click();
 await page.waitForTimeout(200);
 const soonToast = await page.locator('#toast').innerText();
@@ -96,9 +96,9 @@ await page.waitForTimeout(250);
 const cards = await page.locator('.game-card').count();
 check('games grid lists all 19 titles', cards === 19, cards);
 const freeBadges = await page.locator('.badge--free').count();
-check('four free badges are shown', freeBadges === 4, freeBadges);
+check('seven free badges are shown', freeBadges === 7, freeBadges);
 const soonBadges = await page.locator('#games-grid .badge--soon').count();
-check('nine coming-soon badges are shown', soonBadges === 9, soonBadges);
+check('four coming-soon badges are shown', soonBadges === 4, soonBadges);
 await shot(page, 'games');
 
 await page.setViewportSize({ width: 844, height: 390 });
@@ -175,7 +175,7 @@ check('entitlement source is the test mode', (await page.evaluate(() => window._
 const assuranceLines = await page.locator('#unlock-assurances .assurance').allInnerTexts();
 check('the pass sheet lists three promises', assuranceLines.length === 3, assuranceLines);
 const individualNote = await page.locator('#unlock-individual').innerText();
-check('the pass sheet says a title can also be bought on its own', /単体アプリのPRO/.test(individualNote) && /¥200〜/.test(individualNote), individualNote);
+check('the pass sheet says a title can be downloaded on its own, free', /単体アプリとしても無料でダウンロード/.test(individualNote) && /¥200〜/.test(individualNote), individualNote);
 check('founding-member price is promised', /先行メンバー価格/.test(assuranceLines[0] || ''), assuranceLines);
 check('free games are promised to stay free', /自動で課金されることはありません/.test(assuranceLines[1] || ''), assuranceLines);
 check('one-tap cancel is promised', /1タップで解約/.test(assuranceLines[2] || ''), assuranceLines);
@@ -213,7 +213,8 @@ await page.waitForFunction(() => {
 const licenseText = (await licenseFrame.locator('body').innerText()).trim();
 check('licenses.txt opens inside the app', licenseText.length > 20);
 check('the license sheet lists the games that ship', /PENTO ATLAS/.test(licenseText) && /LINEZAP/.test(licenseText), licenseText.slice(0, 80));
-check('the license sheet drops a title that has not shipped', !/PUZZLE de BINGO/.test(licenseText));
+check('the license sheet drops a title that has not shipped', !/ICE WOLF/.test(licenseText));
+check('the license sheet credits the 1.2.0 titles', /PENTO DOGS/.test(licenseText) && /PENTO BIRDS/.test(licenseText) && /PUZZLE de BINGO/.test(licenseText));
 check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 200));
 check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
 const androidLicense = await page.evaluate(() => window.__TGB__.licenseText('android'));
@@ -644,6 +645,80 @@ for (const id of playableGames) {
   check('the restored ticket opens PRO again', restored.games.filter((g) => g.status === 'playable' && g.tier !== 'free').every((g) => g.access.pro === true));
   await shot(keychainPage, 'ticket-restored');
   await keychainContext.close();
+}
+
+/* ------------------------------------------- 1.2.0 news and stamp reward -- */
+{
+  const context = await browser.newContext({
+    ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, locale: 'ja-JP', serviceWorkers: 'block'
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // A player who has finished every stamp: all shipped titles played, three
+  // puzzle titles among them, three days in a row.
+  const ids = catalog.games.filter((game) => game.status === 'playable').map((game) => game.id);
+  const puzzles = catalog.games.filter((game) => game.status === 'playable' && game.genre.includes('puzzle')).map((game) => game.id);
+  const day = (offset) => {
+    const date = new Date();
+    date.setDate(date.getDate() - offset);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  };
+  const games = {};
+  for (const id of ids) games[id] = { launches: 1, ms: 120000, clears: 1 };
+  await page.addInitScript((seed) => {
+    window.localStorage.setItem('tgb.records.v1', JSON.stringify(seed));
+  }, {
+    version: 1,
+    games,
+    days: { [day(2)]: [ids[0]], [day(1)]: [ids[0], ids[1]], [day(0)]: puzzles.slice(0, 3) },
+    stamps: {}
+  });
+
+  await page.goto(`${base}/index.html`);
+  await page.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 20000 });
+  const state = await page.evaluate(() => window.__TGB__.state());
+  check('all five stamps are earned', state.summary.stamps === 5, state.summary);
+  check('the stamp reward is ready', state.rewardReady === true, state.reward);
+
+  // News: the 1.2.0 column on the home screen and its sheet.
+  const newsItems = await page.locator('#home-news .news-item').count();
+  check('the home column carries the news items', newsItems === 2, newsItems);
+  await page.click('#open-news');
+  await page.waitForSelector('#sheet-news:not([hidden])');
+  const allNews = await page.locator('#news-list .news-item').count();
+  check('the news sheet lists every announcement', allNews === 3, allNews);
+  const newsText = await page.locator('#news-list').innerText();
+  check('the IAI!! update is announced', /IAI!!/.test(newsText));
+  check('the release plan names what is still coming', /ICE WOLF/.test(newsText) && /DOROKEI/.test(newsText));
+  const mailHref = await page.locator('#request-mail').getAttribute('href');
+  check('the request box opens a mail draft to the unified address', /^mailto:t\.maks\.ts@gmail\.com\?subject=/.test(mailHref || ''), mailHref);
+  await shot(page, 'news-sheet');
+  await page.click('#sheet-news .sheet__close');
+
+  // The reward ticket: earned, pressed, running, and it opens PRO.
+  const rewardCard = await page.locator('#reward-card').getAttribute('data-reward-state');
+  check('the reward ticket shows as unused', rewardCard === 'unused', rewardCard);
+  // Every box title was added within the last three days in this build, so its
+  // own 72-hour window is what opens PRO until the reward ticket replaces it.
+  const beforeReward = await page.evaluate(() => window.__TGB__.state().games.find((g) => g.id === 'pento-dogs').access);
+  check('before the reward a box title rides its new-title window', beforeReward.kind === 'newpro', beforeReward);
+  await page.click('[data-reward-use]');
+  await page.waitForSelector('#sheet-ticket:not([hidden])');
+  const confirmTitle = await page.locator('#ticket-sheet-title').innerText();
+  check('the confirm sheet speaks about the reward', /スタンプコンプリート報酬/.test(confirmTitle), confirmTitle);
+  await shot(page, 'reward-confirm');
+  await page.click('#ticket-sheet-use');
+  await page.waitForTimeout(400);
+  const after = await page.evaluate(() => window.__TGB__.state());
+  check('the reward ticket runs for 72 hours', after.reward.status === 'active' && Math.round((after.reward.expiresAt - after.reward.usedAt) / 3600000) === 72, after.reward);
+  check('the reward opens PRO on every shipped title', after.games.filter((g) => g.status === 'playable' && g.tier !== 'free').every((g) => g.access.pro === true && g.access.kind === 'ticket'));
+  const rewardNow = await page.locator('#reward-card').getAttribute('data-reward-state');
+  check('the reward card turns into a running ticket', rewardNow === 'active', rewardNow);
+  check('the one-shot ticket is still untouched', after.ticket.status === 'unused', after.ticket);
+  check('no uncaught error on the reward path', errors.length === 0, errors.slice(0, 3));
+  await shot(page, 'reward-running');
+  await context.close();
 }
 
 /* ------------------------------------------------------------------- done -- */

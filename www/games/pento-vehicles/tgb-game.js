@@ -2,7 +2,7 @@
 window.__TGB_GAME__ = {
   "id": "pento-vehicles",
   "title": "PENTO VEHICLES",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "orientation": "portrait",
   "tier": "box",
   "online": false,

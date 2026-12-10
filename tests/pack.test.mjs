@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
+import { join, dirname, resolve, relative } from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
@@ -84,22 +84,31 @@ test('the lobby files the app needs at runtime are present', async () => {
 test('the source game repositories were not modified', async (t) => {
   // Only the sources this build actually copied from. Other repositories in the
   // workspace belong to ongoing work and are not this build's business.
-  const repos = [];
+  const repos = new Map(); // repo root -> the folders this build copied from
   for (const game of playable) {
     if (!game.source || !game.source.localPath) continue;
     // walk up to the repository root (first folder that contains .git)
     let dir = resolve(WORKSPACE, game.source.localPath);
     for (let i = 0; i < 4; i += 1) {
-      if (existsSync(join(dir, '.git'))) { repos.push(dir); break; }
+      if (existsSync(join(dir, '.git'))) {
+        if (!repos.has(dir)) repos.set(dir, new Set());
+        repos.get(dir).add(relative(dir, resolve(WORKSPACE, game.source.localPath)));
+        break;
+      }
       dir = dirname(dir);
     }
   }
-  if (!repos.length) {
+  if (!repos.size) {
     t.skip('no git repositories under work/ (copied working folders)');
     return;
   }
-  for (const repo of [...new Set(repos)]) {
-    const { stdout } = await run('git', ['status', '--porcelain'], { cwd: repo });
-    assert.equal(stdout.trim(), '', `${repo} has local changes`);
+  for (const [repo, folders] of repos) {
+    const { stdout } = await run('git', ['status', '--porcelain', '--', ...[...folders]], { cwd: repo });
+    // Only the folder this build copied from is this build's business: other
+    // work in the same repository (a dictionary rewrite, a docs file) is not.
+    // Untracked files (`??`) are left by that other work, and the packer only
+    // reads; a change to a tracked file under the source folder is the failure.
+    const tracked = stdout.split('\n').filter((line) => line.trim() && !line.startsWith('??'));
+    assert.deepEqual(tracked, [], `${repo} has changes to tracked files under ${[...folders].join(', ')}`);
   }
 });

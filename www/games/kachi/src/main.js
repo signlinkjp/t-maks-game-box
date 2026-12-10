@@ -51,8 +51,8 @@ import {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const VERSION = "1.0.0";
-const BUILD = 6;
+const VERSION = "1.0.1";
+const BUILD = 10;
 
 const app = {
   screen: "opening",
@@ -163,9 +163,9 @@ function resetInteraction() {
     c.classList.remove("preview", "hint", "flip", "netted")
   );
   const usa = $("#usagiro");
-  if (usa) usa.classList.remove("swing");
+  if (usa) usa.classList.remove("swing", "cheer");
   const tanuki = $("#tanuki");
-  if (tanuki) tanuki.classList.remove("sweating", "wobble", "caught");
+  if (tanuki) tanuki.classList.remove("sweating", "wobble", "caught", "panic", "hop", "land");
   lastTapCell = -1;
   lastTapAt = 0;
 }
@@ -188,10 +188,12 @@ function clearLater() {
 const voiceState = { lastAt: new Map() };
 
 /**
- * 声を鳴らす。
+ * 声を鳴らす（ウサギロー側）。
  * - Build 4 から声は1本ずつ（audio.js の掛け合いキューが排他する）
  * - throttle: 同じ場面の声を続けて鳴らさない（語尾が切れないように）
  * - delay: 掛け合いの間合い（前の声が終わったあとに鳴る）
+ * - preempt: いま鳴っている声を切ってでも、すぐ鳴らす（Build 9）
+ * @returns 鳴らした（予約した）声。throttle で見送ったときは null
  */
 function speak(who, situation, opts = {}) {
   try {
@@ -200,10 +202,10 @@ function speak(who, situation, opts = {}) {
     const key = `${who}:${situation}`;
     const delay = opts.delay || 0;
     const throttle = opts.throttle || 0;
-    if (!delay && throttle && Date.now() - (voiceState.lastAt.get(key) || 0) < throttle) return v;
+    if (!delay && throttle && Date.now() - (voiceState.lastAt.get(key) || 0) < throttle) return null;
     voiceState.lastAt.set(key, Date.now());
-    if (delay) later(() => playClip(v.url, { who }), delay);
-    else playClip(v.url, { who });
+    // preempt は playClip 側で「鳴らす瞬間」に効かせる（delay 付きの掛け合いを先に切らない）
+    playClip(v.url, { who, delay, preempt: !!opts.preempt });
     return v;
   } catch {
     return null;
@@ -453,6 +455,15 @@ function startHop(from, to) {
   puff(ax, ay, size);
   sfx.hop();
   haptics.hop();
+  // Build 7: 跳ねている間は足元の影が小さくなり、着地でつぶれる（.poko / .poko-shadow）
+  tanuki.classList.remove("hop", "land");
+  void tanuki.offsetWidth;
+  tanuki.classList.add("hop");
+  const land = () => {
+    tanuki.classList.remove("hop");
+    tanuki.classList.add("land");
+    later(() => tanuki.classList.remove("land"), 320);
+  };
   const dx = bx - ax;
   const dy = by - ay;
   const air = Math.max(18, size * 0.55); // 放物線の高さ
@@ -460,7 +471,7 @@ function startHop(from, to) {
   try {
     if (typeof tanuki.animate !== "function") throw new Error("no animate");
     // transform と opacity だけ（GPU 合成）。await しないので連打を止めない
-    hopAnim = tanuki.animate(
+    const anim = (hopAnim = tanuki.animate(
       [
         { transform: `translate(${ax}px,${ay}px) scale(1,1) rotate(0deg)`, offset: 0 },
         // ビクッ（叩かれた瞬間に身をすくめる）
@@ -473,20 +484,25 @@ function startHop(from, to) {
         { transform: `translate(${bx}px,${by}px) scale(1,1) rotate(0deg)`, offset: 1 },
       ],
       { duration: 420, easing: "cubic-bezier(.3,.6,.4,1)" }
-    );
-    hopAnim.onfinish = () => {
+    ));
+    anim.onfinish = () => {
+      if (hopAnim !== anim) return; // 次の跳ねに取って代わられた
       hopAnim = null;
       setTokenTransform(bx, by);
       puff(bx, by, size);
+      land();
     };
-    hopAnim.oncancel = () => {
+    anim.oncancel = () => {
+      if (hopAnim !== anim) return;
       hopAnim = null;
+      tanuki.classList.remove("hop");
     };
   } catch {
     // アニメーションが使えなくても、位置は必ず合わせる
     hopAnim = null;
     setTokenTransform(bx, by);
     puff(bx, by, size);
+    land();
   }
 }
 
@@ -545,17 +561,40 @@ function usagiroSwing(cellIdx) {
   el.classList.add("swing");
   const epoch = app.epoch;
   const seq = ++swingSeq;
-  // 振り下ろす瞬間（アニメの約 58% ＝ 290ms）に音・バイブ・衝撃波を合わせる
+  // 振り下ろす瞬間（アニメの約 56% ＝ 290ms）に音・バイブ・衝撃波を合わせる。
+  // 衝撃波はマスの中心ではなく、ウサギローの木槌が当たる所（バッジの左下）に置く。
+  const hitX = x + size * 0.24;
+  const hitY = y + size * 0.68;
   later(() => {
     if (epoch !== app.epoch || seq !== swingSeq) return;
     sfx.mallet();
     haptics.flip();
-    shockwave(c.x + c.s / 2, c.y + c.s / 2, c.s);
+    shockwave(hitX, hitY, c.s * 0.82);
+    spawnHitStars(hitX, hitY);
   }, 290);
   later(() => {
     if (seq !== swingSeq) return;
     el.classList.remove("swing");
   }, 560);
+}
+
+/**
+ * 捕まえた瞬間の喜びジャンプ（Build 7）。
+ * 振り下ろした位置に残ったまま、2 回ぴょんぴょん跳ねる。
+ * 位置は CSS 変数 --pos（transform のみ）、await しない。
+ */
+function usagiroCheer(cellIdx) {
+  const el = $("#usagiro");
+  if (!el) return;
+  const c = cellCenter(cellIdx);
+  const size = el.getBoundingClientRect().width || 40;
+  const x = c.x + (c.s - size) / 2;
+  const y = c.y + (c.s - size) / 2;
+  el.style.setProperty("--pos", `translate(${x}px, ${y}px)`);
+  el.classList.remove("swing", "cheer");
+  void el.offsetWidth;
+  el.classList.add("cheer");
+  later(() => el.classList.remove("cheer"), 1080);
 }
 
 function flipPulse(cells) {
@@ -591,6 +630,51 @@ function spawnSparks(cellIdx) {
   }
 }
 
+/**
+ * 捕まえた瞬間に飛ぶ星（Build 7）。transform と opacity だけの軽い演出。
+ */
+function spawnStars(cellIdx) {
+  const fx = $("#fx");
+  if (!fx) return;
+  const c = cellCenter(cellIdx);
+  for (let k = 0; k < 6; k++) {
+    const s = document.createElement("i");
+    s.className = "star";
+    s.textContent = "✦";
+    const ang = -Math.PI / 2 + (k - 2.5) * 0.42;
+    const dist = 30 + (k % 3) * 9;
+    s.style.left = c.x + c.s / 2 - 7 + "px";
+    s.style.top = c.y + c.s / 2 - 8 + "px";
+    s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+    s.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+    s.style.color = ["#ffd45e", "#ffb03a", "#fff3c4"][k % 3];
+    s.style.animationDelay = k * 28 + "ms";
+    fx.appendChild(s);
+    setTimeout(() => s.remove(), 1000);
+  }
+}
+
+/** 木槌が当たった瞬間の小さい星（transform / opacity だけ） */
+function spawnHitStars(x, y) {
+  const fx = $("#fx");
+  if (!fx) return;
+  for (let k = 0; k < 5; k++) {
+    const s = document.createElement("i");
+    s.className = "star hit";
+    s.textContent = "✦";
+    const ang = -Math.PI / 2 + (k - 2) * 0.6;
+    const dist = 18 + (k % 2) * 7;
+    s.style.left = x - 6 + "px";
+    s.style.top = y - 7 + "px";
+    s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+    s.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+    s.style.color = k % 2 ? "#fff6cf" : "#ffcf4d";
+    s.style.animationDelay = k * 20 + "ms";
+    fx.appendChild(s);
+    setTimeout(() => s.remove(), 720);
+  }
+}
+
 function spawnConfetti() {
   const fx = $("#fx");
   const colors = ["#e2572e", "#f5b942", "#7fb069", "#2f5db0", "#ff8a5c"];
@@ -620,6 +704,8 @@ function showToast(msg) {
 /**
  * ポコ丸のセリフ吹き出しとボイスは同じ台本から出す。
  * ボイスを先に選び、その種類に対応する文言を吹き出しに出す（声と文字がずれない）。
+ * Build 10: 1.0.0 の声（taunt0〜escape2）と書き下ろし（b9*）を同じ声質でそろえ、
+ * 場面ごとの候補に両方を入れた。どのキーが選ばれても吹き出しの文字は声と同じ。
  */
 const NOTE_KEY_FOR_VOICE = {
   taunt0: "note.start",
@@ -633,6 +719,19 @@ const NOTE_KEY_FOR_VOICE = {
   caught2: "note.caught2",
   escape1: "note.escape1",
   escape2: "note.escape2",
+  // Build 9: ポコ丸の新しい男性音声（吹き出しの文字は、鳴らす声と同じセリフ）
+  b9start1: "note.b9start1",
+  b9start2: "note.b9start2",
+  b9taunt1: "note.b9taunt1",
+  b9taunt2: "note.b9taunt2",
+  b9taunt3: "note.b9taunt3",
+  b9panic1: "note.b9panic1",
+  b9panic2: "note.b9panic2",
+  b9panic3: "note.b9panic3",
+  b9caught1: "note.b9caught1",
+  b9caught2: "note.b9caught2",
+  b9escape1: "note.b9escape1",
+  b9escape2: "note.b9escape2",
 };
 
 function setNote(key, mood = "") {
@@ -643,28 +742,42 @@ function setNote(key, mood = "") {
   note.classList.toggle("panic", mood === "panic");
   note.classList.toggle("happy", mood === "happy");
   const av = $("#note-av");
-  if (av) av.src = "assets/tanuki_face.webp";
+  if (av) {
+    av.src = "assets/tanuki_face.webp";
+    // Build 7: しゃべるたびに顔が小さく弾む（transform だけ）
+    av.classList.remove("bob");
+    void av.offsetWidth;
+    av.classList.add("bob");
+    later(() => av.classList.remove("bob"), 520);
+  }
 }
 
-/** ポコ丸がしゃべる（吹き出し＋ボイス）。situation: start / taunt / panic / caught / escape */
+/** ポコ丸がしゃべる（吹き出し＋ボイス）。situation: start / taunt / panic / caught / escape
+ *  Build 9: 吹き出しは「声が実際に鳴り始めた瞬間」に出す（文字だけ先に切り替わって
+ *  声が1〜2秒遅れて聞こえる、というズレをなくす）。
+ *  preempt: いま鳴っている声を切ってでも、すぐ鳴らす。
+ */
 function tanukiSpeak(situation, mood = "", opts = {}) {
   const v = voiceFor(app.lang, "pokomaru", situation);
-  const delay = opts.delay || 0;
-  if (delay) {
-    later(() => setNote((v && NOTE_KEY_FOR_VOICE[v.key]) || "note.start", mood), delay);
-  } else {
-    setNote((v && NOTE_KEY_FOR_VOICE[v.key]) || "note.start", mood);
+  const noteKey = (v && NOTE_KEY_FOR_VOICE[v.key]) || "note.start";
+  if (!v) {
+    if (opts.delay) later(() => setNote(noteKey, mood), opts.delay);
+    else setNote(noteKey, mood);
+    return;
   }
-  if (v) {
-    if (delay) later(() => playClip(v.url, { who: "pokomaru" }), delay);
-    else playClip(v.url, { who: "pokomaru" });
-  }
+  playClip(v.url, {
+    who: "pokomaru",
+    delay: opts.delay || 0,
+    preempt: !!opts.preempt,
+    onStart: () => setNote(noteKey, mood),
+  });
 }
 
-function reactNote(game) {
+/** タップへの反応。immediate のときは、いま鳴っている声を切ってすぐ返す */
+function reactNote(game, reactionOpts = {}) {
   const opts = bits(tanukiOptionsMask(game.state.traps, game.state.pos, game.geom)).length;
-  if (opts <= 2) tanukiSpeak("panic", "panic");
-  else tanukiSpeak("taunt");
+  if (opts <= 2) tanukiSpeak("panic", "panic", { preempt: !!reactionOpts.immediate });
+  else tanukiSpeak("taunt", "", { preempt: !!reactionOpts.immediate });
 }
 
 /* ---------------- タイトル ---------------- */
@@ -862,7 +975,7 @@ function openStage(stageOrId, opts = {}) {
     paintBoard(game);
     const tanuki = $("#tanuki");
     if (!tanuki) return;
-    tanuki.classList.remove("sweating", "caught", "wobble");
+    tanuki.classList.remove("sweating", "caught", "wobble", "panic", "hop", "land");
     const size = tokenSize();
     const c = cellCenter(game.state.pos);
     const x = c.x + (c.s - size) / 2;
@@ -937,7 +1050,10 @@ function tapCell(i) {
   try {
     clearHint();
     usagiroSwing(i);
-    speak("usagiro", "tap", { throttle: 1700 });
+    // Build 9: 木槌の声はタップと同時（前のセリフの終わりを待たない）。
+    // 鳴らせたときは、ポコ丸の反応はそのあとに続ける（掛け合い）。
+    // throttle で見送ったときは、反応をすぐ鳴らす。
+    const swung = speak("usagiro", "tap", { throttle: 1700, preempt: true });
     const result = game.play(i);
     if (!result) return false;
     sfx.flip();
@@ -954,27 +1070,44 @@ function tapCell(i) {
     if (tanuki) tanuki.classList.add("sweating", "wobble");
     sfx.sweat();
     if (result.tanukiTo != null) startHop(result.tanukiFrom, result.tanukiTo);
+    // Build 7: 逃げ場が少ない（2マス以下）なら、ぷるぷる焦るのを少し長めに見せる
+    const escapes = bits(tanukiOptionsMask(game.state.traps, game.state.pos, game.geom)).length;
+    if (tanuki && escapes <= 2) {
+      tanuki.classList.add("panic");
+      later(() => {
+        if (epoch !== app.epoch || seq !== tapSeq) return;
+        tanuki.classList.remove("panic");
+      }, 1300);
+    } else if (tanuki) {
+      // 余裕があるときは、汗のあとは待機の呼吸に戻るだけ
+      later(() => {
+        if (epoch !== app.epoch || seq !== tapSeq) return;
+        tanuki.classList.remove("panic");
+      }, 380);
+    }
     later(() => {
       if (epoch !== app.epoch || seq !== tapSeq) return;
       if (tanuki) tanuki.classList.remove("sweating", "wobble");
     }, 380);
-    reactNote(game);
 
-    if (s.mode === "ta") {
-      if (result.outOfMoves) {
+    if (result.outOfMoves) {
+      // 決着（逃げられた）は、反応のセリフより優先する
+      if (s.mode === "ta") {
         haptics.warning();
         sfx.fail();
         taPenalty();
+      } else {
+        tanukiSpeak("escape", "panic", { preempt: true });
+        speak("usagiro", "fail", { delay: 620 });
+        haptics.warning();
+        sfx.fail();
+        later(() => {
+          if (epoch !== app.epoch || seq !== tapSeq) return;
+          showFail(game);
+        }, 240);
       }
-    } else if (result.outOfMoves) {
-      tanukiSpeak("escape", "panic");
-      speak("usagiro", "fail", { delay: 620 });
-      haptics.warning();
-      sfx.fail();
-      later(() => {
-        if (epoch !== app.epoch || seq !== tapSeq) return;
-        showFail(game);
-      }, 240);
+    } else {
+      reactNote(game, { immediate: !swung });
     }
     return true;
   } catch (e) {
@@ -997,11 +1130,19 @@ function onCaught(game, cellIdx, epoch, seq) {
     tanuki.classList.add("caught");
     tanuki.classList.remove("sweating", "wobble");
   }
-  speak("usagiro", "clear");
+  // 勝利の声は intro の掛け合いを切ってでも鳴らす（待ち行列の間引きで消えないように）
+  speak("usagiro", "clear", { preempt: true });
   tanukiSpeak("caught", "happy", { delay: 950 });
   sfx.catch_();
   haptics.success();
   spawnSparks(cellIdx);
+  spawnStars(cellIdx);
+  // Build 7: 振り下ろしの余韻が終わったころ、ウサギローがその場で弾んで喜ぶ
+  later(() => {
+    if (epoch !== app.epoch || seq !== tapSeq) return;
+    usagiroCheer(cellIdx);
+    sfx.hop();
+  }, 470);
   const s = app.session;
   if (!s) return;
   if (s.mode === "ta") {
@@ -1041,6 +1182,8 @@ function showHint() {
   if (s.mode !== "ta" && !isPro()) store.useHint(s.stage.id);
   updateHintLabel();
   sfx.hint();
+  // Build 8: ヒントを出した瞬間にウサギローがひと声（「ヒントだよ」「ヒントです」「ひらめいた！」）
+  speak("usagiro", "hint", { preempt: true, throttle: 1200 });
   haptics.tap();
   clearHint();
   $("#board").children[cell].classList.add("hint");
@@ -1295,7 +1438,7 @@ function openTaPuzzle() {
     const c = cellCenter(app.session.game.state.pos);
     const tanuki = $("#tanuki");
     if (!tanuki) return;
-    tanuki.classList.remove("caught", "sweating", "wobble");
+    tanuki.classList.remove("caught", "sweating", "wobble", "panic", "hop", "land");
     try {
       tanuki.animate(
         [
@@ -1336,7 +1479,7 @@ function taPenalty() {
   if (!ta) return;
   ta.left = Math.max(0, ta.left - TA_PENALTY * 1000);
   showToast(`−${TA_PENALTY}s`);
-  tanukiSpeak("escape", "panic");
+  tanukiSpeak("escape", "panic", { preempt: true });
   speak("usagiro", "fail");
   later(() => {
     if (ta.running) openTaPuzzle();
@@ -1698,6 +1841,29 @@ function bind() {
     sfx.ui();
     nav("settings");
   });
+  // Build 7: ホームの2人をタップすると、その場で小さく弾んで応える
+  // （画面遷移も音もなし。歩いているだけの絵が「生きている」と感じられるように）
+  // 絵は1枚を2層に切り出しているので、タップした x の位置でどちらのキャラかを決める。
+  const heroStage = $("#hero-stage");
+  if (heroStage) {
+    heroStage.addEventListener("click", (e) => {
+      const r = heroStage.getBoundingClientRect();
+      if (!r.width) return;
+      const rx = (e.clientX - r.left) / r.width;
+      if (rx < 0 || rx > 1) return;
+      const half = $(rx < 0.51 ? ".hero-half-l" : ".hero-half-r");
+      if (!half) return;
+      unlockAudio();
+      sfx.tap();
+      haptics.tap();
+      // Build 8: タップしたキャラがその場でひと声（状況の候補からランダム、直前と同じセリフは避ける）
+      speak(rx < 0.51 ? "usagiro" : "pokomaru", rx < 0.51 ? "start" : "taunt", { throttle: 1200 });
+      half.classList.remove("tap-bounce");
+      void half.offsetWidth;
+      half.classList.add("tap-bounce");
+      later(() => half.classList.remove("tap-bounce"), 560);
+    });
+  }
   // 言語切替は「設定 > 言語」に一本化（Build 4 でホームの 🌐 チップを削除）
   $("#lang-close").addEventListener("click", () => closeSheet("lang-sheet"));
   $("#howto-close").addEventListener("click", () => closeSheet("howto-sheet"));

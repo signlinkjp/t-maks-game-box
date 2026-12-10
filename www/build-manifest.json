@@ -43,24 +43,24 @@
     "kachi": {
       "id": "kachi",
       "title": "Kachi Kachi Catch",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "free",
       "status": "playable",
       "orientation": "portrait",
       "online": false,
-      "files": 62,
-      "copied": 62,
+      "files": 105,
+      "copied": 105,
       "bridgeInserted": true,
       "pwaDefused": {
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 864457,
+      "bytes": 1066755,
       "webpConverted": 7,
       "storeArtRemoved": 1,
       "patchesApplied": 0,
-      "sha256": "380153346941848e",
-      "builtAt": "2026-12-08T11:16:57.533Z"
+      "sha256": "db31d2f531f2714b",
+      "builtAt": "2026-12-10T21:49:58.455Z"
     },
     "eleven": {
       "id": "eleven",
@@ -109,24 +109,24 @@
     "pento-vehicles": {
       "id": "pento-vehicles",
       "title": "PENTO VEHICLES",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "box",
       "status": "playable",
       "orientation": "portrait",
       "online": false,
-      "files": 146,
-      "copied": 147,
+      "files": 147,
+      "copied": 148,
       "bridgeInserted": true,
       "pwaDefused": {
         "manifests": 1,
         "workers": 1
       },
-      "bytes": 4710826,
+      "bytes": 4703616,
       "webpConverted": 0,
       "storeArtRemoved": 2,
       "patchesApplied": 0,
-      "sha256": "b8dd11ff2a84c829",
-      "builtAt": "2026-12-08T11:17:14.244Z"
+      "sha256": "823360515c2af352",
+      "builtAt": "2026-12-10T21:50:08.878Z"
     },
     "tono": {
       "id": "tono",
@@ -153,7 +153,7 @@
     "english-puzzle": {
       "id": "english-puzzle",
       "title": "イングリッシュパズル",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "box",
       "status": "playable",
       "orientation": "portrait",
@@ -165,12 +165,12 @@
         "manifests": 1,
         "workers": 0
       },
-      "bytes": 2757471,
+      "bytes": 4137210,
       "webpConverted": 0,
       "storeArtRemoved": 2,
       "patchesApplied": 0,
-      "sha256": "82c18bd7fbd549d5",
-      "builtAt": "2026-12-08T11:17:24.108Z"
+      "sha256": "3eb72e903b47e1c9",
+      "builtAt": "2026-12-10T22:09:41.296Z"
     },
     "five-punch": {
       "id": "five-punch",
@@ -237,9 +237,119 @@
       "patchesApplied": 0,
       "sha256": "a75597aaeae6f27d",
       "builtAt": "2026-12-08T11:17:05.066Z"
+    },
+    "pazspin": {
+      "id": "pazspin",
+      "title": "PAZSPIN!!",
+      "version": "1.0",
+      "tier": "free",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 75,
+      "copied": 74,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 0,
+        "workers": 0
+      },
+      "bytes": 13666664,
+      "webpConverted": 2,
+      "storeArtRemoved": 0,
+      "patchesApplied": 0,
+      "sha256": "cb086f8443e5905c",
+      "builtAt": "2026-12-10T21:50:25.903Z"
+    },
+    "puzdebi": {
+      "id": "puzdebi",
+      "title": "PUZZLE de BINGO!!",
+      "version": "1.0",
+      "tier": "free",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 2,
+      "copied": 1,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 0,
+        "workers": 0
+      },
+      "bytes": 3813742,
+      "webpConverted": 0,
+      "storeArtRemoved": 0,
+      "patchesApplied": 0,
+      "sha256": "23260604c8b33ff0",
+      "builtAt": "2026-12-10T21:50:26.457Z"
+    },
+    "pento-birds": {
+      "id": "pento-birds",
+      "title": "PENTO BIRDS",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 319,
+      "copied": 319,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 1
+      },
+      "bytes": 6558493,
+      "webpConverted": 0,
+      "storeArtRemoved": 1,
+      "patchesApplied": 1,
+      "sha256": "41bb0f932db3059a",
+      "builtAt": "2026-12-10T21:52:30.444Z"
+    },
+    "pento-cats": {
+      "id": "pento-cats",
+      "title": "PENTO CATS",
+      "version": "1.0.2",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 292,
+      "copied": 292,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 1
+      },
+      "bytes": 12819626,
+      "webpConverted": 1,
+      "storeArtRemoved": 1,
+      "patchesApplied": 0,
+      "sha256": "0ecd7368ad33058e",
+      "builtAt": "2026-12-10T21:51:09.749Z"
+    },
+    "pento-dogs": {
+      "id": "pento-dogs",
+      "title": "PENTO DOGS",
+      "version": "1.0.2",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 219,
+      "copied": 219,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 1
+      },
+      "bytes": 12566415,
+      "webpConverted": 0,
+      "storeArtRemoved": 1,
+      "patchesApplied": 2,
+      "sha256": "75d79cf414c8a4a1",
+      "builtAt": "2026-12-10T21:52:11.289Z"
     }
   },
-  "generatedAt": "2026-12-08T11:17:25.291Z",
-  "totalBytes": 36447999,
-  "totalFiles": 517
+  "generatedAt": "2026-12-10T22:09:41.320Z",
+  "totalBytes": 87447766,
+  "totalFiles": 1468
 }

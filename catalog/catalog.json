@@ -3,7 +3,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.1.0",
+    "versionName": "1.2.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -117,7 +117,7 @@
       "entry": "index.html",
       "icon": "icons/kachi.webp",
       "iconSource": "work/kachi-kachi-catch/www/assets/kachi-appicon-1024.png",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -572,24 +572,73 @@
       "orientation": "portrait",
       "entry": "index.html",
       "icon": "icons/pento-dogs.webp",
-      "iconSource": "work/dog-puzzle-no021-restore/dist/icon-512.png",
-      "version": "1.0.0",
+      "iconSource": "work/dog-puzzle-world-game/dist/icon-512.png",
+      "version": "1.0.2",
       "tier": "box",
-      "status": "coming-soon",
+      "status": "playable",
       "online": false,
       "releaseOrder": 11,
       "popularity": 68,
       "accent": "#c98a4b",
-      "addedAt": null,
+      "addedAt": "2026-12-11T00:00:00+09:00",
       "freeDays": 7,
       "storagePrefixes": [
         "dog-"
       ],
       "source": {
-        "localPath": "work/dog-puzzle-no021-restore/dist",
+        "localPath": "work/dog-puzzle-world-game/dist",
         "repo": "signlinkjp/dog-puzzle-world-game",
         "path": "dist"
-      }
+      },
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "dog-puzzle-world-v1",
+          "path": "settings.lang",
+          "valueMap": {
+            "ja": 0
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "dog-puzzle-world-v1",
+          "path": "settings.sound"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "dog-puzzle-world-v1",
+          "path": "settings.music"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "dog-puzzle-world-v1",
+          "path": "settings.vibration"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "dog-puzzle-world-v1",
+          "path": "settings.size",
+          "valueMap": {
+            "standard": 0,
+            "large": 1,
+            "xlarge": 2
+          }
+        }
+      },
+      "patches": [
+        {
+          "find": "const proState={entitled:false,price:null",
+          "replace": "const proState={entitled:!!(window.TGamesBox&&window.TGamesBox.access==='pro'),price:null",
+          "file": "native.js",
+          "why": "The box owns PRO inside the box (pass, 3-day ticket, a new title's window); the standalone app reads PRO only from its WKWebView handler, so the packed copy takes it from the box access instead."
+        },
+        {
+          "find": "else {line(tr('購入情報を取得できません。','Purchase information unavailable.'));}",
+          "replace": "else {line(tr('箱のパスで全ステージがPROで遊べます。','The box pass opens every stage in PRO.'));button(tr('パスを見る','See the pass'),()=>{location.assign('../../index.html#unlock');},panel,'primary');}",
+          "file": "native.js",
+          "why": "Without a store in the box the standalone app would show a dead \"purchase information unavailable\" line; the packed copy offers the box pass instead."
+        }
+      ]
     },
     {
       "id": "pento-cats",
@@ -600,23 +649,77 @@
       "orientation": "portrait",
       "entry": "index.html",
       "icon": "icons/pento-cats.webp",
-      "iconSource": "work/buzz-puzzle-repo-b6/www/assets/icon-1024.png",
-      "version": "1.0.0",
+      "iconSource": "work/pento-cats-3d/www/assets/brand/icon-512.png",
+      "version": "1.0.2",
       "tier": "box",
-      "status": "coming-soon",
+      "status": "playable",
       "online": false,
       "releaseOrder": 12,
       "popularity": 62,
       "accent": "#ff8bb0",
-      "addedAt": null,
+      "addedAt": "2026-12-11T00:00:00+09:00",
       "freeDays": 7,
       "storagePrefixes": [
         "buzzpuzzle"
       ],
       "source": {
-        "localPath": "work/buzz-puzzle-repo-b6/www",
+        "localPath": "work/pento-cats-3d/www",
         "repo": "signlinkjp/buzz-puzzle-game",
         "path": "www"
+      },
+      "proSeed": [
+        {
+          "type": "localStorage-json",
+          "key": "buzzpuzzle.v2",
+          "path": "pro",
+          "value": true
+        }
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "buzzpuzzle.v2",
+          "path": "settings.lang",
+          "valueMap": {
+            "ja": 0,
+            "en": 1,
+            "zh-Hans": 2,
+            "zh-Hant": 3,
+            "ko": 4,
+            "es": 5,
+            "pt": 6,
+            "fr": 7,
+            "de": 8,
+            "it": 9,
+            "id": 11,
+            "hi": 1
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "buzzpuzzle.v2",
+          "path": "settings.sfx"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "buzzpuzzle.v2",
+          "path": "settings.bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "buzzpuzzle.v2",
+          "path": "settings.vibration"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "buzzpuzzle.v2",
+          "path": "settings.size",
+          "valueMap": {
+            "standard": 0,
+            "large": 1,
+            "xlarge": 2
+          }
+        }
       }
     },
     {
@@ -629,7 +732,7 @@
       "entry": "index.html",
       "icon": "icons/pento-vehicles.webp",
       "iconSource": "work/pento-vehicles-game/icon-1024.png",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "box",
       "status": "playable",
       "online": false,
@@ -781,7 +884,7 @@
       "entry": "index.html",
       "icon": "icons/english-puzzle.webp",
       "iconSource": "work/mojiritori-game/www/icon-1024.png",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "box",
       "status": "playable",
       "online": false,
@@ -926,17 +1029,27 @@
       "orientation": "portrait",
       "entry": "index.html",
       "icon": "icons/puzdebi.webp",
-      "iconSource": "work/puzdebi-game/PUZDEBI-TestFlight-Preparation/Puzdebi/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
-      "version": "0.3.0",
-      "tier": "box",
-      "status": "coming-soon",
+      "iconSource": "work/puzdebi-repo/Puzdebi/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "version": "1.0",
+      "tier": "free",
+      "status": "playable",
       "online": false,
       "releaseOrder": 18,
       "popularity": 56,
       "accent": "#7a3dbf",
-      "addedAt": null,
+      "addedAt": "2026-12-11T00:00:00+09:00",
       "freeDays": 7,
-      "announceRank": 1
+      "announceRank": null,
+      "storagePrefixes": [
+        "puzdebi",
+        "puzzle-bingo"
+      ],
+      "source": {
+        "localPath": "work/puzdebi-repo/Puzdebi/www",
+        "repo": "signlinkjp/puzdebi-game",
+        "path": "Puzdebi/www"
+      },
+      "settingsMap": {}
     },
     {
       "id": "pazspin",
@@ -947,17 +1060,26 @@
       "orientation": "portrait",
       "entry": "index.html",
       "icon": "icons/pazspin.webp",
-      "iconSource": "work/pazspin/icon-final-1024.png",
-      "version": "0.2.8",
-      "tier": "box",
-      "status": "coming-soon",
+      "iconSource": "work/pazspin/repo/Pazspin/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "version": "1.0",
+      "tier": "free",
+      "status": "playable",
       "online": false,
       "releaseOrder": 19,
       "popularity": 54,
       "accent": "#1fb6c9",
-      "addedAt": null,
+      "addedAt": "2026-12-11T00:00:00+09:00",
       "freeDays": 7,
-      "announceRank": 2
+      "announceRank": null,
+      "storagePrefixes": [
+        "ps-"
+      ],
+      "source": {
+        "localPath": "work/pazspin/repo/web",
+        "repo": "signlinkjp/pazspin-game",
+        "path": "web"
+      },
+      "settingsMap": {}
     },
     {
       "id": "pento-birds",
@@ -970,15 +1092,61 @@
       "icon": "icons/pento-birds.webp",
       "iconSource": "work/pento-birds-game/icon-1024.png",
       "version": "1.0.0",
-      "tier": "box",
-      "status": "coming-soon",
+      "tier": "free",
+      "status": "playable",
       "online": false,
       "releaseOrder": 20,
       "popularity": 64,
       "accent": "#3f7d4e",
-      "addedAt": null,
+      "addedAt": "2026-12-11T00:00:00+09:00",
       "freeDays": 7,
-      "announceRank": 4
+      "announceRank": 4,
+      "storagePrefixes": [
+        "pento-birds"
+      ],
+      "source": {
+        "localPath": "work/pento-birds-game/www",
+        "repo": "signlinkjp/pento-birds-game",
+        "path": "www"
+      },
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "pento-birds-prototype-v1",
+          "path": "lang"
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "pento-birds-prototype-v1",
+          "path": "sound"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "pento-birds-prototype-v1",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "pento-birds-prototype-v1",
+          "path": "vibration"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "pento-birds-prototype-v1",
+          "path": "size",
+          "valueMap": {
+            "standard": "normal"
+          }
+        }
+      },
+      "patches": [
+        {
+          "file": "style.css",
+          "regex": "background-image:url\\('assets/photos/(?:new-vehicles-sheet|opening-cutouts|air-sea-space-sheet|opening-nine|remaining-[1-5])\\.webp'\\);?",
+          "replace": "",
+          "why": "Nine leftover background images from the vehicles design are not in the build (404s in the WebView); the packed copy drops the dead url() declarations. Nothing visible changes."
+        }
+      ]
     }
   ]
 }

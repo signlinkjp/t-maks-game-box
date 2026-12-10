@@ -21,10 +21,10 @@ test('app identity is the settled one', () => {
   assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
 });
 
-test('the catalog carries every title (10 shipping, 9 announced) with unique ids', () => {
+test('the catalog carries every title (15 shipping, 4 announced) with unique ids', () => {
   assert.equal(catalog.games.length, 19);
-  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 10);
-  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 9);
+  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 15);
+  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 4);
   const ids = catalog.games.map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const game of catalog.games) {
@@ -36,9 +36,12 @@ test('the catalog carries every title (10 shipping, 9 announced) with unique ids
   }
 });
 
-test('the free four are ELEVEN, Kachi, LINEZAP and PENTO ATLAS', () => {
+test('the always-free titles are the ones sold without a PRO unlock', () => {
+  // Free tier = the whole game is open in the box with no pass. PENTO ATLAS is
+  // kept here as a founding gift; PENTO BIRDS, PAZSPIN!! and PUZZLE de BINGO!!
+  // ship with no in-app purchase at all, so nothing is held back in the box.
   const free = catalog.games.filter((game) => game.tier === 'free').map((game) => game.id).sort();
-  assert.deepEqual(free, ['eleven', 'kachi', 'linezap', 'pento-atlas']);
+  assert.deepEqual(free, ['eleven', 'kachi', 'linezap', 'pazspin', 'pento-atlas', 'pento-birds', 'puzdebi']);
   for (const game of catalog.games.filter((g) => g.tier === 'free')) {
     assert.equal(game.status, 'playable', `${game.id} must be playable`);
   }
@@ -137,9 +140,8 @@ test('the four titles added in 1.1.0 carry their own PRO and settings formats', 
   assert.equal(five.settingsMap.textSize.valueMap.standard, 'std');
   assert.match(five.source.localPath, /five-punch-b116/, 'the PRO build is what ships in the box');
 
-  for (const id of ['puzdebi', 'pazspin', 'pento-birds']) {
+  for (const id of ['ice-wolf', 'dorokei', 'shootout', 'iai']) {
     assert.equal(byId[id].status, 'coming-soon', `${id} is announced only`);
-    assert.ok(byId[id].announceRank >= 1, `${id} can appear in the coming-soon row`);
     assert.equal(byId[id].addedAt, null, `${id} is not in the box yet`);
   }
   assert.equal(byId.dorokei.status, 'coming-soon', 'DOROKEI stays out until its hand-over is done');
@@ -150,6 +152,44 @@ test('the 12 locales are the ones the games already speak', () => {
   assert.deepEqual(catalog.locales, ['ja', 'en', 'ko', 'zh-Hans', 'zh-Hant', 'es', 'fr', 'de', 'pt', 'it', 'hi', 'id']);
   assert.equal(catalog.defaultLocale, 'ja');
   assert.equal(catalog.fallbackLocale, 'en');
+});
+
+test('every packed copy with patches says why it needs one', () => {
+  for (const game of catalog.games.filter((entry) => (entry.patches || []).length)) {
+    for (const patch of game.patches) {
+      assert.ok(patch.why, `${game.id} patch needs a why`);
+      assert.ok(patch.find || patch.regex, `${game.id} patch needs a matcher`);
+      if (patch.file) assert.ok(patch.file !== 'index.html', `${game.id}: the entry patch needs no file`);
+    }
+  }
+});
+
+test('1.2.0 syncs each title to the build that shipped', () => {
+  const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
+  const expected = {
+    kachi: { version: '1.0.1', status: 'playable' },
+    'pento-dogs': { version: '1.0.2', status: 'playable' },
+    'pento-cats': { version: '1.0.2', status: 'playable' },
+    'pento-birds': { version: '1.0.0', status: 'playable' },
+    'pento-vehicles': { version: '1.0.1', status: 'playable' },
+    'english-puzzle': { version: '1.0.1', status: 'playable' },
+    pazspin: { version: '1.0', status: 'playable' },
+    puzdebi: { version: '1.0', status: 'playable' }
+  };
+  for (const [id, want] of Object.entries(expected)) {
+    assert.equal(byId[id].version, want.version, `${id} version`);
+    assert.equal(byId[id].status, want.status, `${id} status`);
+    assert.ok(byId[id].source && byId[id].source.localPath, `${id} keeps a source to re-pack from`);
+  }
+  // The three 3D parks come from the repositories that carry their 1.0.2 build.
+  assert.match(byId['pento-dogs'].source.localPath, /dog-puzzle-world-game/);
+  assert.match(byId['pento-cats'].source.localPath, /pento-cats-3d/, 'the 1.0.2 clone of signlinkjp-buzz-puzzle-game');
+  assert.match(byId['pento-birds'].source.localPath, /pento-birds-game/);
+  assert.equal(byId['pento-birds'].tier, 'free', 'PENTO BIRDS has no in-app purchase');
+  // Every title that shipped today opens its new-title PRO window from today.
+  for (const id of ['pento-dogs', 'pento-cats', 'pento-birds', 'pazspin', 'puzdebi']) {
+    assert.match(byId[id].addedAt, /^2026-12-11/, `${id} arrival day`);
+  }
 });
 
 test('PENTO ATLAS packs the 0.27 single-file build with audited patches', () => {

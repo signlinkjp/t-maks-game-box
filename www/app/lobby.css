@@ -87,13 +87,30 @@ body::after {
 
 /* ---------------------------------------------------------------- top bar */
 
+/* The top bar keeps its place while a panel scrolls under it, so a section
+   heading can never end up behind the clock or the Dynamic Island. Its own
+   top padding clears the notch: `--tgb-safe-top` is set from the native view's
+   own insets at boot when the CSS environment reports nothing (a WKWebView
+   that draws under the status bar), and the environment value is the fallback
+   everywhere else. */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 16;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
+  padding: calc(max(env(safe-area-inset-top, 0px), var(--tgb-safe-top, 0px)) + 10px) calc(14px + max(env(safe-area-inset-right, 0px), var(--tgb-safe-right, 0px))) 8px calc(14px + max(env(safe-area-inset-left, 0px), var(--tgb-safe-left, 0px)));
+  background: rgba(255, 206, 78, 0.36);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: box-shadow 0.18s ease;
 }
+
+/* Only once something is actually scrolling underneath does the bar get an
+   edge; at rest the lobby looks exactly as it did. */
+.topbar.is-scrolled { box-shadow: 0 6px 16px rgba(120, 60, 0, 0.18); }
 
 .brand {
   display: flex;
@@ -163,7 +180,7 @@ body::after {
 
 .main {
   flex: 1;
-  padding: 4px calc(12px + env(safe-area-inset-right, 0px)) calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 24px) calc(12px + env(safe-area-inset-left, 0px));
+  padding: 4px calc(12px + max(env(safe-area-inset-right, 0px), var(--tgb-safe-right, 0px))) calc(var(--tabbar-h) + max(env(safe-area-inset-bottom, 0px), var(--tgb-safe-bottom, 0px)) + 24px) calc(12px + max(env(safe-area-inset-left, 0px), var(--tgb-safe-left, 0px)));
 }
 
 .panel { display: flex; flex-direction: column; gap: 14px; padding-bottom: 6px; }
@@ -707,7 +724,7 @@ body::after {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 2px;
-  padding: 6px calc(8px + env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 6px) calc(8px + env(safe-area-inset-left, 0px));
+  padding: 6px calc(8px + max(env(safe-area-inset-right, 0px), var(--tgb-safe-right, 0px))) calc(max(env(safe-area-inset-bottom, 0px), var(--tgb-safe-bottom, 0px)) + 6px) calc(8px + max(env(safe-area-inset-left, 0px), var(--tgb-safe-left, 0px)));
   background: linear-gradient(180deg, #fff8e8, #ffeccb);
   border-top: 3px solid var(--line);
   box-shadow: 0 -6px 18px rgba(120, 60, 0, 0.18);
@@ -887,13 +904,13 @@ body::after {
 
 /* Landscape phones: keep the shell usable, the tab bar short. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .topbar { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
+  .topbar { padding-top: calc(max(env(safe-area-inset-top, 0px), var(--tgb-safe-top, 0px)) + 6px); }
   .brand__icon { width: 36px; height: 36px; }
   .sheet__card { max-height: 96dvh; }
   .tabbar__item { min-height: 46px; }
   .tabbar__item span { display: none; }
   .tabbar { --tabbar-h: 54px; }
-  .main { padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px) + 14px); }
+  .main { padding-bottom: calc(54px + max(env(safe-area-inset-bottom, 0px), var(--tgb-safe-bottom, 0px)) + 14px); }
 }
 
 /* ------------------------------------------------------------ large text --
@@ -1003,3 +1020,100 @@ html[data-text-size="xlarge"] .today { padding: 12px; }
 html[data-text-size="xlarge"] .ticket__title { font-size: 0.94rem; }
 html[data-text-size="xlarge"] .ticket__text { font-size: 0.72rem; }
 html[data-text-size="xlarge"] .ticket__stub { width: 62px; }
+
+/* --------------------------------------------------- news / お知らせ / 1.2.0 */
+
+.news-card { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+.news-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.news-card__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: #5b2f0c;
+}
+.news-card__title .icon { color: var(--vermilion); }
+
+.news-item {
+  border-top: 2px dashed rgba(122, 61, 18, 0.25);
+  padding-top: 10px;
+}
+.news-item:first-of-type { border-top: none; padding-top: 0; }
+
+.news-item__date {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #8a5a26;
+  margin-bottom: 2px;
+}
+
+.news-item__title {
+  margin: 0 0 3px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  line-height: 1.35;
+  color: #40260f;
+}
+
+.news-item__body {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: pre-line;
+}
+
+.news-more {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 2px 0;
+  color: #a81a1a;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The request box: a mail draft on the player's own phone, nothing sent by us. */
+.request-card {
+  padding: 14px;
+  background: linear-gradient(180deg, #fffaf0 0%, #ffeecb 100%);
+}
+.request-card h2 { margin: 0 0 4px; font-size: 0.95rem; font-weight: 900; color: #5b2f0c; }
+.request-card p { margin: 0 0 10px; font-size: 0.78rem; line-height: 1.6; font-weight: 600; color: var(--ink-soft); }
+.request-card .btn { width: 100%; text-decoration: none; }
+.request-card .request-note { margin: 8px 0 0; font-size: 0.68rem; color: #7c4a17; }
+
+/* The completion reward ticket, shown next to the one-shot ticket. */
+.ticket--reward .ticket__stub { background: linear-gradient(180deg, #ffd66b 0%, #d98a00 100%); border-right-color: rgba(200, 120, 0, 0.5); }
+.ticket--reward .ticket__kicker { color: #8a4b00; }
+
+.stamp-reward {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+.stamp-reward__seal {
+  width: 46px; height: 46px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 3px solid var(--gold-deep);
+  background: #fff6d9;
+  color: #a86500;
+  font-weight: 900;
+  font-size: 0.86rem;
+}

@@ -6,8 +6,9 @@ import Capacitor
 /* T-maks Game Box — the shell bits a web game cannot do itself on iOS, plus the
  * compatibility names the games already call.
  *
- *   TGamesShell   orientation lock per game, keep-awake, open a link in Safari,
- *                 stop the app's audio session
+ *   TGamesShell   orientation lock per game, keep-awake, the view's own safe-area
+ *                 insets (the lobby clears the clock with them), open a link in
+ *                 Safari, stop the app's audio session
  *   *Audio        the games' own audio plugin names: answer "ok: false" so the
  *                 game keeps using its Web Audio voices (the best path in a
  *                 WKWebView); nothing is silently muted
@@ -26,8 +27,29 @@ public class TGamesShellPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setImmersive", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openExternal", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "exitApp", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "stopAllAudio", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "stopAllAudio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "safeArea", returnType: CAPPluginReturnPromise)
     ]
+
+    /// The insets this WebView has to keep clear itself. The box draws its own
+    /// padding and lets the WebView fill the screen, and WKWebView does not
+    /// always report those insets to CSS (`env(safe-area-inset-*)` can be 0),
+    /// which left the brand row and a scrolled section head behind the clock.
+    /// The view knows them, so the lobby asks once at boot.
+    @objc public func safeArea(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            let view = self.bridge?.viewController?.view
+            let insets = view?.safeAreaInsets ?? .zero
+            call.resolve([
+                "top": Double(insets.top),
+                "right": Double(insets.right),
+                "bottom": Double(insets.bottom),
+                "left": Double(insets.left),
+                "width": Double(view?.bounds.width ?? 0),
+                "height": Double(view?.bounds.height ?? 0)
+            ])
+        }
+    }
 
     @objc public func setOrientation(_ call: CAPPluginCall) {
         let value = call.getString("orientation") ?? "portrait"

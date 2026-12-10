@@ -13,22 +13,34 @@ lobby, the games themselves, one monthly pass, and a thin native shell
   StoreKit 2. All prices live in the stores, never in the app text.
 - targetSdk 36, minSdk 24, Java/Kotlin 21 (Capacitor 8 requirement); iOS 15+,
   Capacitor 8.6.2 via Swift Package Manager
-- Always free: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS**
-  (full PRO behaviour, no time limit)
-- 1.1.0 adds six titles: **PENTO VEHICLES / NIN×2 / イングリッシュパズル /
-  FIVE PUNCH!! / JANKeN PoN World / CODE DUEL**. Every shipped title's normal
-  version is free to play at any time; the 3-day PRO ticket below and the pass
-  open the PRO features. Each of the six is also in its own 72-hour PRO window
-  from `addedAt` (set `addedAt` to the day the build actually goes on sale)
+- Always free: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS /
+  PENTO BIRDS / PAZSPIN!! / PUZZLE de BINGO!!** (full PRO behaviour, no time
+  limit; the last three have no in-app purchase at all)
+- 1.2.0 adds five titles from their published standalone builds: **PAZSPIN!! /
+  PUZZLE de BINGO!! / PENTO DOGS / PENTO CATS / PENTO BIRDS**, and brings
+  Kachi Kachi Catch (1.0.1 Build 10), PENTO VEHICLES (1.0.1) and
+  イングリッシュパズル (1.0.1 Build 118) up to their shipped builds. Every
+  shipped title's normal version is free to play at any time; the 3-day PRO
+  ticket below and the pass open the PRO features. Each new title is also in
+  its own 72-hour PRO window from `addedAt` (set `addedAt` to the day the build
+  actually goes on sale)
 - **3-day PRO ticket**: one per device, untouched until the player presses it,
   then every shipped title runs in PRO for 72 hours. The press is kept in
   localStorage and mirrored to the iOS Keychain (`TGamesTicket`), so deleting
   and reinstalling the app neither restarts nor refills it. No server, no
   account; App Privacy stays "Data Not Collected".
-- Coming-soon row on the lobby: **PUZZLE de BINGO!! / PAZSPIN!! / IAI!! /
-  PENTO BIRDS / DOROKEI**, then ICE WOLF, SHOOTOUT 4, PENTO DOGS, PENTO CATS
-- The pass sheet also says a favourite title can be bought as PRO in its own
-  standalone app (one-time, from ¥200); the store description memo lives at
+- **Stamp-completion reward**: all five stamps (all reachable in the free
+  version) earn one more 3-day PRO ticket, pressed by the player and kept under
+  its own Keychain item (`stamp-reward-v1`) so a reinstall cannot hand it out
+  twice. PRO follows whichever ticket ends last.
+- **お知らせ / news** on the home tab with the 1.2.0 announcements (IAI!!'s PRO
+  renewal, the games that keep growing, the release plan) and a **request box**
+  that opens a mail draft to `t.maks.ts@gmail.com`; the player decides whether
+  to send it. Nothing is sent by the app.
+- Coming-soon row on the lobby: **IAI!! / ICE WOLF**, then SHOOTOUT 4 / DOROKEI
+- The pass sheet and the settings' "about" note say a favourite title can also
+  be downloaded on its own, free, with its PRO as a one-time purchase (from
+  ¥200); the store description memo lives at
   `notes/t-maks-game-box-store-description-1.1.0.md` in the workspace root
   (`../../notes/` from this repository)
 
@@ -65,9 +77,9 @@ so `npm run pack` keeps the committed copy when a game's source is absent, and
 ```bash
 npm ci
 npm run build:all      # build:i18n → pack → check
-npm test               # 76 unit checks
-npm run e2e            # 136 browser checks + screenshots in ../../downloads
-npm run e2e:ios        # 47 iOS WebView checks (StoreKit offers + safe area)
+npm test               # 100 unit checks
+npm run e2e            # 255 browser checks + screenshots in ../../downloads
+npm run e2e:ios        # 54 iOS WebView checks (StoreKit offers + safe area)
 npm run serve          # http://localhost:4321 for a quick look in a browser
 npx cap sync android && (cd android && ./gradlew :app:bundleRelease)
 npx cap sync ios       # then archive in Xcode, or run the TestFlight workflow by hand

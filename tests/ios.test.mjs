@@ -20,6 +20,8 @@ const appDelegate = await read(join(IOS, 'App', 'AppDelegate.swift'));
 const privacyManifest = await read(join(IOS, 'App', 'PrivacyInfo.xcprivacy'));
 const packageSwift = await read(join(IOS, 'CapApp-SPM', 'Package.swift'));
 const capacitorConfig = await read(join(ROOT, 'capacitor.config.ts'));
+const lobbySource = await read(join(ROOT, 'www', 'app', 'lobby.js'));
+const lobbyCss = await read(join(ROOT, 'www', 'app', 'lobby.css'));
 
 test('the iOS project exists beside the Android one', async () => {
   assert.ok(await exists(join(IOS, 'App.xcodeproj', 'project.pbxproj')));
@@ -48,6 +50,18 @@ test('the iOS WebView uses https://localhost and the box safe-area setup', () =>
   assert.match(capacitorConfig, /iosScheme: 'https'/);
   assert.match(capacitorConfig, /contentInset: 'never'/);
   assert.match(capacitorConfig, /hostname: 'localhost'/);
+});
+
+test('the shell answers the safe-area question the lobby asks at boot', () => {
+  // The field bug: the WebView fills the screen and CSS reports no inset, so the
+  // brand row sat behind the clock. TGamesShell reports the view's own insets.
+  assert.match(shell, /CAPPluginMethod\(name: "safeArea"/);
+  assert.match(shell, /safeAreaInsets/);
+  assert.match(lobbySource, /typeof shell\.safeArea === 'function'/);
+  // The values are minimums, so a rotation still follows the system.
+  assert.match(lobbyCss, /max\(env\(safe-area-inset-top, 0px\), var\(--tgb-safe-top, 0px\)\)/);
+  // The top bar keeps its place while a panel scrolls under it.
+  assert.match(lobbyCss, /\.topbar \{[^}]*position: sticky/s);
 });
 
 test('the StoreKit 2 plugin is in the app target and registered in the bridge', () => {

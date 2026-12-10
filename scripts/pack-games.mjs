@@ -291,27 +291,40 @@ async function gameConfig(game) {
  * to be handed to the box as a finished product; every patch is listed in the
  * catalog so the change is auditable, and a patch that no longer matches stops
  * the build instead of drifting silently.
+ *
+ * A patch changes the entry document unless it names its own `file` (a path
+ * inside the packed folder, e.g. "native.js"), which is how a game whose PRO
+ * flag lives in its own script can still follow the box's access.
  */
 async function applyPatches(dir, game, log) {
   const patches = game.patches || [];
   if (!patches.length) return 0;
-  const entry = join(dir, game.entry || 'index.html');
-  let text = await readFile(entry, 'utf8');
-  let applied = 0;
+  const byFile = new Map();
   for (const patch of patches) {
-    if (patch.regex) {
-      const regex = new RegExp(patch.regex, patch.flags || 'g');
-      const before = text;
-      text = text.replace(regex, patch.replace ?? '');
-      if (text === before) throw new Error(`${game.id}: patch did not match: ${patch.regex.slice(0, 70)}`);
-      applied += 1;
-    } else {
-      if (!text.includes(patch.find)) throw new Error(`${game.id}: patch did not match: ${String(patch.find).slice(0, 70)}`);
-      text = text.split(patch.find).join(patch.replace ?? '');
-      applied += 1;
-    }
+    const name = patch.file || game.entry || 'index.html';
+    if (!byFile.has(name)) byFile.set(name, []);
+    byFile.get(name).push(patch);
   }
-  await writeFile(entry, text);
+  let applied = 0;
+  for (const [name, list] of byFile) {
+    const path = join(dir, name);
+    if (!existsSync(path)) throw new Error(`${game.id}: patch file not found: ${name}`);
+    let text = await readFile(path, 'utf8');
+    for (const patch of list) {
+      if (patch.regex) {
+        const regex = new RegExp(patch.regex, patch.flags || 'g');
+        const before = text;
+        text = text.replace(regex, patch.replace ?? '');
+        if (text === before) throw new Error(`${game.id}: patch did not match in ${name}: ${patch.regex.slice(0, 70)}`);
+        applied += 1;
+      } else {
+        if (!text.includes(patch.find)) throw new Error(`${game.id}: patch did not match in ${name}: ${String(patch.find).slice(0, 70)}`);
+        text = text.split(patch.find).join(patch.replace ?? '');
+        applied += 1;
+      }
+    }
+    await writeFile(path, text);
+  }
   log(`  patches: ${applied} applied to the packed copy`);
   return applied;
 }

@@ -2,7 +2,7 @@
 window.__TGB_GAME__ = {
   "id": "kachi",
   "title": "Kachi Kachi Catch",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "orientation": "portrait",
   "tier": "free",
   "online": false,

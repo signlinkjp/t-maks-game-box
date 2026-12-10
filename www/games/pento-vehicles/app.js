@@ -25,7 +25,7 @@ function townJob(v){const specific={fire:['消防署から出動','Responds from
 function pieceArt(c){let w=Math.max(...c.map(x=>x[0]))+1,h=Math.max(...c.map(x=>x[1]))+1;return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${c.map(([x,y])=>`<rect x="${x+.025}" y="${y+.025}" width=".95" height=".95" rx=".08" fill="#879eae" stroke="#526f81" stroke-width=".035"/>`).join('')}</svg>`;}
 function tone(win=false){if(!save.sound)return;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();for(let [i,f] of (win?[523,659,784,1047]:[520]).entries()){let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.065,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.15);}}catch{}}
 let bgmAudio=null,audioUnlocked=false;
-function syncBgm(){if(!bgmAudio){bgmAudio=new Audio('assets/audio/town-theme.wav');bgmAudio.loop=true;bgmAudio.volume=.16;}if(save.bgm&&audioUnlocked&&!document.hidden)bgmAudio.play().catch(()=>{});else bgmAudio.pause();}
+function syncBgm(){if(!bgmAudio){bgmAudio=new Audio('assets/audio/town-theme.m4a');bgmAudio.loop=true;bgmAudio.volume=.16;}if(save.bgm&&audioUnlocked&&!document.hidden)bgmAudio.play().catch(()=>{});else bgmAudio.pause();}
 function unlockAudio(){audioUnlocked=true;syncBgm();}
 document.addEventListener('pointerdown',unlockAudio,{once:true});document.addEventListener('visibilitychange',syncBgm);
 function vehicleSound(id){if(!save.sound)return;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();let f=id==='rocket'?85:id==='plane'||id==='heli'?175:id==='train'||id==='fasttrain'||id==='steam'?250:id==='ship'||id==='sail'?135:115;let t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=id==='fire'||id==='ambulance'?'sine':'sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*(id==='rocket'?3:1.5),t+.65);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.045,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.72);}catch{}}
@@ -38,199 +38,51 @@ function vehicle(id){return VEHICLES.find(v=>v.id===id)||PURE_VEHICLES.find(v=>v
 function cards(mode){let list=VEHICLES.filter(v=>filter==='all'||v.category===filter),pages=Math.ceil(list.length/20);listPage=Math.min(listPage,Math.max(0,pages-1));let shown=list.slice(listPage*20,(listPage+1)*20);let heading=mode==='collection'?`<p class="collection-note"><strong>${collectedTotal()} / ${VEHICLES.length}</strong> ${tr('獲得済み · HARDクリアで写真を獲得','collected · Complete HARD to unlock a photo')}</p>`:'';return heading+`<div class="grid">${shown.map(v=>{let locked=mode==='collection'&&!collected(v);let visual=mode==='play'?puzzleArt(v):locked?puzzleArt(v,HARD_INDEX,true):art(v);let content=`${visual}<strong>${name(v)}</strong><small>${locked?tr('🔒 HARDクリアで獲得','🔒 Complete HARD to unlock'):mode==='collection'?tr('✓ 写真獲得済み','✓ Photo collected'):cat(v.category)+' · '+count(v)+'/5'}</small>`;return locked?`<div class="tile collection-locked" aria-label="${name(v)} ${tr('未獲得','Locked')}">${content}</div>`:`<button class="tile" onclick="${mode==='play'?`choose('${v.id}')`:`detail('${v.id}')`}">${content}${mode!=='collection'?`<div class="progress"><span style="width:${count(v)*20}%"></span></div>`:''}</button>`;}).join('')}</div><div class="pagination"><button onclick="setListPage(${listPage-1})" ${listPage===0?'disabled':''}>‹ ${tr('前へ','Previous')}</button><span>${listPage+1} / ${pages}</span><button onclick="setListPage(${listPage+1})" ${listPage>=pages-1?'disabled':''}>${tr('次へ','Next')} ›</button></div>`;}
 function filters(){return `<div class="filter">${['all',...Object.keys(cats)].map(c=>button(c==='all'?tr('すべて','All'):cat(c),`setFilter('${c}')`,filter===c?'active':'')).join('')}</div>`;}
 function setFilter(c){filter=c;listPage=0;render();}function setListPage(n){listPage=n;render();window.scrollTo({top:0,behavior:'instant'});}let chosen=null;function choose(id){chosen=vehicle(id);go('choose');}function detail(id){chosen=vehicle(id);go('detail');}
-/* ===== のりものパーク v0.3.5 — 画面いっぱいの街をドラッグ／ピンチで歩き、乗り物は切り抜きで街の縮尺に合わせて配置 ===== */
-const PARK_ZONES=[
-  {key:'space',  ja:'宇宙基地', en:'Spaceport', x:27, px:26, py:6,  slots:[[44,14,'r'],[46,8,'r'],[27,15,'r'],[49,15,'l']]},
-  {key:'airport',ja:'空港',     en:'Airport',   x:84, px:78, py:12, slots:[[79,26,'r'],[87,30,'l'],[73,31,'r'],[92,21,'r']]},
-  {key:'homes',  ja:'くらしの街',en:'Homes',    x:16, px:16, py:33, slots:[[14,50,'r'],[18,43,'r'],[12,56,'l'],[21,47,'r']]},
-  {key:'works',  ja:'建設現場', en:'Works',     x:22, px:22, py:53, slots:[[19,64,'r'],[23,72,'l'],[27,68,'r'],[17,76,'r']]},
-  {key:'rail',   ja:'駅と鉄道', en:'Station',   x:60, px:57, py:42, slots:[[56,58,'r'],[64,52,'l'],[70,62,'r'],[54,66,'r']]},
-  {key:'harbor', ja:'港',       en:'Harbor',    x:84, px:80, py:50, slots:[[80,66,'r'],[86,60,'l'],[90,74,'l'],[76,70,'r']]},
-  {key:'city',   ja:'まちなか', en:'Downtown',  x:10, px:8,  py:66, slots:[[5,83,'r'],[12,73,'r'],[18,84,'r'],[23,74,'l']]}
-];
-let parkOffset=0;
-const PARK_W={'陸':76,'鉄道':120,'空':108,'海':118,'宇宙':76};
-// 地図の奥行きに合わせた縮尺（画面上部ほど小さい）
-const parkPersp=y=>.66+.34*Math.min(1,Math.max(0,y/100));
+/* ===== のりものパーク — Three.js の立体の街。7つの地区を歩き、乗り物は切り抜きのまま仕事をする ===== */
+let parkApi=null;
+/* relative size of each body style, so a bicycle is small and a train is long */
 const PARK_SMALL={bike:.6,motorcycle:.64,scooter:.6,wheelchair:.5,quad:.68,snowmobile:.68,baggagecart:.6,car:.86,taxi:.86,sports:.84,police:.86,ambulance:.9,deliveryvan:.9,minivan:.9,cargobike:.62,ferry:.95,tugboat:.9,fishing:.95,icebreaker:.95,catamaran:.9,riverboat:.9,researchship:.95,balloon:.62,capsule:.7,lander:.75,servicer:.7,orbitaltug:.7,asteroidcraft:.7,booster:.62,marsascent:.62,rocket:.62,spaceplane:.95,glider:.95};
-// 縦長の乗り物（ロケット等）は高さ基準で拡大し、細く見えすぎないようにする
-const PARK_TALL={rocket:2.9,marsascent:1.75,booster:1.55};
-function parkWidth(v){return (PARK_W[v.category]||96)*(PARK_SMALL[v.id]||1);}
-function parkActor(v,x,y,dir){
-  const w=Math.round(parkWidth(v)*parkPersp(y)),hr=PARK_TALL[v.id]||1.25;
-  return `<button class="park-veh pk-${townMode(v)}" style="left:${x}%;top:${y}%;--w:${w}px;--hr:${hr};--flip:${dir==='l'?-1:1};--delay:${((x*3)%9)*.31}s;z-index:${100+Math.round(y)}" data-veh="${v.id}" onclick="parkTap(event,'${v.id}')" aria-label="${name(v)}：${townJob(v)}"><i class="park-shadow"></i><img src="${(window.CUTOUT_DATA&&window.CUTOUT_DATA[v.id])||'assets/cutouts/'+v.id+'.webp'}" alt="" draggable="false" loading="lazy"><span class="park-bubble"><b>${name(v)}</b><em>${townJob(v)}</em></span></button>`;
-}
-function parkActors(owned){
-  const by={};
-  owned.forEach(v=>{(by[townZone(v)]=by[townZone(v)]||[]).push(v);});
-  const out=[];
-  PARK_ZONES.forEach(z=>{
-    const group=by[z.key]||[];
-    const n=Math.min(z.slots.length,group.length);
-    for(let i=0;i<n;i++){
-      const v=group[(parkOffset*n+i)%group.length];
-      const [x,y,dir]=z.slots[i];
-      out.push(parkActor(v,x,y,dir));
-    }
-  });
-  return out.join('');
-}
+function parkZoneList(){return window.Park3D?Park3D.zones():[];}
 function renderPark(){
-  const owned=VEHICLES.filter(v=>count(v));
+  const owned=VEHICLES.filter(count);
   const grown=owned.length>=30?4:owned.length>=15?3:owned.length>=5?2:owned.length?1:0;
-  const zones=[...PARK_ZONES].sort((a,b)=>a.x-b.x);
+  const zones=parkZoneList();
+  const countIn=k=>owned.filter(v=>townZone(v)===k).length;
   main.innerHTML=`<section class="park" id="parkRoot">
-  <div class="park-view" id="parkView" aria-label="${tr('ドラッグで歩ける乗り物パーク','Drag to explore the vehicle park')}">
-    <div class="park-world" id="parkWorld">
-      <img class="park-map" src="assets/photos/connected-city.webp" alt="" draggable="false">
-      ${PARK_ZONES.map(z=>`<span class="park-pin pin-${z.key} ${owned.some(v=>townZone(v)===z.key)?'on':''}" style="left:${z.px}%;top:${z.py}%" onclick="parkPin(event,${z.x})">${tr(z.ja,z.en)}</span>`).join('')}
-      ${parkActors(owned)}
-    </div>
-  </div>
+  <div class="park3d" id="parkStage"></div>
+  <div class="park-vignette" aria-hidden="true"></div>
   <div class="park-top">
     <button class="park-back" onclick="back()" aria-label="${tr('戻る','Back')}">←</button>
-    <div class="park-title"><strong>${tr('のりものパーク','Vehicle park')}</strong><span>${owned.length}/100 ${tr('台','vehicles')} ・ ${tr('街の成長','Growth')} ${grown}/4</span></div>
-    <div class="park-zoom"><button onclick="parkZoom(-1)" aria-label="${tr('縮小','Zoom out')}">−</button><button onclick="parkZoom(1)" aria-label="${tr('拡大','Zoom in')}">＋</button></div>
+    <div class="park-title"><strong>${tr('のりものパーク','Vehicle park')}</strong><span>${owned.length}/100 ${tr('台','vehicles')} ・ <span class="pt-growth">${tr('街の成長','Growth')} ${grown}/4</span></span></div>
+    <div class="park-zoom"><button onclick="parkReset(event)" aria-label="${tr('全体を見る','See the whole town')}">⤢</button><button onclick="parkZoom(-1)" aria-label="${tr('縮小','Zoom out')}">−</button><button onclick="parkZoom(1)" aria-label="${tr('拡大','Zoom in')}">＋</button></div>
   </div>
   <div class="park-bottom">
     <div class="park-status" id="parkStatus">${owned.length?tr('乗り物をタップすると仕事をします','Tap a vehicle to see it at work'):tr('パズルをクリアして街に乗り物を呼ぼう','Clear puzzles to bring vehicles into town')}</div>
-    <div class="park-chips" aria-label="${tr('エリアへ移動','Jump to an area')}">${zones.map(z=>`<button class="${owned.some(v=>townZone(v)===z.key)?'has':''}" onclick="parkPin(event,${z.x})">${tr(z.ja,z.en)}</button>`).join('')}${owned.length>20?`<button onclick="parkCycle(event)">↻ ${tr('入替','Shuffle')}</button>`:''}</div>
-    <div class="park-mini" id="parkMini" onclick="parkMiniJump(event)" aria-label="${tr('街の全体図','City overview')}"><img src="assets/photos/connected-city.webp" alt=""><i id="parkMiniWin"></i></div>
+    <div class="park-chips" aria-label="${tr('エリアへ移動','Jump to an area')}">${zones.map(z=>`<button class="${countIn(z.key)?'has':''}" data-zone="${z.key}" onclick="parkFly('${z.key}',event)">${tr(z.ja,z.en)}${countIn(z.key)?`<i>${countIn(z.key)}</i>`:''}</button>`).join('')}${owned.length>20?`<button class="park-reset" onclick="parkCycle(event)" aria-label="${tr('入替','Shuffle')}">↻</button>`:''}</div>
   </div>
   ${owned.length?'':'<div class="park-empty-card"><strong>'+tr('まだ乗り物がいません','No vehicles yet')+'</strong><span>'+tr('1台でもパズルをクリアすると、この街に登場します。','Clear one puzzle and it appears in this town.')+'</span><button onclick="go(\'play\')">'+tr('パズルを遊ぶ','Play a puzzle')+'</button></div>'}
-  ${owned.length?`<div class="park-hint" id="parkHint">${tr('ドラッグで街を歩く ・ ピンチ／ダブルタップで拡大','Drag to walk the town · pinch or double-tap to zoom')}</div>`:''}
+  <div class="park-hint" id="parkHint">${tr('1本指で回転 ・ 2本指で移動とズーム ・ 乗り物をタップ','One finger to orbit · two to pan and zoom · tap a vehicle')}</div>
   </section>`;
-  parkInit();
-}
-const PK={s:1,x:0,y:0,min:.18,max:2.6,vw:0,vh:0,ww:0,wh:0,moved:false,ptrs:new Map(),pinch:null,raf:0,vx:0,vy:0,lt:0,downX:0,downY:0,lastTap:0,tapX:0,tapY:0};
-function parkMeasure(){
-  const view=$('#parkView'),world=$('#parkWorld');
-  if(!view||!world)return false;
-  PK.vw=view.clientWidth;PK.vh=view.clientHeight;
-  PK.wh=Math.max(PK.vh,560);PK.ww=PK.wh*1983/793;
-  world.style.width=PK.ww+'px';world.style.height=PK.wh+'px';
-  PK.min=Math.min(.9,PK.vw/PK.ww*1.35);
-  PK.s=Math.min(1.35,Math.max(1,PK.min));
-  PK.x=(PK.vw-PK.ww*PK.s)/2;PK.y=(PK.vh-PK.wh*PK.s)/2;
-  return true;
-}
-function parkClamp(){
-  const w=PK.ww*PK.s,h=PK.wh*PK.s;
-  PK.x=w<=PK.vw?(PK.vw-w)/2:Math.min(0,Math.max(PK.vw-w,PK.x));
-  PK.y=h<=PK.vh?(PK.vh-h)/2:Math.min(0,Math.max(PK.vh-h,PK.y));
-}
-function parkApply(anim){
-  const world=$('#parkWorld');if(!world)return;
-  world.style.transition=anim?'transform .38s cubic-bezier(.22,.72,.24,1)':'none';
-  world.style.transform=`translate3d(${PK.x}px,${PK.y}px,0) scale(${PK.s})`;
-  PK.curX=((PK.vw/2-PK.x)/PK.s)/PK.ww*100;
-  const win=$('#parkMiniWin');
-  if(win){const l=(-PK.x/PK.s)/PK.ww*100,w=PK.vw/PK.s/PK.ww*100;win.style.left=Math.max(0,Math.min(100-w,l))+'%';win.style.width=Math.min(100,w)+'%';}
-}
-function parkZoomAt(f,cx,cy,anim){
-  const ns=Math.max(PK.min,Math.min(PK.max,PK.s*f));
-  if(ns===PK.s)return;
-  const wx=(cx-PK.x)/PK.s,wy=(cy-PK.y)/PK.s;
-  PK.s=ns;PK.x=cx-wx*ns;PK.y=cy-wy*ns;parkClamp();parkApply(anim);
-}
-function parkZoom(dir){
-  const view=$('#parkView');if(!view)return;
-  parkZoomAt(dir>0?1.35:1/1.35,PK.vw/2,PK.vh/2,true);
-}
-function parkJumpX(pct,anim=true){
-  PK.x=PK.vw/2-pct/100*PK.ww*PK.s;parkClamp();parkApply(anim);
-}
-function parkPin(e,pct){e.stopPropagation();parkJumpX(pct);}
-function parkMiniJump(e){
-  e.stopPropagation();
-  const r=e.currentTarget.getBoundingClientRect();
-  parkJumpX((e.clientX-r.left)/r.width*100);
-}
-function parkGlide(){
-  cancelAnimationFrame(PK.raf);
-  const step=()=>{
-    PK.x+=PK.vx;PK.y+=PK.vy;PK.vx*=.94;PK.vy*=.94;parkClamp();parkApply();
-    if(Math.abs(PK.vx)>.4||Math.abs(PK.vy)>.4)PK.raf=requestAnimationFrame(step);
-  };
-  PK.raf=requestAnimationFrame(step);
-}
-function parkInit(){
-  if(!parkMeasure())return;
-  const view=$('#parkView');
-  if(!view)return;
-  if(!PK.keep){
-    const first=VEHICLES.filter(v=>count(v))[0];
-    if(first){const z=PARK_ZONES.find(z=>z.key===townZone(first));if(z)parkJumpX(z.x,false);}
+  const host=$('#parkStage');
+  const hint=$('#parkHint');if(hint)setTimeout(()=>hint.classList.add('fade'),6800);
+  if(window.Park3D&&host){
+    try{parkApi=Park3D.mount(host,{
+      tr,
+      reduceMotion:!!save.reduceMotion,
+      vehicles:owned.map(v=>({id:v.id,zone:townZone(v),name:name(v),job:townJob(v),mode:townMode(v),category:v.category,size:PARK_SMALL[v.id]||1,habitat:cat(v.category)})),
+      onSelect:b=>{const st=$('#parkStatus');if(st)st.textContent=b.name+'：'+b.job;vehicleSound(b.id);vibrate(12);},
+      onOpenBook:id=>{detail(id);}
+    });}catch(err){parkApi=null;if(host)host.innerHTML='<div class="park-fallback">'+tr('この端末では3Dパークを表示できません。','This device cannot show the 3D park.')+'</div>';}
+  }else if(host){
+    host.innerHTML='<div class="park-fallback">'+tr('この端末では3Dパークを表示できません。','This device cannot show the 3D park.')+'</div>';
   }
-  PK.keep=false;
-  parkApply();
-  const rect=()=>view.getBoundingClientRect();
-  view.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'&&e.button!==0)return;
-    cancelAnimationFrame(PK.raf);
-    view.setPointerCapture?.(e.pointerId);
-    PK.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    PK.moved=false;PK.vx=0;PK.vy=0;PK.lt=performance.now();PK.downX=e.clientX;PK.downY=e.clientY;
-    if(PK.ptrs.size===2){
-      const [a,b]=[...PK.ptrs.values()],r=rect();
-      PK.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2-r.left,cy:(a.y+b.y)/2-r.top};
-    }
-  });
-  view.addEventListener('pointermove',e=>{
-    const p=PK.ptrs.get(e.pointerId);if(!p)return;
-    const px=p.x,py=p.y;p.x=e.clientX;p.y=e.clientY;
-    if(PK.ptrs.size>=2&&PK.pinch){
-      const [a,b]=[...PK.ptrs.values()],r=rect(),d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(PK.pinch.d>0)parkZoomAt(d/PK.pinch.d,PK.pinch.cx,PK.pinch.cy,false);
-      PK.pinch.d=d;PK.pinch.cx=(a.x+b.x)/2-r.left;PK.pinch.cy=(a.y+b.y)/2-r.top;
-      PK.moved=true;return;
-    }
-    const dx=e.clientX-px,dy=e.clientY-py;
-    if(!PK.moved&&Math.hypot(e.clientX-PK.downX,e.clientY-PK.downY)>7)PK.moved=true;
-    if(PK.moved){
-      PK.x+=dx;PK.y+=dy;
-      const dt=Math.max(8,performance.now()-PK.lt);
-      PK.vx=dx*16/dt;PK.vy=dy*16/dt;PK.lt=performance.now();
-      parkClamp();parkApply();
-    }
-  });
-  const end=e=>{
-    PK.ptrs.delete(e.pointerId);
-    if(PK.ptrs.size<2)PK.pinch=null;
-    if(PK.ptrs.size===0&&PK.moved&&Math.hypot(PK.vx,PK.vy)>1.2)parkGlide();
-  };
-  view.addEventListener('pointerup',end);
-  view.addEventListener('pointercancel',end);
-  view.addEventListener('click',e=>{
-    if(PK.moved)return;
-    const now=Date.now();
-    if(now-PK.lastTap<330&&Math.hypot(e.clientX-PK.tapX,e.clientY-PK.tapY)<44){
-      const r=rect();parkZoomAt(PK.s>1.45?.5:1.9,e.clientX-r.left,e.clientY-r.top,true);PK.lastTap=0;
-    }else{PK.lastTap=now;PK.tapX=e.clientX;PK.tapY=e.clientY;}
-  });
-  view.addEventListener('wheel',e=>{e.preventDefault();const r=rect();parkZoomAt(e.deltaY<0?1.12:.9,e.clientX-r.left,e.clientY-r.top,false);},{passive:false});
-  const hint=$('#parkHint');
-  if(hint)setTimeout(()=>{hint.style.opacity='0';},3800);
-  if(!window.__parkResize){window.__parkResize=()=>{if(!$('#parkView'))return;parkMeasure();parkClamp();parkApply();};window.addEventListener('resize',window.__parkResize);}
 }
-function parkTap(ev,id){
-  ev?.stopPropagation?.();
-  if(PK.moved){ev?.preventDefault?.();return;}
-  const v=vehicle(id);if(!v)return;
-  document.querySelectorAll('.park-veh.talk').forEach(n=>n.classList.remove('talk'));
-  const el=document.querySelector(`.park-veh[data-veh="${id}"]`);
-  if(el){
-    el.classList.remove('doing');void el.offsetWidth;el.classList.add('doing','talk');
-    setTimeout(()=>{el.classList.remove('doing');const b=document.querySelector('.park-veh.talk');},2500);
-  }
-  const st=$('#parkStatus');
-  if(st)st.textContent=name(v)+'：'+townJob(v);
-  vehicleSound(id);vibrate(12);
-}
-function parkCycle(ev){
-  ev?.stopPropagation?.();
-  const keep=PK.curX;parkOffset++;renderPark();PK.keep=true;parkJumpX(keep??50,false);
-}
+function parkFly(key,e){e?.stopPropagation?.();$('#parkHint')?.classList.add('fade');document.querySelectorAll('.park-chips button').forEach(b=>b.classList.toggle('active',b.dataset.zone===key));if(parkApi)parkApi.flyTo(key);}
+function parkReset(e){e?.stopPropagation?.();document.querySelectorAll('.park-chips button').forEach(b=>b.classList.remove('active'));if(parkApi)parkApi.resetView();}
+function parkZoom(dir){if(parkApi)parkApi.zoom(dir>0?.82:1.22);}
+function parkTap(){/* 3D park handles vehicle taps inside the canvas */}
+function parkPin(){}
+function parkCycle(e){e?.stopPropagation?.();if(parkApi){const n=parkApi.cycle();const st=$('#parkStatus');if(st)st.textContent=n?tr('表示する乗り物を入れ替えました','Showing another set of vehicles'):tr('すべての乗り物を表示しています','All vehicles are on show');}}
 
 /* ===== PRO — StoreKit 2 on iOS, a local preview in the browser ===== */
 let proNote='';
@@ -293,7 +145,7 @@ function openLocked(v,l){
   go('pro');
 }
 
-function render(){document.documentElement.lang=(typeof LANGUAGE_TAGS!=='undefined'&&LANGUAGE_TAGS[LANGUAGE_KEYS.indexOf(save.lang)])||save.lang;document.body.className=(save.size==='normal'?'':save.size)+(page==='game'?' playing':'')+(save.reduceMotion?' reduce-motion':'')+(page==='town'?' park-mode':'');$('#back').disabled=page==='home';$('#back').style.visibility=page==='home'?'hidden':'';$('#back').textContent=tr('← 戻る','← Back');$('#settings').textContent=tr('設定','Settings');$('#settings').disabled=page==='settings';document.querySelectorAll('.nav button').forEach((b,i)=>{let p=['home','play','book','collection','town'][i];b.textContent=[tr('ホーム','Home'),tr('遊ぶ','Play'),tr('図鑑','Book'),tr('コレクション','Collection'),tr('パーク','Park')][i];b.classList.toggle('active',page===p);});
+function render(){if(window.Park3D)Park3D.unmount();parkApi=null;document.documentElement.lang=(typeof LANGUAGE_TAGS!=='undefined'&&LANGUAGE_TAGS[LANGUAGE_KEYS.indexOf(save.lang)])||save.lang;document.body.className=(save.size==='normal'?'':save.size)+(page==='game'?' playing':'')+(save.reduceMotion?' reduce-motion':'')+(page==='town'?' park-mode':'');$('#back').disabled=page==='home';$('#back').style.visibility=page==='home'?'hidden':'';$('#back').textContent=tr('← 戻る','← Back');$('#settings').textContent=tr('設定','Settings');$('#settings').disabled=page==='settings';document.querySelectorAll('.nav button').forEach((b,i)=>{let p=['home','play','book','collection','town'][i];b.textContent=[tr('ホーム','Home'),tr('遊ぶ','Play'),tr('図鑑','Book'),tr('コレクション','Collection'),tr('パーク','Park')][i];b.classList.toggle('active',page===p);});
 if(page==='home'){let last=save.last&&vehicle(save.last.id);let v=last||VEHICLES[0];main.innerHTML=`<section class="panel hero"><small> T-MAKS · PENTO SERIES · ${tr('100種の乗り物・515盤面','100 vehicles · 515 boards')}</small><h1>PENTO VEHICLES</h1><p>${tr('世界の乗り物を、組み立てよう。','Build vehicles from around the world.')}</p>${v.pure?puzzleArt(v):art(v)}${last&&save.boards[v.id+'-'+save.last.l]?button(tr('続きから始める','Continue')+` · ${name(v)}`,`start('${v.id}',${save.last.l})`,'primary'):button(tr('パズルを始める','Start puzzle'),`go('play')`,'primary')}</section>${proPlanPanel()}<section class="panel"><h2>${tr('発見の記録','Your discoveries')}</h2><strong>${VEHICLES.filter(count).length} / ${VEHICLES.length} ${tr('種類','vehicles')}</strong><p>${total()} / ${VEHICLES.length*5+PURE_VEHICLES.length} ${tr('盤面クリア','stages cleared')}</p><div class="progress"><span style="width:${total()/(VEHICLES.length*5+PURE_VEHICLES.length)*100}%"></span></div></section><div class="grid">${[['🚘',tr('パズル','Puzzle'),'play'],['⬟',tr('純ペントミノ15面','15 pure pentomino puzzles'),'pure'],['📖',tr('乗り物図鑑','Vehicle book'),'book'],['🏆',tr('コレクション','Collection'),'collection'],['🚦',tr('のりものパーク','Vehicle park'),'town'],['❓',tr('乗り物クイズ','Vehicle quiz'),'quiz'],['📅',tr('日替わり','Daily'),'daily'],['🏅',tr('実績','Achievements'),'achievements'],['↗',tr('シェア','Share'),'share'],['💎','PRO','pro'],['⚙️',tr('設定','Settings'),'settings']].map(([i,t,p])=>button(i+' '+t,p==='daily'?'daily()':p==='quiz'?'newQuiz()':p==='share'?'shareGame()':`go('${p}')`,p==='town'?'home-park-link':'')).join('')}</div>`;}
 else if(page==='town'){renderPark();}
 else if(page==='achievements'){let badges=[[tr('最初の一台','First vehicle'),total()>=1],[tr('5面クリア','Five stages'),total()>=5],[tr('写真を獲得','Photo collector'),collectedTotal()>=1],[tr('5種類を集める','Five vehicles'),VEHICLES.filter(v=>count(v)).length>=5],[tr('クイズで5問正解','Quiz expert'),save.quizCorrect>=5]];main.innerHTML=`<section class="panel"><h1>${tr('実績・バッジ','Achievements and badges')}</h1><div class="badge-list">${badges.map(([label,won])=>`<div class="badge-card ${won?'won':''}"><b>${won?'★':'☆'}</b><span>${label}</span><small>${won?tr('達成','Unlocked'):tr('未達成','Locked')}</small></div>`).join('')}</div></section>`;}

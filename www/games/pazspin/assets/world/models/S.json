@@ -1,0 +1,13 @@
+{
+  "format": "PAZPY procedural mesh v1",
+  "id": "S",
+  "body": "rounded ellipsoid",
+  "eyes": "two small dark spheres, no whites",
+  "hands": "two small spheres",
+  "feet": "two short horizontal capsules",
+  "hat": "star",
+  "accessory": null,
+  "geometryUnits": "meters",
+  "palette": "#e8392f",
+  "paletteNote": "rainbow gradient body, red hat with gold 7"
+}

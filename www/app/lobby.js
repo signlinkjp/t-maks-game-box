@@ -12,6 +12,7 @@ import {
 } from './store.js';
 import { accessFor, accessParam, splitLeft, ticketAt } from './entitlement.js';
 import { currentTicket, syncTicket, useTicket } from './ticket.js';
+import { bestTicket, currentReward, syncReward, useReward, rewardReady, stampsComplete } from './reward.js';
 import { createBilling } from './billing.js';
 
 const I18N = window.TGB_I18N;
@@ -29,6 +30,8 @@ const state = {
   summary: null,
   entitlement: null,
   ticket: null,
+  reward: null,
+  ticketKind: 'standard',
   tab: 'home',
   filter: 'all',
   sort: 'new',
@@ -86,11 +89,16 @@ function gameById(id) {
 }
 
 function accessOf(game) {
-  return accessFor(game, { unlocked: state.entitlement.unlocked, ticket: state.ticket });
+  // Either ticket (the one-shot one or the stamp reward) opens PRO while it runs.
+  return accessFor(game, { unlocked: state.entitlement.unlocked, ticket: bestTicket(state.ticket, state.reward) });
 }
 
 function ticketState() {
   return ticketAt(state.ticket);
+}
+
+function rewardState() {
+  return ticketAt(state.reward);
 }
 
 /** "あと2日5時間" in the player's language. */
@@ -179,7 +187,8 @@ function renderAll() {
 
 function renderHome() {
   const panel = $('panel-home');
-  const total = state.catalog.games.length;
+  // "収録" counts what is actually in the box; announced titles are a separate row.
+  const total = playableGames().length;
   const summary = state.summary;
   const pick = dailyPick();
   const last = state.records.lastGame ? gameById(state.records.lastGame) : null;
@@ -204,6 +213,7 @@ function renderHome() {
     </section>
 
     ${ticketCard()}
+    ${rewardCard()}
 
     <div class="stats">
       <div class="stat"><span class="stat__value">${total}</span><span class="stat__label">${esc(t('home.statsGames'))}</span></div>
@@ -222,6 +232,8 @@ function renderHome() {
       </div>
       <button class="btn btn--gold btn--wide" type="button" data-open="${esc(pick.id)}">${esc(t('home.todayCta'))}</button>
     </section>
+
+    ${newsCard()}
 
     <div class="section-head"><h2>${esc(t('home.continueTitle'))}</h2></div>
     ${lastPlayable
@@ -299,6 +311,132 @@ function ticketCard() {
         <button class="btn btn--gold btn--wide" type="button" id="ticket-use" data-ticket-use><svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"></use></svg>${esc(t('ticket.useCta'))}</button>
       </div>
     </section>`;
+}
+
+/* ------------------------------------------------------------------ 1.2.0 --
+ * The news column, the request box and the stamp-completion reward ticket.
+ *
+ * The announcements are the 1.2.0 copy the brief asked for: IAI!!'s PRO
+ * renewal, the promise that every game keeps growing, and the release plan.
+ * They live here (not in the catalog) because each one is written copy, not a
+ * per-title fact: `NEWS` only orders them and dates them, `news.<id>.title` /
+ * `news.<id>.body` carry the words in all twelve languages.
+ */
+
+const NEWS = [
+  { id: 'iai', date: '2026.12.11' },
+  { id: 'grow', date: '2026.12.11' },
+  { id: 'schedule', date: '2026.12.11' }
+];
+
+function newsItemHtml(item) {
+  return `<article class="news-item">
+      <span class="news-item__date">${esc(item.date)}</span>
+      <h3 class="news-item__title">${esc(t(`news.${item.id}.title`))}</h3>
+      <p class="news-item__body">${esc(t(`news.${item.id}.body`))}</p>
+    </article>`;
+}
+
+/** The home column: the newest two, then a way into the whole sheet. */
+function newsCard() {
+  return `<section class="news-card card" id="home-news">
+    <div class="news-card__head">
+      <h2 class="news-card__title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sparkle"></use></svg>${esc(t('news.title'))}</h2>
+      <button class="news-more" type="button" id="open-news">${esc(t('news.more'))}</button>
+    </div>
+    ${NEWS.slice(0, 2).map(newsItemHtml).join('')}
+  </section>`;
+}
+
+/**
+ * The request box. The button is a mail draft on the player's own phone: the
+ * box has no server and sends nothing itself, and the player decides whether
+ * the mail leaves.
+ */
+function requestBlock() {
+  const to = 't.maks.ts@gmail.com';
+  const subject = encodeURIComponent(t('request.subject'));
+  const body = encodeURIComponent(`${t('request.body')}\n\n— T-maks Game Box ${state.catalog.app.versionName}`);
+  return `<h2>${esc(t('request.title'))}</h2>
+    <p>${esc(t('request.body'))}</p>
+    <a class="btn btn--primary" href="mailto:${to}?subject=${subject}&body=${body}" id="request-mail">${esc(t('request.cta'))}</a>
+    <p class="request-note">${esc(t('request.note'))}</p>`;
+}
+
+function renderNewsSheet() {
+  $('news-list').innerHTML = NEWS.map(newsItemHtml).join('');
+  $('news-request').innerHTML = requestBlock();
+}
+
+function openNews() {
+  renderNewsSheet();
+  openSheet('sheet-news');
+}
+
+/* ------------------------------------------------------- the reward ticket -- */
+
+function rewardCard() {
+  if (state.entitlement.unlocked) return '';
+  const running = rewardState();
+  const ready = rewardReady(state.summary, state.reward);
+
+  if (running.status === 'active') {
+    return `
+    <section class="ticket ticket--reward card" id="reward-card" data-reward-state="active">
+      <div class="ticket__stub" aria-hidden="true">
+        <svg class="ticket__stub-icon"><use href="#i-star"></use></svg>
+        <span class="ticket__stub-label">3日</span>
+      </div>
+      <div class="ticket__body">
+        <p class="ticket__kicker">${esc(t('ticket.activeKicker'))}</p>
+        <h2 class="ticket__title">${esc(t('stamp.rewardTitle'))}</h2>
+        <p class="ticket__text">${esc(t('ticket.activeBody', { left: leftText(running.leftMs) }))}</p>
+        <div class="ticket__row">
+          <span class="badge badge--pro">${esc(leftText(running.leftMs))}</span>
+          <button class="btn btn--sm btn--primary" type="button" data-ticket-unlock>${esc(t('ticket.activeCta'))}</button>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  if (!ready) return '';
+
+  return `
+    <section class="ticket ticket--reward card" id="reward-card" data-reward-state="unused">
+      <div class="ticket__stub" aria-hidden="true">
+        <svg class="ticket__stub-icon"><use href="#i-star"></use></svg>
+        <span class="ticket__stub-label">3日</span>
+      </div>
+      <div class="ticket__body">
+        <p class="ticket__kicker">${esc(t('home.statsStamps'))} 5/5</p>
+        <h2 class="ticket__title">${esc(t('stamp.rewardTitle'))}</h2>
+        <p class="ticket__text">${esc(t('stamp.rewardBody'))}</p>
+        <button class="btn btn--gold btn--wide" type="button" data-reward-use><svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"></use></svg>${esc(t('stamp.rewardCta'))}</button>
+      </div>
+    </section>`;
+}
+
+/** The line under the stamps on the records tab. */
+function rewardRow() {
+  const running = rewardState();
+  const ready = rewardReady(state.summary, state.reward);
+  const done = state.summary.stamps.filter((stamp) => stamp.done).length;
+  if (!ready && running.status !== 'active' && !stampsComplete(state.summary)) {
+    return `<p class="empty">${esc(t('stamp.rewardBody'))}</p>`;
+  }
+  if (ready) {
+    return `<button class="stamp-reward card card--pressable" type="button" data-reward-use>
+      <span class="stamp-reward__seal">5/5</span>
+      <span><span class="stamp__name">${esc(t('stamp.rewardTitle'))}</span><br><span class="stamp__desc">${esc(t('stamp.rewardBody'))}</span></span>
+    </button>`;
+  }
+  const text = running.status === 'active'
+    ? t('ticket.activeBody', { left: leftText(running.leftMs) })
+    : t('stamp.rewardUsed');
+  return `<div class="stamp-reward card">
+    <span class="stamp-reward__seal">${done}/5</span>
+    <span><span class="stamp__name">${esc(t('stamp.rewardTitle'))}</span><br><span class="stamp__desc">${esc(text)}</span></span>
+  </div>`;
 }
 
 function miniCard(game) {
@@ -410,6 +548,8 @@ function renderRecords() {
           <span><span class="stamp__name">${esc(t(stamp.nameKey))}</span><br><span class="stamp__desc">${esc(t(stamp.descKey))}</span></span>
         </div>`).join('')}
     </div>
+    <div class="section-head"><h2>${esc(t('stamp.rewardTitle'))}</h2></div>
+    ${rewardRow()}
   `;
 }
 
@@ -440,6 +580,17 @@ function renderSettings() {
         <span class="setting__value">${state.entitlement.unlocked ? esc(t('unlock.ownedTitle')) : ''}<svg class="icon icon--sm"><use href="#i-chevron"></use></svg></span>
       </button>
       ${isTest ? `<div class="setting"><span class="setting__label">${esc(t('settings.testMode'))}<span class="setting__hint">${esc(t('settings.testNote'))}</span></span>${switchHtml('testMode', s.testMode)}</div>` : ''}
+    </div>
+
+    <div class="settings-group">
+      <button class="setting setting--button" type="button" id="open-news-row">
+        <span class="setting__label">${esc(t('news.title'))}</span>
+        <span class="setting__value"><svg class="icon icon--sm"><use href="#i-chevron"></use></svg></span>
+      </button>
+      <button class="setting setting--button" type="button" id="open-request-row">
+        <span class="setting__label">${esc(t('request.menu'))}</span>
+        <span class="setting__value"><svg class="icon icon--sm"><use href="#i-chevron"></use></svg></span>
+      </button>
     </div>
 
     <div class="settings-group">
@@ -643,21 +794,30 @@ function renderUnlockSheet() {
  * press cannot be taken back. */
 
 function renderTicketSheet() {
-  $('ticket-sheet-title').textContent = t('ticket.confirmTitle');
-  $('ticket-sheet-body').textContent = t('ticket.confirmBody');
-  $('ticket-sheet-note').textContent = t('ticket.confirmNote');
-  $('ticket-sheet-use').textContent = t('ticket.confirmUse');
+  // The same sheet presses either ticket; only the words change.
+  const reward = state.ticketKind === 'reward';
+  $('ticket-sheet-title').textContent = reward ? t('stamp.rewardTitle') : t('ticket.confirmTitle');
+  $('ticket-sheet-body').textContent = reward ? t('stamp.rewardBody') : t('ticket.confirmBody');
+  $('ticket-sheet-note').textContent = reward ? t('stamp.rewardConfirmNote') : t('ticket.confirmNote');
+  $('ticket-sheet-use').textContent = reward ? t('stamp.rewardCta') : t('ticket.confirmUse');
   $('ticket-sheet-later').textContent = t('ticket.confirmLater');
 }
 
-function openTicketConfirm() {
+function openTicketConfirm(kind = 'standard') {
+  state.ticketKind = kind;
   renderTicketSheet();
   openSheet('sheet-ticket');
 }
 
 async function useTicketNow() {
-  const before = ticketState().status;
   closeSheet('sheet-ticket');
+  if (state.ticketKind === 'reward') {
+    state.reward = await useReward();
+    renderAll();
+    toast(t('ticket.usedToast'));
+    return;
+  }
+  const before = ticketState().status;
   state.ticket = await useTicket();
   renderAll();
   if (before !== 'active') toast(t('ticket.usedToast'));
@@ -730,12 +890,22 @@ function onPanelClick(event) {
     openSheet('sheet-lang');
     return;
   }
+  // The news sheet is reachable from the home column, the settings row and the
+  // request row (which opens on the request box, the last thing in the sheet).
+  if (event.target.closest('#open-news') || event.target.closest('#open-news-row') || event.target.closest('#open-request-row')) {
+    openNews();
+    return;
+  }
   if (event.target.closest('#restore-purchase')) {
     restorePurchase();
     return;
   }
   if (event.target.closest('[data-ticket-use]')) {
-    openTicketConfirm();
+    openTicketConfirm('standard');
+    return;
+  }
+  if (event.target.closest('[data-reward-use]')) {
+    openTicketConfirm('reward');
     return;
   }
   if (event.target.closest('[data-ticket-unlock]')) {
@@ -843,6 +1013,84 @@ function exitApp() {
   toast(t('toast.back'));
 }
 
+/* -------------------------------------------------------------- safe area --
+ * iOS draws the box's WebView under the status bar (the box paints its own
+ * insets), and in that setup `env(safe-area-inset-top)` can come back as 0,
+ * which leaves the brand row — and any section head scrolled to the top —
+ * behind the clock and the Dynamic Island. The native view knows the real
+ * inset, so it is asked once at boot and the answer is written onto
+ * --tgb-safe-*; the CSS environment value stays the fallback everywhere else
+ * (the web preview, an iPhone browser, Android).
+ */
+
+function envInset(side) {
+  const probe = document.createElement('div');
+  probe.style.cssText = `position:fixed;left:-9999px;top:-9999px;width:0;height:0;padding-${side}:env(safe-area-inset-${side}, 0px)`;
+  document.body.appendChild(probe);
+  const style = getComputedStyle(probe);
+  const value = parseFloat(style[`padding${side[0].toUpperCase()}${side.slice(1)}`]) || 0;
+  probe.remove();
+  return value;
+}
+
+async function applySafeArea() {
+  const cap = window.Capacitor;
+  if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return;
+  document.documentElement.dataset.shell = 'native';
+  const sides = ['top', 'right', 'bottom', 'left'];
+  const values = {};
+  for (const side of sides) values[side] = envInset(side);
+
+  const shell = cap.Plugins && cap.Plugins.TGamesShell;
+  if (shell && typeof shell.safeArea === 'function') {
+    try {
+      const answer = await shell.safeArea();
+      if (answer) {
+        for (const side of sides) {
+          const value = Number(answer[side]);
+          if (Number.isFinite(value)) values[side] = Math.max(values[side], value);
+        }
+      }
+    } catch (error) { /* the environment values stand */ }
+  }
+
+  // An iPhone in portrait always has a status bar to clear, even when neither
+  // the environment nor an older native build reports one: 20px is the smallest
+  // status bar iOS has used. (Android's WebView is inset by the system, so its
+  // environment value is already the truth.)
+  const platform = typeof cap.getPlatform === 'function' ? cap.getPlatform() : 'ios';
+  if (platform === 'ios' && window.innerHeight >= window.innerWidth && values.top < 20) values.top = 20;
+
+  // The values are minimums, not replacements: the CSS takes whichever is
+  // larger (the environment or this), so a rotation or a split-screen resize
+  // still follows the system.
+  const root = document.documentElement.style;
+  for (const side of sides) {
+    if (values[side] > 0) root.setProperty(`--tgb-safe-${side}`, `${values[side]}px`);
+  }
+}
+
+/** The top bar gets its edge only once something is scrolling under it. */
+function watchTopbar() {
+  const bar = document.querySelector('.topbar');
+  if (!bar) return;
+  const sync = () => bar.classList.toggle('is-scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+}
+
+/* The reward ticket is a surprise, so it is announced once per device. */
+const REWARD_NOTICE = 'tgb.rewardNotice.v1';
+
+function announceReward() {
+  if (!rewardReady(state.summary, state.reward)) return;
+  try {
+    if (window.localStorage.getItem(REWARD_NOTICE)) return;
+    window.localStorage.setItem(REWARD_NOTICE, '1');
+  } catch (error) { return; }
+  setTimeout(() => toast(t('stamp.rewardEarned')), 700);
+}
+
 /* ------------------------------------------------------------------- boot -- */
 
 async function boot() {
@@ -860,6 +1108,10 @@ async function boot() {
   // unused ticket on a device that already spent it.
   state.ticket = currentTicket();
   try { state.ticket = await syncTicket() || state.ticket; } catch (error) { /* local copy stands */ }
+  // The stamp reward ticket is a second, independent 72-hour window.
+  state.reward = currentReward();
+  try { state.reward = await syncReward() || state.reward; } catch (error) { /* local copy stands */ }
+  applySafeArea();
 
   billing = createBilling({
     app: catalog.app,
@@ -887,6 +1139,8 @@ async function boot() {
 
   $('main').addEventListener('click', onPanelClick);
   $('lang-btn').addEventListener('click', () => { renderLangList(); openSheet('sheet-lang'); });
+  watchTopbar();
+  announceReward();
   $('unlock-buy').addEventListener('click', buy);
   $('unlock-restore').addEventListener('click', async () => {
     await restorePurchase();
@@ -933,6 +1187,7 @@ async function boot() {
     state.summary = recordsSummary(state.records, catalog);
     state.entitlement = loadEntitlement();
     state.ticket = currentTicket();
+    state.reward = currentReward();
     renderAll();
   });
 
@@ -963,6 +1218,8 @@ async function boot() {
       unlocked: state.entitlement.unlocked,
       source: state.entitlement.source,
       ticket: ticketState(),
+      reward: rewardState(),
+      rewardReady: rewardReady(state.summary, state.reward),
       games: state.catalog.games.map((game) => ({
         id: game.id, title: game.title, status: game.gameStatus, tier: game.tier, icon: game.icon, genre: game.genre,
         announceRank: game.announceRank ?? null, access: accessOf(game)
@@ -978,6 +1235,8 @@ async function boot() {
     restore: restorePurchase,
     useTicket: useTicketNow,
     openTicketConfirm,
+    openNews,
+    rewardReady: () => rewardReady(state.summary, state.reward),
     billing: () => ({ platform: billing.platform(), mode: billing.mode(), price: billing.price, offers: billing.offers }),
     launch: (id) => { const game = gameById(id); if (game) launch(game); },
     licenseText: (platform) => licenseText(platform),

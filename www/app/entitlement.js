@@ -54,14 +54,31 @@ function cleanRecord(record) {
   };
 }
 
-export function loadTicket() {
-  return cleanRecord(readRaw(TICKET_KEY));
+export function loadTicket(key = TICKET_KEY) {
+  return cleanRecord(readRaw(key));
 }
 
-export function saveTicket(record) {
+export function saveTicket(record, key = TICKET_KEY) {
   const clean = cleanRecord(record);
   if (!clean) return false;
-  return writeRaw(TICKET_KEY, clean);
+  return writeRaw(key, clean);
+}
+
+/**
+ * The ticket that is running right now, of the one-shot ticket and the
+ * stamp-completion reward: whichever ends last. `accessFor` keeps working on a
+ * single record, so two tickets can never fight over PRO. Returns null when
+ * neither is running (the lobby shows each ticket's own state on its card).
+ */
+export function runningTicket(...records) {
+  const now = Date.now();
+  let best = null;
+  for (const record of records) {
+    const clean = cleanRecord(record);
+    if (!clean || now >= clean.expiresAt) continue;
+    if (!best || clean.expiresAt > best.expiresAt) best = clean;
+  }
+  return best;
 }
 
 /** The ticket's state at `now`: unused, running (with its end) or spent. */

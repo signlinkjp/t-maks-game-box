@@ -1,0 +1,211 @@
+:root{color-scheme:light;--plum:#29204d;--purple:#6947d6;--muted:#635c77;--paper:#f7f5ff;--mint:#d4f4df;--yellow:#ffe27c;--line:#e6dff5;font-family:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;font-size:16px;color:var(--plum);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}button,a{ -webkit-tap-highlight-color:transparent}button{font:inherit;font-weight:800;cursor:pointer;color:inherit;border:0;border-radius:14px;background:white;min-height:44px;overflow-wrap:anywhere}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #008373;outline-offset:3px}a{color:#5536ab}.top{max-width:1040px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{background:none;text-align:left;display:flex;align-items:center;gap:8px;font-size:.95rem;letter-spacing:.025em}.brand img{width:39px;height:39px}.brand b{color:#6947d6}.icon{font-size:1.35rem;width:46px;flex:none;background:#ebe4ff}main{max-width:1040px;margin:auto;padding:10px 16px calc(92px + env(safe-area-inset-bottom))}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.6rem,5vw,2.8rem);line-height:1.15}h2{font-size:1.22rem}p{line-height:1.5}.muted{color:var(--muted)}.hero{position:relative;min-height:310px;border-radius:27px;overflow:hidden;background:#302450;color:white;padding:24px;display:grid;grid-template-columns:1fr 1fr;align-items:center;isolation:isolate}.hero:before{content:"";position:absolute;inset:0;opacity:.4;background-image:radial-gradient(#af9af0 1.1px,transparent 1.1px);background-size:19px 19px;z-index:-1;mask-image:linear-gradient(100deg,transparent 12%,black)}.hero h1{font-size:clamp(1.8rem,5.8vw,4rem);letter-spacing:-.055em}.hero p{margin:12px 0 18px;color:#e6dbff}.hero-art{position:relative;display:grid;place-items:center;min-width:0}.hero-art:before{content:"";width:95%;aspect-ratio:1;border-radius:50%;background:#553b8b;position:absolute;z-index:-1}.hero-art canvas{width:100%;filter:drop-shadow(0 10px 0 #231943)}.primary,.secondary,.back{padding:9px 14px}.primary{background:var(--yellow);color:#302044;box-shadow:0 3px 0 #d3a850}.secondary{background:#e9e1fc}.back{background:#eee8fc;margin-bottom:9px}.section{margin-top:18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile,.card{background:white;border:1px solid var(--line);padding:13px;min-width:0;border-radius:18px}.tile{text-align:left;display:grid;gap:3px;align-content:start}.tile small,.card small{font-size:.83rem;color:var(--muted)}.tile .symbol{font-size:1.25rem;color:#6947d6}.tile:nth-child(2n) .symbol{color:#397467}.card{text-align:center}.card canvas{width:100%;max-width:145px;margin:auto;display:block}.card span{display:block}.stat{display:grid;gap:4px;background:var(--mint);padding:12px 16px;border-radius:16px;margin:13px 0}.stat progress{width:100%;height:12px;accent-color:#427b65}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.list{display:grid;gap:8px;margin:12px 0}.list>button{padding:10px 14px;text-align:left;min-height:52px;border:1px solid var(--line)}.badge{font-size:.78rem;font-weight:900;letter-spacing:.05em;color:#5536ab}.sheet{background:white;border:1px solid var(--line);padding:15px;border-radius:18px;margin-top:10px}.sheet label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:47px;border-bottom:1px solid var(--line)}input[type=checkbox]{width:23px;height:23px;accent-color:var(--purple)}select{font:inherit;min-height:39px;max-width:52%;border:1px solid var(--line);border-radius:8px;background:#f7f5ff;color:inherit}.detail canvas{display:block;width:min(185px,75%);margin:auto}.detail p{margin:7px 0}.detail a{overflow-wrap:anywhere}.game{max-width:570px;margin:auto}.game h1{font-size:1.35rem}.stage-head{margin-bottom:8px;align-items:end}.board-wrap{position:relative;border:1px solid #d7c9f4;border-radius:21px;overflow:hidden;background:#eee9fd}.board-wrap canvas{display:block;width:100%;height:clamp(210px,35vh,350px);touch-action:none}.zoom{position:absolute;right:6px;top:6px;display:flex;gap:4px}.zoom button{min-width:44px;font-size:1.05rem;padding:0 5px;border:1px solid #dfd4f7}.guide{min-height:2.5em;margin:7px 2px 3px;font-size:.88rem}.tray{display:flex;overflow:auto;gap:6px;padding:5px;min-height:66px;border-radius:13px;background:#eae4f8;overscroll-behavior-x:contain}.piece{position:relative;flex:0 0 60px;min-height:54px;padding:0;touch-action:pan-x}.piece canvas{width:50px;height:39px;display:block;margin:auto}.piece small{position:absolute;bottom:0;right:4px;font-size:.62rem}.piece[aria-pressed=true]{outline:2px solid var(--purple);outline-offset:-2px;background:#fff5cd}.piece.used{opacity:.5}.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}.controls button{padding:4px 1px;font-size:.79rem;line-height:1.15;min-height:48px;border:1px solid var(--line)}.controls strong{display:block;font-size:1.15rem}.quiz-options{display:grid;gap:8px;margin-top:12px}.quiz-options button{padding:8px 12px;border:1px solid var(--line);text-align:left}.quiz-options .correct{background:var(--mint);opacity:1}.answer{padding:12px;background:var(--mint);margin-top:12px;border-radius:12px}.answer p{margin-bottom:10px}nav{position:fixed;z-index:2;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:4px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}nav button{font-size:.75rem;padding:3px 6px;width:min(23%,130px);background:none}nav span{display:block;font-size:1.05rem}nav button[aria-current=page]{background:#efe7ff;color:#5536ab}body.playing nav{display:none}body.playing main{padding-bottom:calc(12px + env(safe-area-inset-bottom))}dialog{border:0;border-radius:25px;padding:22px;text-align:center;color:var(--plum);max-width:90%;width:390px;background:#fff8e7}dialog::backdrop{background:#211638b0}dialog canvas{display:block;width:75%;margin:5px auto;animation:bounce .55s ease-in-out 3 alternate}dialog p{margin:9px 0 16px}dialog .row{justify-content:center}@keyframes bounce{to{transform:translateY(-9px) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}.reduce *{animation:none!important}.ghost{pointer-events:none;position:fixed;z-index:10;image-rendering:pixelated;filter:drop-shadow(0 2px 4px #34235d80)}[hidden]{display:none!important}
+@media(max-width:480px){.hero{padding:16px;min-height:225px;grid-template-columns:1.1fr .9fr}.hero p{font-size:.88rem;margin:7px 0 13px}.grid:not(.tiles){grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding-left:12px;padding-right:12px}main{padding-left:11px;padding-right:11px}}@media(max-width:355px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:12px}}
+
+/* Park-inspired palette and a compact board-first play layout. */
+:root{--paper:#fff9ed;--plum:#263a38;--purple:#326d60;--mint:#d9edd6;--yellow:#ffdb71;--line:#e8decd;--muted:#585e59}
+.top{padding-bottom:12px}.brand b{color:#287467}.icon{background:#e0efdc}.hero{background:linear-gradient(145deg,#246751,#185343);border-radius:28px}.hero:before{background-image:radial-gradient(#e3ffe4 1.1px,transparent 1.1px)}.hero-art:before{background:#3c8467}.hero-art canvas{filter:drop-shadow(0 7px 0 #194736)}.hero p{color:#ddf2d8}.secondary,.back{background:#e1efdc}.tile{position:relative;box-shadow:0 3px 0 #f0e7d8;min-height:88px}.tile .symbol,.tile:nth-child(2n) .symbol{color:#287467}.tile:nth-child(5n+1){background:#edf5e0}.tile:nth-child(5n+2){background:#fff1d9}.tile:nth-child(5n+3){background:#f1ecff}.tile small{line-height:1.35}.badge{color:#486849}.board-wrap{border-color:#c9dac8;background:#f2f6e9}.stage-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}.stage-head .back{margin:0;padding:5px 9px}.game h1{overflow-wrap:anywhere}.board-wrap canvas{height:clamp(218px,39dvh,390px)}.controls button{min-height:48px}.controls strong{font-size:1.2rem}.tray{background:#e8eadb}.tray.expanded{display:grid;grid-template-columns:repeat(auto-fit,minmax(57px,1fr));max-height:175px;overflow:auto;overscroll-behavior:contain}.tray.expanded .piece{touch-action:pan-y}.traybar{display:flex;align-items:center;gap:8px;min-height:50px}.traybar strong{margin-right:auto}.traybar canvas{width:68px;height:43px;background:#fff4d2;border-radius:11px}.trayfilters{margin-block:4px 7px;font-size:.86rem}.trayfilters summary{cursor:pointer;padding:5px 1px}.trayfilters>div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.trayfilters select{max-width:100%}.trayfilters label{display:flex;align-items:center;gap:4px}.chips button{min-width:38px;min-height:37px;border:2px solid var(--pigment);background:#fff}.piece[aria-pressed=true]{outline-color:#326d60}.board-wrap.invalid-drop{outline:3px solid #b0494d;outline-offset:-3px}.board-glow{animation:glow .68s ease-out}@keyframes glow{45%{box-shadow:0 0 25px 7px #f6cb54;filter:brightness(1.12)}}.skip{position:absolute;bottom:8px;right:8px;padding:3px 8px}.first-find{background:radial-gradient(circle,#fffdf3,#fff5cd)}.first-find h2:before{content:"✦ ";color:#ad7417}.first-find h2:after{content:" ✦";color:#ad7417}.lawn{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px;margin-top:13px;min-height:240px;align-content:center;padding:14px;border-radius:22px;background:radial-gradient(ellipse at 25% 68%,#f0e5b2 0 25%,transparent 26%),radial-gradient(circle,#e1f1cb 1px,transparent 2px),linear-gradient(170deg,#b8dda9,#83b982);background-size:auto,17px 19px,auto}.park-dog{background:transparent;min-width:0;border:2px solid transparent;padding-bottom:8px}.park-dog:hover,.park-dog:focus-visible{background:#fff6d6b8}.park-dog canvas{width:min(125px,100%);display:block;margin:auto}.park-dog span{font-size:.86rem}.park-3 canvas{animation:stroll 3s ease-in-out infinite alternate;animation-delay:var(--delay)}.park-2 canvas{animation:rest 2.9s ease-in-out infinite alternate}@keyframes stroll{to{transform:translateX(7px) translateY(-3px)}}@keyframes rest{to{transform:scaleY(.96)}}.park-empty{background:#e4f0d8}.park-empty p{margin-bottom:18px}.detail{background:linear-gradient(#fff5db 0 140px,#fffdf8 140px);border-color:#e8d9b9}.detail canvas{width:min(225px,75%)}details textarea{width:100%;margin:10px 0;font:inherit}.detail p strong{color:#2f6556}
+@media(max-width:360px){.stage-head{grid-template-columns:auto minmax(0,1fr)}.stage-head .badge{grid-column:2}.hero{grid-template-columns:1fr .8fr}.hero h1{font-size:1.42rem}.controls button{font-size:.76rem}.traybar{font-size:.85rem}}
+.practice{margin-top:8px;margin-left:6px}.map-art{display:block;width:min(100%,690px);margin:12px auto;border-radius:20px}.book-search{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.book-search input[type=search]{flex:1 1 200px;min-width:90px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}.book-search label{border:0}.challenge-row{justify-content:flex-start}.challenge-row .back{margin:0}.solution-album canvas{max-width:100%;height:auto}.flower-reward{background:radial-gradient(circle at 94% 88%,#f8d680 0 14px,transparent 15px),radial-gradient(circle at 91% 85%,#fff0c1 0 12px,transparent 13px),radial-gradient(circle at 96% 83%,#fff0c1 0 12px,transparent 13px),radial-gradient(circle at 4% 15%,#ffeed0 0 15px,transparent 16px),linear-gradient(170deg,#b8dda9,#83b982)}
+.opening{border:0;border-radius:30px;text-align:center;background:#246651;color:#fffadf;max-width:min(90vw,420px);padding:24px;font-weight:900}.opening canvas{width:min(210px,100%);display:block;margin:0 auto;animation:reveal-dog .95s .28s both}.opening::backdrop{background:#244b43}.opening p{margin:6px 0 12px}@keyframes reveal-dog{from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(7px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+.lawn{position:relative;isolation:isolate;min-height:250px}.park-scenery{position:absolute;z-index:-1;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-content:end;padding:10px;gap:3px;pointer-events:none}.park-scenery span{font-size:1.7rem;color:#3b6555;text-shadow:0 2px #e9f2ce;justify-self:center}.park-scenery .park-left{grid-column:1}.park-scenery .park-center{grid-column:2}.park-scenery .park-right{grid-column:3}
+.park-dog .park-small{width:min(98px,84%)}.park-dog .park-large{width:min(145px,100%)}
+.park-4 canvas{animation:park-dash .76s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes park-dash{from{transform:translate(-7px,1px)}to{transform:translate(9px,-4px)}}
+.pet-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.pet-controls input{min-height:44px;min-width:120px;max-width:100%;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font:inherit;flex:1}.collection-extra .secondary{margin:5px 4px 0 0}
+.sheet label{overflow-wrap:anywhere;min-width:0}.sheet label select{flex:0 1 auto;min-width:0;max-width:52%}.sheet label input[type=checkbox]{flex:0 0 auto}
+.quiz-tiers,.park-bar{justify-content:flex-start;margin:0 0 12px}.quiz-tiers button[aria-pressed=true],.park-bar button[aria-pressed=true]{outline:2px solid #3a806a}.park-interaction button,.answer button{margin:4px 5px 0 0}.park-dog:nth-of-type(2n) canvas{animation-direction:alternate-reverse}
+
+/* The photographs are loaded only on reward and collection surfaces. */
+.card .dog-portrait{display:block;width:100%;height:clamp(100px,26vw,170px);object-fit:contain;border-radius:12px;background:#f6ede3}
+.card canvas[hidden]{display:none}
+.portrait-feature{margin:8px auto 16px;max-width:550px;text-align:center}
+.portrait-feature .dog-portrait{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;background:#f6ede3;border-radius:16px}
+.portrait-feature figcaption,.portrait-viewer small{display:block;margin:6px 0;color:#534761}
+.portrait-viewer{box-sizing:border-box;width:min(100%,740px);max-width:100%;max-height:calc(100dvh - 16px);padding:16px;background:#fffaf4;color:#281d38}
+.portrait-viewer::backdrop{background:#211832d9}
+.portrait-viewer h2{margin:0;font-size:1.1rem}
+.portrait-viewport{overflow:auto;max-height:68dvh;background:#f6ede3;border-radius:12px}
+.portrait-viewport img{display:block;max-width:none;width:100%;height:auto;max-height:68dvh;object-fit:contain}
+.portrait-viewport.zoomed img{width:200%;max-height:none}
+.reward-reveal{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f6ede3;border-radius:inherit;pointer-events:none;opacity:0}
+.board-glow .skip{z-index:1}
+
+/* No.004: a calmer board, larger touch targets, and the earned portrait as the focal point. */
+.board-wrap{background:#f6f8f0;border:1px solid #cad9cc;border-radius:20px;box-shadow:0 2px 8px #243d2810}
+.board-wrap canvas{height:clamp(235px,40dvh,405px)}
+.zoom button{border-color:#d6e2d4;background:#fff;box-shadow:0 1px 3px #243d2810}
+.board-progress{display:block;width:100%;height:6px;margin:9px 0 5px;accent-color:#326d60;border:0;border-radius:8px;overflow:hidden;background:#e1e9dc}
+.board-progress::-webkit-progress-bar{background:#e1e9dc;border-radius:8px}.board-progress::-webkit-progress-value{background:#326d60;border-radius:8px}
+.game .guide{font-size:.83rem;line-height:1.4;margin:5px 0 8px}
+.tray{padding:7px;gap:7px;border:1px solid #dce5d6;background:#eaf0e3}
+.tray .piece{flex-basis:70px;min-height:65px;border:1px solid #dce5d6;border-radius:12px;box-shadow:0 1px 2px #263a3812}
+.tray .piece canvas{width:60px;height:47px}.tray .piece[aria-pressed=true]{background:#fff4d0;outline:2px solid #326d60;outline-offset:-2px}
+.tray.expanded .piece{min-width:0}.tray.expanded .piece canvas{max-width:100%;height:auto;aspect-ratio:100/78}
+.controls{gap:6px}.controls button{border-color:#dddccd;min-height:48px;background:#fffdf8}.controls button:disabled{opacity:.46}
+.detail{background:#fffdf8;padding:13px}.detail p{margin:10px 0;line-height:1.6}.detail p strong{color:#2f6556}
+.portrait-feature{margin:0 auto 16px;width:100%;max-width:560px}.portrait-media{display:grid;place-items:center;min-height:150px;overflow:hidden;border-radius:15px;background:#f4ede1;border:1px solid #e9dfcd}
+.portrait-media .dog-portrait{display:block;max-height:48dvh;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:0}
+.portrait-media canvas{width:min(240px,78%);animation:none;margin:12px auto}.portrait-feature figcaption{margin:8px 4px;color:#263a38;line-height:1.4;overflow-wrap:anywhere}
+.portrait-feature figcaption strong{display:block;font-size:.9rem}.portrait-feature figcaption small{display:block;color:#616b63;font-size:.73rem;margin-top:4px}.portrait-open{width:100%;min-height:44px;background:#e0efdc}
+.portrait-gallery{margin:10px 0 16px}.portrait-gallery .card{padding:8px}.card .dog-portrait{border:1px solid #e8decd}
+#celebrate{max-height:calc(100dvh - 28px);overflow:auto;padding:16px;width:min(94vw,460px)}#celebrate h2{margin:0 0 10px}#celebrate .portrait-media .dog-portrait{max-height:39dvh}#celebrate .row button{flex:1 1 120px}
+.portrait-viewer .row{margin-top:10px;gap:8px}.portrait-viewer .row button{flex:1 1 100px}
+@media(max-width:355px){.tray .piece{flex-basis:64px}.tray .piece canvas{width:54px;height:43px}.detail{padding:10px}.controls button{min-height:46px}}
+
+/* No.008 — Offline opening, using existing icon and dog art. */
+.opening.opening-v8{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:100%;max-height:100%;border-radius:0;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#fff8e6 0%,#f2ebd9 44%,#dce9da 100%);color:#243d38;text-align:center;}
+.opening-v8[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.1vh,22px)}
+.opening-v8::backdrop{background:#e5efdf}
+.opening-v8 .opening-brand{font-size:.85rem;letter-spacing:.28em;text-transform:uppercase;color:#326b5e;animation:op-rise .38s both}
+.opening-v8 .opening-icon{width:clamp(46px,13vw,68px);height:auto;border-radius:16px;box-shadow:0 5px 14px #263a3825;animation:op-rise .45s .12s both}
+.opening-v8 .opening-mosaic{width:min(75vw,270px);border:1px solid #cbd8c6;border-radius:26px;background:#fffaf2;box-shadow:0 12px 30px #32534418;padding:5px;animation:op-rise .5s .2s both}
+.opening-v8 canvas{width:100%;margin:0;animation:reveal-dog .85s .35s both}
+.opening-v8 .opening-title{font-size:clamp(1.5rem,7vw,2.5rem);line-height:1.12;max-width:90%;letter-spacing:.02em;color:#245e53;animation:op-rise .48s .8s both}
+.opening-v8 .opening-progress{width:96px;height:4px;border-radius:10px;background:#d1dfce;overflow:hidden}
+.opening-v8 .opening-progress::after{content:"";display:block;height:100%;background:#326d60;transform-origin:left;animation:op-progress 2.3s linear both}
+.opening-v8 .opening-skip{background:#fffdf6;color:#2b6255;min-height:44px;padding:8px 18px;font-size:.8rem;max-width:95%}
+@keyframes op-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes op-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.opening-v8.still *, .opening-v8.still *::after{animation:none!important;opacity:1;transform:none;clip-path:none}
+@media(prefers-reduced-motion:reduce){.opening-v8 *, .opening-v8 *::after{animation:none!important;opacity:1;transform:none;clip-path:none}}
+@media(max-height:420px){.opening-v8[open]{gap:5px}.opening-v8 .opening-mosaic{width:min(36vw,130px)}.opening-v8 .opening-icon{width:35px}.opening-v8 .opening-title{font-size:1.25rem}}
+
+/* No.009 — keep native scroll on tray whitespace, never on a piece. */
+.tray .piece,.tray.expanded .piece{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.tray .piece>*{pointer-events:none}
+.tray:not(.expanded){touch-action:pan-x; padding-bottom:18px;gap:9px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap}
+.tray.expanded{touch-action:pan-y; padding-right:25px;gap:9px;max-height:210px;scrollbar-width:thin}
+.tray .piece.held{cursor:grabbing;outline:2px solid #326d60;outline-offset:-2px;background:#fff0b9}
+.ghost{left:0;top:0;will-change:transform}
+.hero-art .hero-photo{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #ffffff65;box-shadow:0 8px 22px #163e3060}
+.hero-art canvas[hidden],.hero-photo[hidden],.opening-photo[hidden]{display:none!important}
+.hero h1{font-size:clamp(1.38rem,5vw,3rem);line-height:1.22;letter-spacing:-.035em;overflow-wrap:normal}
+.hero .practice{color:#24463d}
+.opening-v8 .opening-mosaic{position:relative;overflow:hidden;aspect-ratio:1.26;display:grid;place-items:center}
+.opening-v8 .opening-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f6e9db;animation:op-photo .65s 1.25s both}
+@keyframes op-photo{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.opening-v8 .opening-title{animation-delay:.55s}
+.opening-v8 .opening-progress::after{animation-duration:3.8s}
+.share-dialog{width:min(92vw,460px);max-width:92vw;border:1px solid #d5e3d7;border-radius:22px;padding:18px}
+.share-dialog textarea{display:block;width:100%;margin:12px 0;resize:vertical;font:inherit;padding:10px;border:1px solid #ccd8ce;border-radius:10px;overflow-wrap:anywhere}
+.share-dialog::backdrop{background:#203f3980}
+
+/* No.010: return destination feedback without changing layout or snap strength. */
+.tray.return-ready,.traybar.return-ready{outline:2px solid #26765e;outline-offset:2px;background:#dcefe1;border-radius:12px}
+.traybar.return-ready #selection-preview{box-shadow:inset 0 0 0 2px #26765e}
+
+/* Hint choice remains visible at all text sizes; hidden controls take no space. */
+.controls button[hidden]{display:none!important}
+.hint-toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:48px}
+.hint-toggle input{width:24px;height:24px;flex:none;accent-color:#6343c0}
+
+/* PENTO DOGS — the expanded piece tray scrolls down with a finger on iOS WebKit too.
+   Pieces keep touch-action:none for exact dragging, so the tray reserves a wide
+   right/bottom gutter that always pans, and the tray bar adds ▲/▼ scroll buttons. */
+.tray.expanded{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;max-height:min(44dvh,280px);padding-right:40px;padding-bottom:52px;gap:10px;scrollbar-width:thin}
+.tray.expanded::-webkit-scrollbar{width:6px}
+.tray.expanded::-webkit-scrollbar-thumb{background:#b9c6b4;border-radius:3px}
+.trayscroll{display:flex;gap:3px}
+.trayscroll button{min-height:40px;width:40px;min-width:40px;padding:0;background:#dcead8;border:1px solid #c6d8c3;font-size:.85rem;line-height:1}
+.trayscroll button:active{background:#cfe4cb}
+/* Quiz questions use the real breed photograph instead of a silhouette or icon. */
+.quiz-photo{display:block;width:min(250px,74%);height:auto;aspect-ratio:1;object-fit:cover;margin:10px auto 2px;border-radius:18px;border:1px solid #e8decd;background:#f6ede3}
+/* The clear result carries both the encyclopedia link and the share action. */
+#celebrate .row{margin-top:4px}
+#celebrate .row button{flex:1 1 130px}
+/* Build 10: the collapsed tray is a horizontal strip; the expanded tray stays a
+   vertical grid. Tiles keep touch-action:none so the swipe in game.js decides
+   between sideways scrolling and an exact drag, and the two axes never fight. */
+.tray:not(.expanded)::-webkit-scrollbar{height:6px}
+.tray:not(.expanded)::-webkit-scrollbar-thumb{background:#b9c6b4;border-radius:3px}
+/* Narrow phones with extra-large text: the tray bar may wrap instead of overflowing. */
+.traybar{flex-wrap:wrap;row-gap:4px}
+.traybar strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trayscroll{margin-left:auto}
+/* The result card can exceed a short phone screen; keep its buttons reachable. */
+#celebrate{max-height:calc(100dvh - 24px);overflow-y:auto}
+.pager{justify-content:center;gap:10px;margin:12px 0;flex-wrap:nowrap}.pager strong{font-variant-numeric:tabular-nums}.pager-count{color:var(--muted)}
+
+/* ============================================================
+   No.023 — the 3D dog run (Three.js). The park takes the whole
+   screen like PENTO BIRDS' island: header and bottom nav step
+   aside, the HUD floats over the canvas, and the dog sheet
+   slides up from the bottom when it is needed.
+   ============================================================ */
+body.park-mode{overflow:hidden;background:#8ec96a;overscroll-behavior:none}
+body.park-mode .top,body.park-mode #nav{display:none}
+body.park-mode main{max-width:none;margin:0;padding:0}
+.park{position:fixed;inset:0;z-index:30;overflow:hidden;background:#8ec96a;-webkit-user-select:none;user-select:none}
+.park3d{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#a9d7ee,#dff0d6 58%,#79b45c)}
+.park3d-canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
+.park-fallback{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;color:#2c4a35;background:#e7f0da}
+.park-top{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:flex-start;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 11px 24px;background:linear-gradient(#22402ccc,#22402c00);color:#fff;pointer-events:none}
+.park-top button{pointer-events:auto}
+.park-back,.park-zoom button{background:#ffffff2e;border:1.5px solid #ffffff70;color:#fff;border-radius:14px;min-width:46px;min-height:46px;padding:0 12px;font-size:1.05rem;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 3px 10px #0a2416aa}
+.park-title{flex:1;min-width:0;display:grid;gap:1px;padding-top:3px;text-shadow:0 2px 8px #102415cc}
+.park-title strong{font-size:1.05rem;line-height:1.2}
+.park-title span{font-size:.74rem;opacity:.92}
+.park-zoom{display:flex;gap:6px}
+.park-bottom{position:absolute;left:0;right:0;bottom:0;z-index:10;display:grid;gap:7px;padding:24px 11px calc(env(safe-area-inset-bottom,0px) + 9px);background:linear-gradient(#22402c00,#22402cdb 44%)}
+.park-status{justify-self:center;max-width:100%;padding:6px 12px;border-radius:12px;background:#21402fd9;color:#f2f8e8;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.park-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.park-chips::-webkit-scrollbar{display:none}
+.park-chips button{flex:0 0 auto;padding:7px 12px;min-height:38px;border-radius:999px;border:1.5px solid #ffffff59;background:#21402fb8;color:#e8f2d9;font-size:.76rem;font-weight:700;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.park-chips button[aria-pressed=true]{background:#ffe27c;color:#5b4310;border-color:#fff8dc}
+.park-tools{display:flex;flex-wrap:wrap;gap:6px}
+.park-tools button{flex:1 1 auto;min-height:40px;padding:6px 10px;border-radius:13px;border:1.5px solid #ffffff59;background:#21402fcc;color:#eaf4dc;font-size:.76rem;font-weight:700}
+.park-tools button[aria-pressed=true]{background:#ffe27c;color:#5b4310;border-color:#fff8dc}
+.park-tools button:disabled{opacity:.45}
+.park-hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 148px);transform:translateX(-50%);z-index:11;max-width:88%;padding:9px 14px;border-radius:14px;background:#21402fd9;color:#f4f9ea;font-size:.76rem;text-align:center;transition:opacity .6s ease;pointer-events:none;box-shadow:0 8px 22px #0a241699}
+.park-hint.fade{opacity:0}
+.park-empty-card{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:12;display:grid;gap:9px;justify-items:center;width:min(92%,340px);padding:20px;border-radius:20px;background:#fffdf4f2;color:#2c4a35;text-align:center;box-shadow:0 14px 34px #0a241666}
+.park-empty-card strong{font-size:.95rem;line-height:1.35}
+.park-empty-card span{font-size:.8rem;color:#4c6b58;line-height:1.5}
+.park-empty-card button{background:#326d60;color:#fff;padding:10px 18px}
+
+/* the bottom sheet that chooses dogs and decorations */
+.park-sheet{position:absolute;left:0;right:0;bottom:0;z-index:16;display:flex;flex-direction:column;max-height:min(72dvh,560px);border-radius:22px 22px 0 0;background:#fffdf6f7;color:#2c4a35;box-shadow:0 -12px 34px #0a241666;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:park-sheet-in .24s cubic-bezier(.2,.9,.3,1)}
+.park-sheet[hidden]{display:none}
+@keyframes park-sheet-in{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+.park-sheet-bar{display:flex;align-items:center;gap:8px;padding:12px 13px 6px}
+.park-sheet-bar strong{margin-right:auto;font-size:.95rem}
+.park-sheet-bar button{min-height:38px;padding:6px 14px;background:#e4eed7;border:1px solid #cadcbb;border-radius:12px;font-size:.78rem}
+.park-sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 13px calc(env(safe-area-inset-bottom,0px) + 14px);display:grid;gap:9px}
+.park-note{font-size:.74rem;color:#5d6f60}
+.park-pet{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:9px 10px;border-radius:14px;background:#f3f7ea;border:1px solid #e0e9d3}
+.park-pet-name{display:flex;align-items:center;gap:7px;font-weight:700;font-size:.84rem;min-width:0}
+.park-pet-name input{width:22px;height:22px;flex:none;accent-color:#326d60}
+.park-pet input[type=text]{width:100%;min-height:38px;padding:6px 10px;border-radius:11px;border:1px solid #cfdcc2;background:#fff;font:inherit;font-size:.8rem;color:inherit}
+.park-pet-tools{display:flex;flex-wrap:wrap;gap:6px}
+.park-pet-tools button{min-height:38px;padding:5px 12px;border-radius:11px;border:1px solid #cfdcc2;background:#fff;font-size:.76rem}
+.park-pet-tools button[aria-pressed=true]{background:#ffe27c;border-color:#e2c65c}
+.park-pet-tools select{min-height:38px;padding:4px 8px;border-radius:11px;border:1px solid #cfdcc2;background:#fff;font:inherit;font-size:.76rem;color:inherit;max-width:100%}
+.park-decor{padding:8px 10px;border-radius:14px;background:#f3f7ea;border:1px solid #e0e9d3}
+.park-decor summary{cursor:pointer;font-weight:700;font-size:.84rem}
+.park-decor-row{display:flex;align-items:center;gap:8px;font-size:.8rem;margin-top:8px;flex-wrap:wrap}
+.park-decor-row select{margin-left:auto;min-height:36px;padding:4px 8px;border-radius:10px;border:1px solid #cfdcc2;background:#fff;font:inherit;font-size:.76rem;color:inherit}
+
+/* 3D labels, bubbles and the dog card */
+.p3-pin{position:absolute;z-index:11;transform:translate(-50%,-50%);min-height:0;display:inline-flex;align-items:baseline;gap:5px;padding:4px 10px;border-radius:999px;border:2px solid #fff;background:#ffffffd9;color:#2c4a35;font-weight:700;font-size:.7rem;line-height:1.15;white-space:nowrap;box-shadow:0 6px 16px #0a24164d;transition:opacity .25s ease;cursor:pointer}
+.d3-label{position:absolute;z-index:12;transform:translate(-50%,0);min-height:0;padding:1px 7px;border-radius:999px;border:1px solid #ffffffcc;background:#fffdf3f0;color:#2c4a35;font-size:.58rem;font-weight:700;line-height:1.3;white-space:nowrap;box-shadow:0 2px 8px #0a24162e;transition:opacity .2s ease;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.p3-bubble{position:absolute;z-index:13;transform:translate(-50%,-100%);pointer-events:none;display:grid;gap:1px;max-width:min(74vw,260px);padding:7px 12px;border-radius:14px;background:#fffdf3f5;color:#2c4a35;text-align:center;box-shadow:0 10px 24px #0a241659;transition:opacity .18s ease}
+.p3-bubble[hidden]{display:none}
+.p3-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#fffdf3f5;border-bottom:0}
+.p3-bubble b{font-size:.8rem;line-height:1.25}
+.p3-bubble em{font-style:normal;font-size:.7rem;line-height:1.3;color:#5d7a63}
+.p3-card{position:absolute;left:9px;right:9px;bottom:calc(env(safe-area-inset-bottom,0px) + 146px);z-index:15;display:block;padding:10px 9px 11px;border-radius:20px;background:#fffdf6f7;color:#2c4a35;box-shadow:0 18px 40px #0a2416b0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:park-sheet-in .24s cubic-bezier(.2,.9,.3,1)}
+.p3-card[hidden]{display:none}
+.p3-card-close{position:absolute;top:5px;right:5px;width:34px;height:34px;min-height:34px;border:0;border-radius:50%;background:#e9efdd;color:#3b5a42;font-size:1.05rem;line-height:1}
+.p3-card-body{display:flex;gap:10px;align-items:center}
+.p3-card-photo{width:74px;height:74px;flex:0 0 74px;object-fit:cover;border-radius:13px;background:#e2ebd5}
+.p3-card-text{display:grid;gap:2px;min-width:0;flex:1}
+.p3-card-text small{font-size:.62rem;letter-spacing:.04em;color:#69806c}
+.p3-card-text strong{font-size:.95rem;line-height:1.2}
+.p3-card-text p{margin:0;font-size:.74rem;line-height:1.35;color:#456449}
+.p3-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.p3-card-text button{padding:6px 12px;min-height:36px;border:1.5px solid #326d60;border-radius:999px;background:#326d60;color:#fff;font-size:.72rem;font-weight:700;white-space:nowrap}
+.p3-card-text button.p3-card-poses{background:#fff;color:#326d60}
+.p3-card-hint{font-size:.62rem;color:#83988a}
+@media(min-width:820px){.p3-card{left:auto;right:16px;width:330px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}.park-sheet{left:50%;right:auto;transform:translateX(-50%);width:min(520px,92vw);border-radius:22px}}
+@media(prefers-reduced-motion:reduce){.park-sheet,.p3-card{animation:none}}

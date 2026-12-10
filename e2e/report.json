@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-08T11:19:26.185Z",
-  "base": "http://127.0.0.1:39601",
-  "total": 189,
-  "passed": 189,
+  "at": "2026-12-10T22:36:36.179Z",
+  "base": "http://127.0.0.1:42305",
+  "total": 255,
+  "passed": 255,
   "failed": 0,
   "results": [
     {
@@ -69,12 +69,12 @@
         [
           "pento-dogs",
           7,
-          null
+          "2026-12-11T00:00:00+09:00"
         ],
         [
           "pento-cats",
           7,
-          null
+          "2026-12-11T00:00:00+09:00"
         ],
         [
           "pento-vehicles",
@@ -99,32 +99,35 @@
         [
           "puzdebi",
           7,
-          null
+          "2026-12-11T00:00:00+09:00"
         ],
         [
           "pazspin",
           7,
-          null
+          "2026-12-11T00:00:00+09:00"
         ],
         [
           "pento-birds",
           7,
-          null
+          "2026-12-11T00:00:00+09:00"
         ]
       ]
     },
     {
-      "name": "free four are playable",
+      "name": "the always-free titles are playable",
       "ok": true,
       "detail": [
         "linezap",
         "kachi",
         "eleven",
-        "pento-atlas"
+        "pento-atlas",
+        "puzdebi",
+        "pazspin",
+        "pento-birds"
       ]
     },
     {
-      "name": "ten titles ship in 1.1.0",
+      "name": "fifteen titles ship in 1.2.0",
       "ok": true,
       "detail": [
         "linezap",
@@ -133,10 +136,15 @@
         "eleven",
         "code-duel",
         "pento-atlas",
+        "pento-dogs",
+        "pento-cats",
         "pento-vehicles",
         "tono",
         "english-puzzle",
-        "five-punch"
+        "five-punch",
+        "puzdebi",
+        "pazspin",
+        "pento-birds"
       ]
     },
     {
@@ -158,10 +166,7 @@
       "name": "the home shows the coming-soon row",
       "ok": true,
       "detail": [
-        "PUZZLE de BINGO!!",
-        "PAZSPIN!!",
         "IAI!!",
-        "PENTO BIRDS",
         "DOROKEI"
       ]
     },
@@ -169,17 +174,14 @@
       "name": "the coming-soon row leads with the announced titles",
       "ok": true,
       "detail": [
-        "PUZZLE de BINGO!!",
-        "PAZSPIN!!",
         "IAI!!",
-        "PENTO BIRDS",
         "DOROKEI"
       ]
     },
     {
       "name": "tapping a coming-soon card says it is coming",
       "ok": true,
-      "detail": "PUZZLE de BINGO!! — 順次追加予定"
+      "detail": "IAI!! — 順次追加予定"
     },
     {
       "name": "lobby has no horizontal overflow (portrait)",
@@ -196,14 +198,14 @@
       "detail": 19
     },
     {
-      "name": "four free badges are shown",
+      "name": "seven free badges are shown",
       "ok": true,
-      "detail": 4
+      "detail": 7
     },
     {
-      "name": "nine coming-soon badges are shown",
+      "name": "four coming-soon badges are shown",
       "ok": true,
-      "detail": 9
+      "detail": 4
     },
     {
       "name": "lobby has no horizontal overflow (landscape)",
@@ -244,8 +246,8 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1796728680381,
-        "expiresAt": 1796987880381,
+        "usedAt": 1796942081854,
+        "expiresAt": 1797201281854,
         "leftMs": 259199988
       }
     },
@@ -280,6 +282,42 @@
           "genre": [
             "puzzle",
             "versus"
+          ],
+          "announceRank": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199988,
+            "reason": "ticket"
+          }
+        },
+        {
+          "id": "pento-dogs",
+          "title": "PENTO DOGS",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/pento-dogs.webp",
+          "genre": [
+            "puzzle"
+          ],
+          "announceRank": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199988,
+            "reason": "ticket"
+          }
+        },
+        {
+          "id": "pento-cats",
+          "title": "PENTO CATS",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/pento-cats.webp",
+          "genre": [
+            "puzzle"
           ],
           "announceRank": null,
           "access": {
@@ -374,16 +412,16 @@
     {
       "name": "the games grid marks the ticket PRO",
       "ok": true,
-      "detail": 7
+      "detail": 9
     },
     {
       "name": "the running ticket survives a relaunch",
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1796728680381,
-        "expiresAt": 1796987880381,
-        "leftMs": 259198369
+        "usedAt": 1796942081854,
+        "expiresAt": 1797201281854,
+        "leftMs": 259198378
       }
     },
     {
@@ -416,9 +454,9 @@
       ]
     },
     {
-      "name": "the pass sheet says a title can also be bought on its own",
+      "name": "the pass sheet says a title can be downloaded on its own, free",
       "ok": true,
-      "detail": "気に入ったタイトルは、単体アプリのPRO（買い切り・¥200〜）でも購入できます。"
+      "detail": "気に入ったアプリは、単体アプリとしても無料でダウンロードできます（PROは単体で買い切り・¥200〜）。"
     },
     {
       "name": "founding-member price is promised",
@@ -478,6 +516,11 @@
       "detail": null
     },
     {
+      "name": "the license sheet credits the 1.2.0 titles",
+      "ok": true,
+      "detail": null
+    },
+    {
       "name": "the iOS license sheet names no other mobile platform",
       "ok": true,
       "detail": "T-maks Game Box — licenses and credits\n\nThe shell (lobby, bridge, packer) is original work by T-maks (Sign Link).\n\nGames in this build\n\nLINEZAP — T-maks\nKachi Kachi Catch — T-maks\nELEVEN GAME FRESH — "
@@ -505,7 +548,7 @@
     {
       "name": "switching to English re-renders the lobby",
       "ok": true,
-      "detail": "Open the box. Nineteen games."
+      "detail": "Open the box. Fifteen games."
     },
     {
       "name": "the three promises follow the language",
@@ -610,7 +653,7 @@
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796728719052}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1796942120749}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -649,7 +692,7 @@
     {
       "name": "linezap: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/linezap/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -725,7 +768,7 @@
     {
       "name": "kachi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/kachi/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/kachi/index.html?access=pro"
     },
     {
       "name": "kachi: box tab returns to the lobby",
@@ -762,7 +805,7 @@
     {
       "name": "janken: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1796728726644}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1796942128473}"
     },
     {
       "name": "janken: no horizontal overflow",
@@ -801,7 +844,7 @@
     {
       "name": "janken: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/janken/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/janken/index.html?access=pro"
     },
     {
       "name": "janken: box tab returns to the lobby",
@@ -877,7 +920,7 @@
     {
       "name": "eleven: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/eleven/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/eleven/index.html?access=pro"
     },
     {
       "name": "eleven: box tab returns to the lobby",
@@ -914,7 +957,7 @@
     {
       "name": "code-duel: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1796728733727}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1796942135638}"
     },
     {
       "name": "code-duel: no horizontal overflow",
@@ -953,7 +996,7 @@
     {
       "name": "code-duel: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/code-duel/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/code-duel/index.html?access=pro"
     },
     {
       "name": "code-duel: box tab returns to the lobby",
@@ -1024,10 +1067,152 @@
     {
       "name": "pento-atlas: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/pento-atlas/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/pento-atlas/index.html?access=pro"
     },
     {
       "name": "pento-atlas: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-dogs: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-dogs",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pento-dogs: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-dogs: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-dogs",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pento-dogs: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "pento-dogs: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "pento-dogs: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "name": "pento-dogs: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "pento-dogs: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-dogs: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:42305/games/pento-dogs/index.html?access=pro"
+    },
+    {
+      "name": "pento-dogs: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-cats: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-cats",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pento-cats: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-cats: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-cats",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pento-cats: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "pento-cats: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "pento-cats: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "pento-cats: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "pento-cats: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-cats: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:42305/games/pento-cats/index.html?access=pro"
+    },
+    {
+      "name": "pento-cats: box tab returns to the lobby",
       "ok": true,
       "detail": null
     },
@@ -1061,7 +1246,7 @@
     {
       "name": "pento-vehicles: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"motorcycle\"}"
+      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"taxi\"}"
     },
     {
       "name": "pento-vehicles: no horizontal overflow",
@@ -1100,7 +1285,7 @@
     {
       "name": "pento-vehicles: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/pento-vehicles/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/pento-vehicles/index.html?access=pro"
     },
     {
       "name": "pento-vehicles: box tab returns to the lobby",
@@ -1176,7 +1361,7 @@
     {
       "name": "tono: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/tono/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/tono/index.html?access=pro"
     },
     {
       "name": "tono: box tab returns to the lobby",
@@ -1213,7 +1398,7 @@
     {
       "name": "english-puzzle: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"owned\":true,\"checked\":1796728749131}"
+      "detail": "{\"owned\":true,\"checked\":1796942159704}"
     },
     {
       "name": "english-puzzle: no horizontal overflow",
@@ -1252,7 +1437,7 @@
     {
       "name": "english-puzzle: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/english-puzzle/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/english-puzzle/index.html?access=pro"
     },
     {
       "name": "english-puzzle: box tab returns to the lobby",
@@ -1328,10 +1513,223 @@
     {
       "name": "five-punch: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:39601/games/five-punch/index.html?access=pro"
+      "detail": "http://127.0.0.1:42305/games/five-punch/index.html?access=pro"
     },
     {
       "name": "five-punch: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "puzdebi: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "puzdebi",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "puzdebi: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "puzdebi: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "puzdebi",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "puzdebi: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "puzdebi: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "puzdebi: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "name": "puzdebi: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "puzdebi: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "puzdebi: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:42305/games/puzdebi/index.html?access=pro"
+    },
+    {
+      "name": "puzdebi: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pazspin: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "pazspin",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pazspin: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pazspin: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "pazspin",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pazspin: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "pazspin: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "pazspin: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "pazspin: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "pazspin: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pazspin: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:42305/games/pazspin/index.html?access=pro"
+    },
+    {
+      "name": "pazspin: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-birds: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-birds",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pento-birds: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-birds: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "pento-birds",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "pento-birds: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "pento-birds: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "pento-birds: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "pento-birds: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "pento-birds: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pento-birds: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:42305/games/pento-birds/index.html?access=pro"
+    },
+    {
+      "name": "pento-birds: box tab returns to the lobby",
       "ok": true,
       "detail": null
     },
@@ -1389,7 +1787,7 @@
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1796728762985
+          "savedAt": 1796942190016
         }
       }
     },
@@ -1399,7 +1797,7 @@
       "detail": {
         "entitled": false,
         "productId": "jp.signlink.Flip10.pro",
-        "savedAt": 1796728762985
+        "savedAt": 1796942190016
       }
     },
     {
@@ -1542,7 +1940,7 @@
         "roomLocked": false,
         "cached": {
           "owned": true,
-          "at": 1796728763650
+          "at": 1796942190706
         }
       }
     },
@@ -1554,7 +1952,7 @@
         "roomLocked": true,
         "cached": {
           "owned": false,
-          "at": 1796728764665
+          "at": 1796942191838
         }
       }
     },
@@ -1578,15 +1976,116 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1796725165882,
-        "expiresAt": 1796984365882,
-        "leftMs": 255599925
+        "usedAt": 1796938593197,
+        "expiresAt": 1797197793197,
+        "leftMs": 255599920
       }
     },
     {
       "name": "the restored ticket opens PRO again",
       "ok": true,
       "detail": null
+    },
+    {
+      "name": "all five stamps are earned",
+      "ok": true,
+      "detail": {
+        "played": 15,
+        "launches": 15,
+        "totalMs": 1800000,
+        "stamps": 5
+      }
+    },
+    {
+      "name": "the stamp reward is ready",
+      "ok": true,
+      "detail": {
+        "status": "unused",
+        "usedAt": 0,
+        "expiresAt": 0,
+        "leftMs": 0
+      }
+    },
+    {
+      "name": "the home column carries the news items",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "the news sheet lists every announcement",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "the IAI!! update is announced",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the release plan names what is still coming",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the request box opens a mail draft to the unified address",
+      "ok": true,
+      "detail": "mailto:t.maks.ts@gmail.com?subject=T-maks%20Game%20Box%20%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88&body=%E3%80%8C%E3%81%93%E3%82%93%E3%81%AA%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%92%E9%81%8A%E3%82%93%E3%81%A7%E3%81%BF%E3%81%9F%E3%81%84%E3%80%8D%E3%80%8C%E3%81%93%E3%81%93%E3%82%92%E3%81%93%E3%81%86%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%80%8D%E3%81%A8%E3%81%84%E3%81%A3%E3%81%9F%E3%81%8A%E5%A3%B0%E3%80%81%E3%81%9C%E3%81%B2%E8%81%9E%E3%81%8B%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%81%E3%81%BF%E3%81%AA%E3%81%95%E3%82%93%E3%81%AE%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A2%E3%81%8C%E6%AC%A1%E3%81%AE%E6%96%B0%E4%BD%9C%E3%82%84%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88%E3%81%AE%E5%8E%9F%E5%8B%95%E5%8A%9B%E3%81%AB%E3%81%AA%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%0A%0A%E2%80%94%20T-maks%20Game%20Box%201.1.0"
+    },
+    {
+      "name": "the reward ticket shows as unused",
+      "ok": true,
+      "detail": "unused"
+    },
+    {
+      "name": "before the reward a box title rides its new-title window",
+      "ok": true,
+      "detail": {
+        "kind": "newpro",
+        "canPlay": true,
+        "pro": true,
+        "leftMs": 231805524,
+        "reason": "new"
+      }
+    },
+    {
+      "name": "the confirm sheet speaks about the reward",
+      "ok": true,
+      "detail": "スタンプコンプリート報酬"
+    },
+    {
+      "name": "the reward ticket runs for 72 hours",
+      "ok": true,
+      "detail": {
+        "status": "active",
+        "usedAt": 1796942195267,
+        "expiresAt": 1797201395267,
+        "leftMs": 259199577
+      }
+    },
+    {
+      "name": "the reward opens PRO on every shipped title",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the reward card turns into a running ticket",
+      "ok": true,
+      "detail": "active"
+    },
+    {
+      "name": "the one-shot ticket is still untouched",
+      "ok": true,
+      "detail": {
+        "status": "unused",
+        "usedAt": 0,
+        "expiresAt": 0,
+        "leftMs": 0
+      }
+    },
+    {
+      "name": "no uncaught error on the reward path",
+      "ok": true,
+      "detail": []
     }
   ]
 }
