@@ -253,12 +253,12 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 13666664,
+      "bytes": 13666701,
       "webpConverted": 2,
       "storeArtRemoved": 0,
-      "patchesApplied": 0,
-      "sha256": "cb086f8443e5905c",
-      "builtAt": "2026-12-10T21:50:25.903Z"
+      "patchesApplied": 1,
+      "sha256": "915360e86b3fe9ef",
+      "builtAt": "2026-12-11T02:05:00.000Z"
     },
     "puzdebi": {
       "id": "puzdebi",
@@ -350,6 +350,6 @@
     }
   },
   "generatedAt": "2026-12-10T22:46:20.510Z",
-  "totalBytes": 87447860,
+  "totalBytes": 87447897,
   "totalFiles": 1468
 }

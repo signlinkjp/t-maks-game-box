@@ -1079,7 +1079,23 @@
         "repo": "signlinkjp/pazspin-game",
         "path": "web"
       },
-      "settingsMap": {}
+      "settingsMap": {},
+      "renames": {
+        "assets/world/models/a.json": "assets/world/models/py-a.json",
+        "assets/world/models/j.json": "assets/world/models/py-j.json",
+        "assets/world/models/k.json": "assets/world/models/py-k.json",
+        "assets/world/models/q.json": "assets/world/models/py-q.json",
+        "assets/world/models/t.json": "assets/world/models/py-t.json",
+        "assets/world/models/x.json": "assets/world/models/py-x.json"
+      },
+      "patches": [
+        {
+          "file": "world.js",
+          "find": "fetch(`./assets/world/models/${c.id}.json`)",
+          "replace": "fetch(`./assets/world/models/${c.id===c.id.toUpperCase()?c.id:'py-'+c.id}.json`)",
+          "why": "The 3D character models are A.json and a.json (six pairs that differ only by case), which cannot coexist on a case-insensitive checkout — the macOS CI runner silently drops one of each pair and world.js fetches all fourteen with Promise.all, so the world would not open. The packed copy keeps the upper-case names and gives the lower-case ones a 'py-' prefix (see renames), and this line points the fetch at them."
+        }
+      ]
     },
     {
       "id": "pento-birds",
