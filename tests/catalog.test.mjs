@@ -21,10 +21,10 @@ test('app identity is the settled one', () => {
   assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
 });
 
-test('the catalog carries every title (15 shipping, 4 announced) with unique ids', () => {
+test('the catalog carries every title (16 shipping, 3 announced) with unique ids', () => {
   assert.equal(catalog.games.length, 19);
-  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 15);
-  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 4);
+  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 16);
+  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 3);
   const ids = catalog.games.map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const game of catalog.games) {
@@ -140,12 +140,37 @@ test('the four titles added in 1.1.0 carry their own PRO and settings formats', 
   assert.equal(five.settingsMap.textSize.valueMap.standard, 'std');
   assert.match(five.source.localPath, /five-punch-b116/, 'the PRO build is what ships in the box');
 
-  for (const id of ['ice-wolf', 'dorokei', 'shootout', 'iai']) {
+  for (const id of ['ice-wolf', 'dorokei', 'shootout']) {
     assert.equal(byId[id].status, 'coming-soon', `${id} is announced only`);
     assert.equal(byId[id].addedAt, null, `${id} is not in the box yet`);
   }
   assert.equal(byId.dorokei.status, 'coming-soon', 'DOROKEI stays out until its hand-over is done');
-  assert.equal(byId.iai.announceRank, 3);
+  assert.equal(byId['ice-wolf'].announceRank, 2, 'ICE WOLF leads the coming-soon row now that IAI!! is in');
+});
+
+test('IAI!! ships the submitted Build 18 and takes PRO from the box', () => {
+  const iai = catalog.games.find((game) => game.id === 'iai');
+  assert.equal(iai.status, 'playable');
+  assert.equal(iai.tier, 'box');
+  assert.equal(iai.online, true, 'room battles are a network feature');
+  assert.match(iai.source.localPath, /iai-game-build18/);
+  assert.equal(iai.source.commit, '2e7d9fc', 'the 2D room battle build submitted as 1.0, not the 3D work in progress');
+  assert.deepEqual(iai.storagePrefixes, ['setsuna_']);
+  assert.equal(iai.settingsMap.textSize.valueMap.xlarge, 'lg');
+  assert.equal(iai.settingsMap.language.valueMap.hi, 'en');
+  assert.equal(iai.proSeed, undefined, 'IAI!! keeps PRO only in its StoreKit plugin');
+  // Both PRO reads have to follow the box, or the game locks itself again, and
+  // the battle HUD needs room for the lobby tab above its round number.
+  assert.equal(iai.patches.length, 3);
+  for (const patch of iai.patches) {
+    assert.ok(patch.why, 'every patch says why');
+  }
+  const proPatches = iai.patches.filter((patch) => /proEntitled/.test(patch.find));
+  assert.equal(proPatches.length, 2);
+  for (const patch of proPatches) assert.match(patch.replace, /TGamesBox/);
+  const hud = iai.patches.find((patch) => /\.hud-center/.test(patch.find));
+  assert.match(hud.replace, /padding-top/, 'the round number clears the box tab');
+  assert.match(iai.addedAt, /^2026-12-13/, 'IAI!! arrived with this update');
 });
 
 test('the 12 locales are the ones the games already speak', () => {
@@ -164,15 +189,16 @@ test('every packed copy with patches says why it needs one', () => {
   }
 });
 
-test('1.2.0 syncs each title to the build that shipped', () => {
+test('1.3.0 syncs each title to the build that shipped', () => {
   const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
   const expected = {
-    kachi: { version: '1.0.1', status: 'playable' },
+    kachi: { version: '1.0.2', status: 'playable' },
     'pento-dogs': { version: '1.0.2', status: 'playable' },
     'pento-cats': { version: '1.0.2', status: 'playable' },
     'pento-birds': { version: '1.0.0', status: 'playable' },
-    'pento-vehicles': { version: '1.0.1', status: 'playable' },
+    'pento-vehicles': { version: '1.0.2', status: 'playable' },
     'english-puzzle': { version: '1.0.1', status: 'playable' },
+    iai: { version: '1.0.0', status: 'playable' },
     pazspin: { version: '1.0', status: 'playable' },
     puzdebi: { version: '1.0', status: 'playable' }
   };

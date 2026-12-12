@@ -5,14 +5,18 @@
  *   Intermediate HARD, EXPERT      free once both Beginner boards of that vehicle are cleared
  *   Advanced     MASTER            PRO (one-time purchase jp.signlink.PentoVehicles.pro)
  *
- * PRO also opens the whole vehicle book (every photo) and every Intermediate
- * board, and it never adds ads or further charges. The functions below are pure
- * so `node test.cjs` can check every rule without a browser.
+ * A vehicle's collection card — its photo and its place in the vehicle park —
+ * follows the two hardest boards: clear EXPERT or MASTER and the vehicle is
+ * collected. PRO still opens the whole collection at once, as the PRO screen
+ * promises. The functions below are pure so `node test.cjs` can check every rule
+ * without a browser.
  */
 const PRO_PRODUCT_ID = 'jp.signlink.PentoVehicles.pro';
 const TIER_KEYS = ['beginner', 'intermediate', 'advanced'];
 const TIER_OF_LEVEL = [0, 0, 1, 1, 2];
 const LEVELS_PER_VEHICLE = 5;
+/* the two hardest difficulties: EXPERT and MASTER */
+const PARK_LEVELS = [3, 4];
 
 /* Display price only when StoreKit has not answered yet (StoreKit's own
    localized price always wins in the app). Japan is the base territory. */
@@ -57,9 +61,16 @@ function levelUnlocked(clears, vehicleId, level, proOwned) {
   return tierUnlocked(clears, vehicleId, tierOfLevel(level), proOwned);
 }
 
-/* The book photo follows HARD; PRO opens every photo at once. */
-function photoUnlocked(clears, vehicleId, proOwned) {
-  return proOwned === true || Boolean(clears && clears[vehicleId + '-2'] === true);
+/* The park rule: a clear of either of the two hardest boards (EXPERT or MASTER). */
+function parkCleared(clears, vehicleId) {
+  if (!clears) return false;
+  return PARK_LEVELS.some((level) => clears[vehicleId + '-' + level] === true);
+}
+
+/* The collection card: the park rule, or PRO which opens every card at once. */
+function collectionUnlocked(clears, vehicleId, proOwned) {
+  if (proOwned === true) return true;
+  return parkCleared(clears, vehicleId);
 }
 
 function priceFallback(language) {
@@ -72,13 +83,15 @@ if (typeof module !== 'undefined' && module.exports) {
     TIER_KEYS,
     TIER_OF_LEVEL,
     LEVELS_PER_VEHICLE,
+    PARK_LEVELS,
     PRO_PRICE_FALLBACK,
     tierOfLevel,
     beginnerCleared,
     beginnerProgress,
     tierUnlocked,
     levelUnlocked,
-    photoUnlocked,
+    parkCleared,
+    collectionUnlocked,
     priceFallback,
   };
 }

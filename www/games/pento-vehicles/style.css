@@ -143,3 +143,4 @@ body.park-mode main{max-width:none;margin:0;padding:0}
 .park-hint{font-size:11.5px;padding:8px 13px;line-height:1.35;opacity:.94;transition:opacity .7s ease;max-width:min(86%,330px);text-align:center;white-space:normal;bottom:calc(env(safe-area-inset-bottom,0px) + 122px)}
 .park-hint.fade{opacity:0;pointer-events:none}
 .park-title .pt-growth{white-space:nowrap}
+.park-title .park-rule{font-size:11px;opacity:.82}

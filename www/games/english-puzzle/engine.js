@@ -8,10 +8,9 @@
  * No diagonal or reused cell. Straight vertical reads top to bottom.
  * Legacy reverse arguments are accepted for compatibility, but ignored.
  *
- * 💣 bombs: a tile that is not a letter. Making a word that is 5+ letters long,
- * or uses a rare letter (Q X Z J K W), leaves a bomb on the board. Tapping it
- * (or swapping onto it) clears the 3×3 around it, then the board falls and
- * chains as usual.
+ * Chain rewards: 4 = bomb, 5 = vertical rocket, 6 = horizontal rocket,
+ * 7 = cross rocket. One per reached threshold; no word-length or rare-letter
+ * reward. Tap an item to clear its area, then fall and chain as usual.
  *
  * This file is pure: no DOM, no sound, no timers, so the unit tests can run it
  * in a plain Node context.
@@ -22,6 +21,21 @@ const MR_ENGINE = (() => {
   const SIZES = [5, 6, 7];
   const DEFAULT_SIZE = 7;
   const BOMB = '💣';
+  const ROCKET_V = '↕', ROCKET_H = '↔', ROCKET_X = '✚';
+  const isItem = (c) => c === BOMB || c === ROCKET_V || c === ROCKET_H || c === ROCKET_X;
+  function rewardItem(words, lang, chain = 1) {
+    if (!words.length) return null;
+    return ({4: BOMB, 5: ROCKET_V, 6: ROCKET_H, 7: ROCKET_X})[chain] || null;
+  }
+  function itemCells(item,index,N) {
+    if (!isItem(item) || !Number.isInteger(index) || index < 0 || index >= N*N) return [];
+    const x=index%N, y=Math.floor(index/N), cells=[];
+    for(let i=0;i<N*N;i++){
+      const dx=Math.abs(i%N-x),dy=Math.abs(Math.floor(i/N)-y);
+      if(item===BOMB ? dx<=1&&dy<=1 : item===ROCKET_V ? dx===0 : item===ROCKET_H ? dy===0 : dx===0||dy===0) cells.push(i);
+    }
+    return cells;
+  }
   const LANGS = (typeof MR_LANGS !== 'undefined') ? MR_LANGS : ['ja', 'en'];
   const RARE = {
     ja: '',
@@ -45,7 +59,7 @@ const MR_ENGINE = (() => {
    * the clear answers back more often. `node tools/tune-vowels.mjs` sweeps
    * the value and `node tools/sim-chains.mjs` measures the result. */
   const EN_VOWELS = 'aeiou';
-  const EN_VOWEL_BOOST = 1.5;
+  const EN_VOWEL_BOOST = 2.5;
 
   const DICTS = {};
   const GLOSSES = {};
@@ -61,6 +75,19 @@ const MR_ENGINE = (() => {
     }
     DICTS[lang] = { set, list: [...set], byFirst };
     GLOSSES[lang] = (typeof MR_GLOSS !== 'undefined' && MR_GLOSS[lang]) ? MR_GLOSS[lang] : {};
+    // C10-P gloss overlay, kept identical to src/gloss-en-c10p.txt. Data generation also applies it.
+    if (lang === 'en') {
+      const reviewed = {"anyway":"とにかく・いずれにせよ","doc":"医師（口語）","info":"情報（口語）","dorm":"学生寮・寄宿舎","weirdo":"変わり者（口語）","telly":"テレビ（英・口語）","practise":"練習する・実践する（英式）","eyewitness":"目撃者","grandad":"おじいさん・祖父（口語）","sundown":"日没","awaken":"目を覚ます・目覚めさせる","aeroplane":"飛行機（英式）","stairway":"階段","duff":"小麦粉を使った蒸しプディング","cayman":"カイマン（ワニの仲間）","speciality":"専門・得意分野・名物（英式）","hunchback":"背中が曲がった人・脊柱後弯","enquire":"尋ねる・問い合わせる（英式）","hooligan":"乱暴者・ならず者","nappy":"おむつ（英式）","ageing":"老化・熟成（英式）","necktie":"ネクタイ","puma":"ピューマ（大型のネコ科動物）","soph":"大学などの2年生（口語）","pram":"乳母車（英式）","artiste":"芸能人・舞台芸術家","fresher":"大学の新入生（英式）","windscreen":"自動車のフロントガラス（英式）","genitalia":"生殖器・外性器","nightie":"寝間着・ナイトガウン","envision":"思い描く・想像する","mantel":"暖炉の上の棚・暖炉飾り","trove":"貴重な発見物・宝の山","petrol":"ガソリン（英式）","hallway":"廊下・玄関ホール","comfy":"快適な・心地よい（口語）","chimp":"チンパンジー（口語）","vial":"小瓶・薬品用の小瓶","enquiry":"問い合わせ・質問（英式）","hippo":"カバ（口語）","mono":"伝染性単核球症（口語）","barman":"バーテンダー（英式）","downwards":"下方へ（英式）","upwards":"上方へ（英式）","backwards":"後方へ・逆向きに","onwards":"先へ・前方へ","tying":"結ぶこと・縛ること（tieの現在分詞）","dying":"死にかけている・消えつつある（dieの現在分詞）","were":"～だった・～にいた（beの過去形）","slur":"不明瞭に発音する・中傷・音を滑らかにつなぐ"};
+      for (const [word, ja] of Object.entries(reviewed)) {
+        if (Object.hasOwn(GLOSSES[lang], word)) GLOSSES[lang][word] = [ja, ...GLOSSES[lang][word].slice(1)];
+      }
+
+      // C10-R: editorial corrections with archived JMdict reverse evidence; not exact EJDict matches.
+      const reviewedR = {"looks":["見た目・顔立ち","appearance or facial features; also the -s form of look"],"shoes":["靴","plural of shoe; footwear"],"stairs":["階段","a series of steps"],"subtitles":["字幕・副題","text showing dialogue or secondary titles"],"choices":["選択肢・選択","options or acts of choosing"],"twins":["双子","two children born at the same birth"],"relatives":["親族・親戚","people related by family"],"savings":["貯蓄・節約分","money saved or kept in reserve"],"wages":["賃金","money paid for work"],"planning":["計画を立てること","the act of making plans"],"sending":["送ること・送付","the act of sending something"],"details":["詳細・細部","individual facts or small parts"],"parts":["部分・部品","pieces or components; also regions"],"manners":["礼儀・作法","ways of behaving politely"],"strongest":["最も強い・最強の","superlative of strong"],"voting":["投票","the act of casting votes"],"steering":["操縦・方向を導くこと","guiding the direction of movement"],"monitoring":["監視・観察","the act of observing or checking something over time"],"customs":["税関・関税・慣習","border customs, duties, or traditional practices"],"jeans":["ジーンズ","trousers made of denim"],"email":["電子メール","messages sent electronically"],"asking":["尋ねること・頼むこと","the act of asking or requesting"],"giving":["与えること","the act of giving"],"starting":["始めること・開始","the act of beginning"],"older":["年上の・より古い","comparative of old"],"collecting":["集めること・収集","the act of gathering things together"]};
+      for (const [word, [ja, en]] of Object.entries(reviewedR)) {
+        if (Object.hasOwn(GLOSSES[lang], word)) GLOSSES[lang][word] = [ja, en, en, GLOSSES[lang][word][3]];
+      }
+    }
     const src = (typeof MR_SENSES !== 'undefined' && MR_SENSES[lang]) ? MR_SENSES[lang] : null;
     const map = {};
     if (src) {
@@ -284,7 +311,7 @@ const MR_ENGINE = (() => {
         if (visited.has(ni)) continue;
         if (!stepAlong(axis, sign, px, py, dx, dy, turns)) continue;
         const ch = b[ni];
-        if (ch == null || ch === BOMB) continue;
+        if (ch == null || isItem(ch)) continue;
         const ns = s + ch;
         if (!pref.has(ns)) continue;
         const turn = (px >= 0 && (dx !== px || dy !== py)) ? 1 : 0;
@@ -295,7 +322,7 @@ const MR_ENGINE = (() => {
     };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const ch = b[y * N + x];
-      if (ch == null || ch === BOMB || !pref.has(ch)) continue;
+      if (ch == null || isItem(ch) || !pref.has(ch)) continue;
       for (const axis of ['h', 'v']) for (const sign of SIGNS(reverse)) {
         const visited = new Set([y * N + x]);
         walk(x, y, visited, ch, [y * N + x], axis, sign, 0, -1, -1);
@@ -313,7 +340,7 @@ const MR_ENGINE = (() => {
       let s = '', blocked = false;
       for (const c of w.cells) {
         const ch = b[c];
-        if (ch == null || ch === BOMB) { blocked = true; break; }
+        if (ch == null || isItem(ch)) { blocked = true; break; }
         s += ch;
       }
       if (blocked) continue;
@@ -437,7 +464,7 @@ const MR_ENGINE = (() => {
     if (prefer && o.allowOther === false && (!pref || !pref.length)) return null;
     const finalPool = (prefer && o.allowOther === false) ? pref : ((pref && pref.length >= 3) ? pref : base);
     const wins = windowsFor(N).filter((w) => w.cells.length === len
-      && w.cells.every((c) => b[c] !== BOMB && (!avail || avail.has(c)) && (!protect || !protect.has(c)) && !used.has(c)));
+      && w.cells.every((c) => !isItem(b[c]) && (!avail || avail.has(c)) && (!protect || !protect.has(c)) && !used.has(c)));
     if (!wins.length) return null;
     const tries = Math.min(200, wins.length * 5);
     for (let t = 0; t < tries; t++) {
@@ -450,7 +477,7 @@ const MR_ENGINE = (() => {
       do { wrong = randomChar(lang); } while (wrong === need);
       const free = [];
       for (let i = 0; i < b.length; i++) {
-        if (b[i] !== BOMB && (!avail || avail.has(i)) && (!protect || !protect.has(i)) && !used.has(i)
+        if (!isItem(b[i]) && (!avail || avail.has(i)) && (!protect || !protect.has(i)) && !used.has(i)
           && cells.indexOf(i) < 0 && b[i] !== need) free.push(i);
       }
       if (!free.length) continue;
@@ -488,7 +515,7 @@ const MR_ENGINE = (() => {
     const finalPool = (prefer && o.allowOther === false) ? (pref || []) : ((pref && pref.length >= 3) ? pref : pool);
     if (!finalPool.length) return null;
     const DIRS = [[1, 0], [0, 1], [0, -1]];
-    const allowed = (c) => b[c] !== BOMB && (!avail || avail.has(c)) && (!protect || !protect.has(c)) && !used.has(c);
+    const allowed = (c) => !isItem(b[c]) && (!avail || avail.has(c)) && (!protect || !protect.has(c)) && !used.has(c);
     const makePath = () => {
       const sx = rnd(N), sy = rnd(N);
       const start = sy * N + sx;
@@ -568,7 +595,7 @@ const MR_ENGINE = (() => {
     const bag = [];
     for (const p of plants || []) {
       if (!p) continue;
-      for (const c of p.cells) { protect.add(c); if (b[c] != null && b[c] !== BOMB) bag.push(b[c]); }
+      for (const c of p.cells) { protect.add(c); if (b[c] != null && !isItem(b[c])) bag.push(b[c]); }
       if (p.src != null) protect.add(p.src);
     }
     if (prefer) bag.push(prefer);
@@ -602,7 +629,7 @@ const MR_ENGINE = (() => {
       return ch;
     };
     for (let i = 0; i < b.length; i++) {
-      if (protect.has(i) || b[i] === BOMB) continue;
+      if (protect.has(i) || isItem(b[i])) continue;
       b[i] = nextLetter();
     }
     for (let guard = 0; guard < 24; guard++) {
@@ -628,7 +655,7 @@ const MR_ENGINE = (() => {
         : [];
       for (let n = 0; n < 4 && others.length; n++) {
         const free = [];
-        for (let i = 0; i < b.length; i++) if (!protect.has(i) && b[i] !== BOMB) free.push(i);
+        for (let i = 0; i < b.length; i++) if (!protect.has(i) && !isItem(b[i])) free.push(i);
         if (!free.length) break;
         const at = free[rnd(free.length)];
         b[at] = others[rnd(others.length)][0];
@@ -732,7 +759,7 @@ const MR_ENGINE = (() => {
     const at = new Map();
     for (let i = 0; i < b.length; i++) {
       const ch = b[i];
-      if (ch == null || ch === BOMB) continue;
+      if (ch == null || isItem(ch)) continue;
       if (!at.has(ch)) at.set(ch, []);
       at.get(ch).push(i);
     }
@@ -787,7 +814,7 @@ const MR_ENGINE = (() => {
         if (visited.has(ni)) continue;
         if (!stepAlong(axis, sign, px, py, dx, dy, turns)) continue;
         const ch = b[ni];
-        if (ch == null || ch === BOMB) continue;
+        if (ch == null || isItem(ch)) continue;
         const ns = s + ch;
         const turn = (px >= 0 && (dx !== px || dy !== py)) ? 1 : 0;
         visited.add(ni); cells.push(ni);
@@ -797,7 +824,7 @@ const MR_ENGINE = (() => {
     };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const ch = b[y * N + x];
-      if (ch == null || ch === BOMB) continue;
+      if (ch == null || isItem(ch)) continue;
       for (const axis of ['h', 'v']) for (const sign of SIGNS(reverse)) {
         const visited = new Set([y * N + x]);
         walk(x, y, visited, ch, [y * N + x], axis, sign, 0, -1, -1);
@@ -814,7 +841,7 @@ const MR_ENGINE = (() => {
     const at = new Map();
     for (let i = 0; i < b.length; i++) {
       const ch = b[i];
-      if (ch == null || ch === BOMB) continue;
+      if (ch == null || isItem(ch)) continue;
       if (!at.has(ch)) at.set(ch, []);
       at.get(ch).push(i);
     }
@@ -829,7 +856,7 @@ const MR_ENGINE = (() => {
       let ok = true;
       for (const c of cells) {
         const ch = b[c];
-        if (ch == null || ch === BOMB) { ok = false; break; }
+        if (ch == null || isItem(ch)) { ok = false; break; }
         arr.push(ch); str += ch;
       }
       if (!ok) continue;
@@ -965,7 +992,7 @@ const MR_ENGINE = (() => {
     const at = new Map();
     for (let i = 0; i < b.length; i++) {
       const ch = b[i];
-      if (ch == null || ch === BOMB) continue;
+      if (ch == null || isItem(ch)) continue;
       let a = at.get(ch);
       if (!a) { a = []; at.set(ch, a); }
       a.push(i);
@@ -976,7 +1003,7 @@ const MR_ENGINE = (() => {
       const arr = [];
       for (const c of cells) {
         const ch = b[c];
-        if (ch == null || ch === BOMB) { ok = false; break; }
+        if (ch == null || isItem(ch)) { ok = false; break; }
         arr.push(ch);
       }
       if (!ok) continue;
@@ -1015,9 +1042,9 @@ const MR_ENGINE = (() => {
       const s0 = rnd(N - L + 1), line = rnd(N);
       const cells = [];
       for (let i = 0; i < L; i++) cells.push(horiz ? line * N + s0 + i : (s0 + i) * N + line);
-      if (cells.some((c) => b[c] === BOMB)) continue;
+      if (cells.some((c) => isItem(b[c]))) continue;
       const bi = rnd(L), target = cells[bi];
-      const nbrs = neighbours(target, N).filter((c) => cells.indexOf(c) < 0 && b[c] !== BOMB);
+      const nbrs = neighbours(target, N).filter((c) => cells.indexOf(c) < 0 && !isItem(b[c]));
       if (!nbrs.length) continue;
       const src = pick(nbrs);
       const backup = cells.map((c) => b[c]);
@@ -1094,7 +1121,7 @@ const MR_ENGINE = (() => {
     let made = 0;
     /* Turns one fallen letter into a letter that finishes a word through it. */
     const finishWordAt = (c) => {
-      if (board[c] === BOMB) return false;
+      if (isItem(board[c])) return false;
       const wins = (WIN_BY_CELL[N] || [])[c];
       if (!wins || !wins.length) return false;
       const start = (Math.random() * wins.length) | 0;
@@ -1103,7 +1130,7 @@ const MR_ENGINE = (() => {
         let s = '', ok = true;
         for (const cell of w.cells) {
           const ch = board[cell];
-          if (ch == null || ch === BOMB) { ok = false; break; }
+          if (ch == null || isItem(ch)) { ok = false; break; }
           s += cell === c ? '?' : ch;
         }
         if (!ok) continue;
@@ -1145,7 +1172,7 @@ const MR_ENGINE = (() => {
       }
     }
     if (!made && cells.length && Math.random() < cfg.plant) {
-      const available = new Set(cells.filter((c) => board[c] !== BOMB));
+      const available = new Set(cells.filter((c) => !isItem(board[c])));
       const used = new Set();
       let planted = 0;
       const lengths = [];
@@ -1179,13 +1206,8 @@ const MR_ENGINE = (() => {
       const pts = Math.round(base * wm * cm);
       st.score += pts;
 
-      let bombWanted = false;
-      /* a bomb for a long word or a rare letter */
-      for (const m of words) {
-        if (m.len >= 5) bombWanted = true;
-        const rare = RARE[st.lang] || '';
-        for (const ch of chars(m.word)) if (rare.indexOf(ch) >= 0) bombWanted = true;
-      }
+      const itemWanted = rewardItem(words, st.lang, chain);
+      const bombWanted = !!itemWanted;
 
       const cellSet = new Set();
       for (const m of words) for (const c of m.cells) cellSet.add(c);
@@ -1197,7 +1219,7 @@ const MR_ENGINE = (() => {
       boostRefill(afterFall, filled, st.lang, chain, N, st.reverse, null);
 
       steps.push({
-        chain, base, wm, cm, pts, bombWanted,
+        chain, base, wm, cm, pts, bombWanted, itemWanted,
         words: words.map((m) => ({ word: m.word, cells: m.cells.slice(), dir: m.dir, len: m.len, rev: !!m.rev })),
         beforeClear: board.slice(), afterClear, afterFall, cols, touched,
       });
@@ -1315,7 +1337,7 @@ const MR_ENGINE = (() => {
       return true;
     };
     g.solutions = () => solutionsIn(g.board, g.lang, g.reverse, g.size);
-    g.bombCells = () => g.board.map((c, i) => (c === BOMB ? i : -1)).filter((i) => i >= 0);
+    g.bombCells = () => g.board.map((c, i) => (isItem(c) ? i : -1)).filter((i) => i >= 0);
 
     g.sensesOf = (word) => (SENSES[g.lang][word] || []).slice();
     g.senseRow = (word, i) => {
@@ -1376,6 +1398,8 @@ const MR_ENGINE = (() => {
        * visible answers, which a crafted board almost always does. */
       for (let t = 0; t < 4; t++) {
         const fresh = freshBoard(g.lang, g.reverse, g.size);
+        // A solvability repair must not silently discard earned items.
+        for (let i = 0; i < fresh.length; i++) if (isItem(g.board[i])) fresh[i] = g.board[i];
         const f2 = spotStats(fresh, g.lang, g.reverse, g.size);
         if (f2.nearSpots >= NEED && f2.nearWords >= NEED && !findWordsIn(fresh, g.lang, g.reverse, g.size).length) {
           g.board = fresh;
@@ -1386,30 +1410,38 @@ const MR_ENGINE = (() => {
     };
 
     /* Leaves one bomb on a plain tile that no word is using. */
-    g.dropBomb = () => {
+    g.dropBomb = (item = BOMB) => {
+      if (!isItem(item)) return -1;
       const words = findWordsIn(g.board, g.lang, g.reverse, g.size);
       const busy = new Set();
       for (const m of words) for (const c of m.cells) busy.add(c);
       const free = [];
-      for (let i = 0; i < g.board.length; i++) if (g.board[i] !== BOMB && !busy.has(i)) free.push(i);
+      for (let i = 0; i < g.board.length; i++) if (!isItem(g.board[i]) && !busy.has(i)) free.push(i);
       if (!free.length) return -1;
       const at = pick(free);
-      g.board[at] = BOMB;
+      g.board[at] = item;
       g.bombsMade++;
       return at;
     };
 
-    /* Blows the 3×3 around a bomb and lets the board fall and chain. */
-    g.explode = (index) => {
-      if (g.board[index] !== BOMB) return null;
-      const N = g.size;
-      const x = index % N, y = (index / N) | 0;
-      const cells = [];
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const nx = x + dx, ny = y + dy;
-        if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
-        cells.push(ny * N + nx);
+    // Place earned items before the solvability repair: the repair then plants
+    // its answers around them, and an earned item is never lost to a reshuffle.
+    g.dropChainRewards = (steps) => {
+      const bombs = [];
+      for (const step of steps) {
+        if (!step.itemWanted) continue;
+        const at = g.dropBomb(step.itemWanted);
+        if (at >= 0) bombs.push(at);
       }
+      return bombs;
+    };
+
+    /* Clears the item area and lets the board fall and chain. */
+    g.explode = (index) => {
+      if (!isItem(g.board[index])) return null;
+      const N = g.size;
+      const item = g.board[index];
+      const cells = itemCells(item, index, N);
       const cleared = cells.length;
       const pts = cleared * 120;
       const beforeScore = g.score;
@@ -1423,7 +1455,8 @@ const MR_ENGINE = (() => {
       boostRefill(afterFall, filled, g.lang, 1, N, g.reverse, null);
       const st = { lang: g.lang, mode: g.mode, reverse: g.reverse, score: g.score };
       const res = chainCore(afterFall, g.supply, st, 20, N);
-      const steps = res.steps.map((s) => Object.assign({}, s, { chain: s.chain + 1 }));
+      // Count actual successful word-clear waves, not the item blast itself.
+      const steps = res.steps;
       for (const step of steps) {
         g.bestChain = Math.max(g.bestChain, step.chain);
         for (const m of step.words) g.noteWord(m);
@@ -1431,6 +1464,10 @@ const MR_ENGINE = (() => {
       g.score = st.score;
       g.board = res.board.slice();
       g.supply = res.supply.map((a) => a.slice());
+      /* The earned items go down first, so the solvability repair below counts
+       * them: an item blocks the words that cross it, and the three visible
+       * answers must still be there with the item on the board. */
+      const bombs = g.dropChainRewards(steps);
       const fix = g.ensureSolvable();
       /* Build 112: a bomb does not hand back a fresh のこり手 — the hand stays
        * as it was, so a bomb on a spent hand cannot skip the score reset. */
@@ -1438,9 +1475,9 @@ const MR_ENGINE = (() => {
       g.beginTurn();
       if (g.mode === 'endless') g.movesLeft = Math.min(keptMoves, g.moveLimit);
       return {
-        kind: 'bomb', index, cells, cleared, pts,
+        kind: 'bomb', item, index, cells, cleared, pts,
         fall: { afterClear, afterFall, touched },
-        steps, gained: g.score - beforeScore,
+        steps, bombs, gained: g.score - beforeScore,
         note: fix ? fix.kind : null,
         noteCells: fix && fix.cells ? fix.cells : [],
       };
@@ -1476,7 +1513,7 @@ const MR_ENGINE = (() => {
     g.move = (a, b) => {
       if (a === b || a == null || b == null) return false;
       if (a < 0 || b < 0 || a >= g.board.length || b >= g.board.length) return false;
-      if (g.board[a] === BOMB || g.board[b] === BOMB) return false;
+      if (isItem(g.board[a]) || isItem(g.board[b])) return false;
       if (g.movesLeft <= 0) return false;
       const t = g.board[a];
       g.board[a] = g.board[b];
@@ -1591,15 +1628,10 @@ const MR_ENGINE = (() => {
       g.board = res.board.slice();
       g.supply = res.supply.map((a) => a.slice());
 
-      const bombs = [];
-      for (const step of res.steps) {
-        if (step.bombWanted) {
-          const at = g.dropBomb();
-          if (at >= 0) bombs.push(at);
-        }
-      }
-
       let note = null, noteCells = [];
+      /* Items first, then the repair, so the ≥3 visible answers are counted
+       * with the new items blocking their windows (C11 keeps earned items). */
+      const bombs = g.dropChainRewards(res.steps);
       const fix = g.ensureSolvable();
       if (fix) {
         if (fix.kind === 'reshuffle') note = 'reshuffle';
@@ -1624,7 +1656,7 @@ const MR_ENGINE = (() => {
   }
 
   return {
-    SIZES, DEFAULT_SIZE, BOMB, LANGS, RARE, VOWEL_ROWS, vowelRow,
+    SIZES, DEFAULT_SIZE, BOMB, ROCKET_V, ROCKET_H, ROCKET_X, isItem, rewardItem, itemCells, LANGS, RARE, VOWEL_ROWS, vowelRow,
     DICTS, GLOSSES, SENSES,
     create, findWordsIn, freshBoard, oneSwap, plant, chainCore,
     solutionsIn, curvedWordsIn, CURVE_MIN, topUpBoard, plantCurvedInto, plantWordInto, spotStats,

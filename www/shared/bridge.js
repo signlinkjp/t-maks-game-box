@@ -718,6 +718,9 @@
     // NIN×2 keeps 遊び方 / 設定 / PRO across the top centre; the tab sits in the
     // empty space between the logo and that row instead of on its top edge.
     tono: { left: '88px' }
+    // IAI!! keeps its top centre for the round number and three small buttons,
+    // but its title screen has nothing there: the packed copy gives that centre
+    // column 10px of headroom (catalog patch) so the tab hangs above it.
   };
 
   function mountTab() {

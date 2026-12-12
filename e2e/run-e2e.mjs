@@ -75,14 +75,14 @@ const publicCatalog = await page.evaluate(() => fetch('catalog.json', { cache: '
 const windowFields = publicCatalog.games.map((game) => [game.id, game.freeDays, game.addedAt]);
 check('the lobby catalog carries the 7-day (one week) new-free window', publicCatalog.games.every((game) => game.freeDays === 7 && Object.prototype.hasOwnProperty.call(game, 'addedAt')), windowFields);
 check('the always-free titles are playable', freeGames.length === 7 && ['linezap', 'kachi', 'eleven', 'pento-atlas', 'pento-birds', 'pazspin', 'puzdebi'].every((id) => freeGames.includes(id)), freeGames);
-check('fifteen titles ship in 1.2.0', playableGames.length === 15, playableGames);
+check('sixteen titles ship in 1.3.0', playableGames.length === 16, playableGames);
 check('JANKeN and CODE DUEL are playable in 1.1.0', ['janken', 'code-duel'].every((id) => lobbyState.games.find((g) => g.id === id).status === 'playable'));
 check('free titles carry no time limit', lobbyState.games.filter((g) => g.tier === 'free').every((g) => g.access.kind === 'free' && g.access.canPlay));
 check('lobby language is Japanese', lobbyState.locale === 'ja', lobbyState.locale);
 const signinNames = await page.locator('.mini-card--soon .mini-card__title').allInnerTexts();
 check('the home shows the coming-soon row', signinNames.length === 2, signinNames);
 check('the coming-soon row leads with the announced titles',
-  JSON.stringify(signinNames) === JSON.stringify(['IAI!!', 'DOROKEI']), signinNames);
+  JSON.stringify(signinNames) === JSON.stringify(['ICE WOLF', 'DOROKEI']), signinNames);
 await page.locator('.mini-card--soon').first().click();
 await page.waitForTimeout(200);
 const soonToast = await page.locator('#toast').innerText();
@@ -98,7 +98,7 @@ check('games grid lists all 19 titles', cards === 19, cards);
 const freeBadges = await page.locator('.badge--free').count();
 check('seven free badges are shown', freeBadges === 7, freeBadges);
 const soonBadges = await page.locator('#games-grid .badge--soon').count();
-check('four coming-soon badges are shown', soonBadges === 4, soonBadges);
+check('three coming-soon badges are shown', soonBadges === 3, soonBadges);
 await shot(page, 'games');
 
 await page.setViewportSize({ width: 844, height: 390 });
@@ -214,7 +214,7 @@ const licenseText = (await licenseFrame.locator('body').innerText()).trim();
 check('licenses.txt opens inside the app', licenseText.length > 20);
 check('the license sheet lists the games that ship', /PENTO ATLAS/.test(licenseText) && /LINEZAP/.test(licenseText), licenseText.slice(0, 80));
 check('the license sheet drops a title that has not shipped', !/ICE WOLF/.test(licenseText));
-check('the license sheet credits the 1.2.0 titles', /PENTO DOGS/.test(licenseText) && /PENTO BIRDS/.test(licenseText) && /PUZZLE de BINGO/.test(licenseText));
+check('the license sheet credits the 1.3.0 titles', /PENTO DOGS/.test(licenseText) && /PENTO BIRDS/.test(licenseText) && /PUZZLE de BINGO/.test(licenseText) && /IAI!!/.test(licenseText));
 check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 200));
 check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
 const androidLicense = await page.evaluate(() => window.__TGB__.licenseText('android'));
@@ -321,7 +321,10 @@ const gameExpectations = {
   'english-puzzle': { proKey: 'mr.pro.v1', proCheck: (v) => JSON.parse(v).owned === true },
   'five-punch': { proKey: 'fivepunch.pro.v1', proCheck: (v) => JSON.parse(v).owned === true },
   janken: { proKey: 'janken-pon.pro.v1', proCheck: (v) => JSON.parse(v).entitled === true },
-  'code-duel': { proKey: 'codeDuel.pro', proCheck: (v) => JSON.parse(v).entitled === true }
+  'code-duel': { proKey: 'codeDuel.pro', proCheck: (v) => JSON.parse(v).entitled === true },
+  // IAI!! keeps PRO only in its native StoreKit plugin; the packed copy reads
+  // the box's access instead, so there is no storage flag to look for.
+  iai: { proKey: null }
 };
 
 for (const id of playableGames) {
@@ -389,6 +392,27 @@ for (const id of playableGames) {
   const backHome = await gamePage.evaluate(() => document.documentElement.dataset.ready === 'true');
   check(`${id}: box tab returns to the lobby`, backHome);
   await gameContext.close();
+}
+
+/* --------------------------------------------------- IAI!! box PRO wiring -- */
+// IAI!! never reads PRO from storage; it asks its native StoreKit plugin. In
+// the box the answer has to follow the box's access (pass, ticket, new-title
+// window), or the room battle and the 2–4 player draws stay locked.
+{
+  const iaiContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const iaiPage = await iaiContext.newPage();
+  await iaiPage.goto(`${base}/games/iai/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await iaiPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 90000 });
+  await iaiPage.waitForFunction(() => typeof window.__iaiPro === 'function', null, { timeout: 60000 });
+  const proOn = await iaiPage.evaluate(() => window.__iaiPro());
+  check('iai: the box opens PRO in the stand-alone game\'s own flag', proOn === true, proOn);
+  const roomLocked = await iaiPage.evaluate(() => document.getElementById('onlineRealPro').classList.contains('locked'));
+  check('iai: the room battle badge shows PRO unlocked', roomLocked === false, roomLocked);
+  await iaiPage.goto(`${base}/games/iai/index.html?access=basic`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await iaiPage.waitForFunction(() => typeof window.__iaiPro === 'function', null, { timeout: 60000 });
+  const proOff = await iaiPage.evaluate(() => window.__iaiPro());
+  check('iai: the normal version keeps PRO off', proOff === false, proOff);
+  await iaiContext.close();
 }
 
 /* --------------------------------- JANKeN / CODE DUEL box wiring -- */

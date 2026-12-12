@@ -72,10 +72,6 @@
       <div class="lang-grid" id="playLangGrid"></div>
     </div>
     <div class="opt-row">
-      <span class="lbl" id="optSizeLabel">盤面サイズ</span>
-      <div class="size-row" id="sizeRow"></div>
-    </div>
-    <div class="opt-row">
       <span class="lbl" id="optTempoLabel">テンポ</span>
       <div class="seg mini" id="tempoSeg">
         <button data-tempo="normal" class="on" id="tempoNormal">標準</button>
@@ -109,7 +105,6 @@
 <!-- ============ ゲーム ============ -->
 <section class="screen" id="screen-game" aria-hidden="true">
   <header class="bar game-bar">
-    <button class="icon-btn" id="gBack" aria-label="もどる">‹</button>
     <div class="stats">
       <div class="stat"><small id="gScoreLabel">スコア</small><strong id="gScore" class="gold">0</strong></div>
       <div class="stat"><small id="gChainLabel">最大連鎖</small><strong id="gChain">—</strong></div>
@@ -140,8 +135,6 @@
 
   <div class="actions" id="actions">
     <button id="gHint"><span aria-hidden="true">💡</span> <span id="gHintLabel">ヒント</span></button>
-    <button id="gUndo"><span aria-hidden="true">↶</span> <span id="gUndoLabel">もどす</span></button>
-    <button id="gReset"><span aria-hidden="true">⟲</span> <span id="gResetLabel">リセット</span></button>
     <button id="gConfirm" class="primary" disabled><span aria-hidden="true">✓</span> <span id="gConfirmLabel">確定</span></button>
   </div>
 
@@ -167,7 +160,7 @@
       <div class="best-flash" id="resBest" hidden>ベスト更新！</div>
       <div class="result-actions">
         <button class="big-btn" id="resAgain">つづけてプレイ</button>
-        <div class="result-row">
+        <div class="result-row" id="resultExtras">
           <button class="ghost-btn" id="resRecord">スコア記録</button>
           <button class="ghost-btn" id="resShare">シェア</button>
         </div>
@@ -245,10 +238,6 @@
       <div class="lang-grid" id="playLangGrid2"></div>
     </div>
     <div class="row col">
-      <span id="lblSize2">盤面サイズ</span>
-      <div class="size-row" id="sizeRow2"></div>
-    </div>
-    <div class="row col">
       <span id="lblMean2">意味の訳語</span>
       <div class="seg mini" id="meanSeg2">
         <button data-mean="ja" id="meanJa2">ひらがな</button>
@@ -300,6 +289,79 @@
     <p id="tip2"></p>
   </div>
   <p class="credit">辞書データの一部: JMdict © Electronic Dictionary Research and Development Group（CC BY-SA 4.0）</p>
+  <p class="credit">C10-U dictionary: Japanese WordNet (NICT), Princeton WordNet 3.0, and JMdict-derived Japanese Language Data (Justin Kindrix and contributors, CC BY-SA 4.0, modified). Sources: github.com/omwn/omw-data ; github.com/jkindrix/japanese-language-data ; creativecommons.org/licenses/by-sa/4.0/ ; www.edrdg.org/edrdg/licence.html</p>
+  <details class="credit"><summary>WordNet license notices</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">Copyright: 2009, 2010 NICT
+
+Japanese WordNet
+
+This software and database is being provided to you, the LICENSEE, by
+the National Institute of Information and Communications Technology
+under the following license.  By obtaining, using and/or copying this
+software and database, you agree that you have read, understood, and
+will comply with these terms and conditions:
+  
+  Permission to use, copy, modify and distribute this software and
+  database and its documentation for any purpose and without fee or
+  royalty is hereby granted, provided that you agree to comply with
+  the following copyright notice and statements, including the
+  disclaimer, and that the same appear on ALL copies of the software,
+  database and documentation, including modifications that you make
+  for internal use or for distribution.
+  
+Japanese WordNet Copyright 2009 by the National Institute of
+Information and Communications Technology (NICT).  All rights
+reserved.
+  
+THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND NICT MAKES NO
+REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED.  BY WAY OF EXAMPLE,
+BUT NOT LIMITATION, NICT MAKES NO REPRESENTATIONS OR WARRANTIES OF
+MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT INFRINGE
+ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+  
+The name of the National Institute of Information and Communications
+Technology may not be used in advertising or publicity pertaining to
+distribution of the software and/or database.  Title to copyright in
+this software, database and any associated documentation shall at all
+times remain with National Institute of Information and Communications
+Technology and LICENSEE agrees to preserve same.
+
+
+WordNet® is unencumbered, and may be used in commercial applications
+in accordance with the following license agreement. An attorney
+representing the commercial interest should review this WordNet
+license with respect to the intended use.  WordNet License
+
+This license is available as the file LICENSE in any downloaded version of WordNet.
+
+WordNet 3.0 license: (Download)
+
+WordNet Release 3.0 This software and database is being provided to
+you, the LICENSEE, by Princeton University under the following
+license. By obtaining, using and/or copying this software and
+database, you agree that you have read, understood, and will comply
+with these terms and conditions.: Permission to use, copy, modify and
+distribute this software and database and its documentation for any
+purpose and without fee or royalty is hereby granted, provided that
+you agree to comply with the following copyright notice and
+statements, including the disclaimer, and that the same appear on ALL
+copies of the software, database and documentation, including
+modifications that you make for internal use or for
+distribution. WordNet 3.0 Copyright 2006 by Princeton University. All
+rights reserved. THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND
+PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS
+OR IMPLIED. BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT- ABILITY
+OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF THE LICENSED
+SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT INFRINGE ANY THIRD PARTY
+PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS. The name of Princeton
+University or Princeton may not be used in advertising or publicity
+pertaining to distribution of the software and/or database. Title to
+copyright in this software, database and any associated documentation
+shall at all times remain with Princeton University and LICENSEE
+agrees to preserve same.
+</p></details>
+  <p class="credit">English dictionary additions / 英和辞書追加データ: Multilingualism, from Wiktionary contributors (CC BY-SA 4.0; modified / 改変あり). Source: github.com/MethodoxTech/Multilingualism — License: creativecommons.org/licenses/by-sa/4.0/</p>
   <button class="big-btn" id="rulesClose">とじる</button>
 </section>
 

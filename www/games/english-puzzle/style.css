@@ -557,3 +557,29 @@ html[data-tempo="up"] .tile.hint-from, html[data-tempo="up"] .tile.hint-to { ani
 .pop .word-award {background:#087f75;}
 .reading-examples {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:.5rem 0;}
 .reading-examples span {border:1px solid var(--line);border-radius:.5rem;text-align:center;padding:.35rem;font-weight:bold;}
+
+/* C10-O: fixed board / two-action result / readable impact timing. */
+.actions { grid-template-columns: 1fr 1fr; }
+.actions.auto { grid-template-columns: 1fr; }
+#resultExtras[hidden] { display: none !important; }
+.tile.bomb-impact { animation: c10o-impact .95s ease-out both; z-index: 1; }
+html[data-tempo="up"] .tile.bomb-impact { animation-duration: .72s; }
+@keyframes c10o-impact { 0% { transform: scale(1); filter: brightness(1); } 18% { transform: scale(1.12); filter: brightness(1.65); box-shadow: 0 0 18px #ffd166, inset 0 0 12px #fff; } 45% { transform: scale(.92); filter: brightness(1.35); box-shadow: 0 0 12px #fb923c; } 100% { transform: scale(.25); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tile.bomb-impact { animation: none; opacity: .55; } }
+
+/* C10-P: directional rocket tiles and travelling impact. */
+.tile.rocket-v,.tile.rocket-h,.tile.rocket-x{font-size:clamp(.75rem,3.7vw,1.2rem);white-space:nowrap;color:#fff}.tile.rocket-v{background:#1769b5}.tile.rocket-h{background:#bc6814}.tile.rocket-x{background:#7939bc}
+.tile.rocket-v-impact,.tile.rocket-h-impact,.tile.rocket-x-impact{animation:c10p-rocket .65s ease-out both;animation-delay:var(--rocket-delay,0ms);z-index:2}
+.tile.rocket-v-impact{--rocket-glow:#54d9ff}.tile.rocket-h-impact{--rocket-glow:#ffbc42}.tile.rocket-x-impact{--rocket-glow:#eaa0ff}
+@keyframes c10p-rocket{0%{box-shadow:inset 0 0 0 2px var(--rocket-glow);filter:brightness(1)}35%{background:var(--rocket-glow);box-shadow:0 0 18px 3px var(--rocket-glow);filter:brightness(1.8);transform:scale(1.08)}100%{opacity:.14;transform:scale(.85)}}
+@media(prefers-reduced-motion:reduce){.tile.rocket-v-impact,.tile.rocket-h-impact,.tile.rocket-x-impact{animation:none;opacity:.55;outline:2px solid var(--rocket-glow)}}
+
+/* C10-R: directional beam, origin pulse and longer readable flight. No extra DOM. */
+.tile.rocket-v-impact,.tile.rocket-h-impact,.tile.rocket-x-impact { position:relative; animation-duration:.8s; }
+.tile.rocket-v-impact::before,.tile.rocket-h-impact::before,.tile.rocket-x-impact::before { content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit; animation:c10r-beam .8s ease-out both; animation-delay:var(--rocket-delay,0ms); }
+.tile.rocket-v-impact::before,.tile.rocket-axis-v::before { background:linear-gradient(90deg,transparent 22%,var(--rocket-glow) 42%,#fff 50%,var(--rocket-glow) 58%,transparent 78%); }
+.tile.rocket-h-impact::before,.tile.rocket-axis-h::before { background:linear-gradient(0deg,transparent 22%,var(--rocket-glow) 42%,#fff 50%,var(--rocket-glow) 58%,transparent 78%); }
+.tile.rocket-axis-both::before { background:linear-gradient(90deg,transparent 38%,#fff 48%,#fff 52%,transparent 62%),linear-gradient(0deg,transparent 38%,var(--rocket-glow) 48%,var(--rocket-glow) 52%,transparent 62%); }
+.tile.rocket-origin { outline:2px solid white; outline-offset:-2px; }
+@keyframes c10r-beam { 0%{opacity:0} 18%{opacity:1} 62%{opacity:.9} 100%{opacity:0} }
+@media(prefers-reduced-motion:reduce){.tile.rocket-v-impact::before,.tile.rocket-h-impact::before,.tile.rocket-x-impact::before{animation:none;opacity:.55}.tile.rocket-v-impact,.tile.rocket-h-impact,.tile.rocket-x-impact{animation:none;}}

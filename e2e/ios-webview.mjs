@@ -157,7 +157,7 @@ function bridgeMock(options = {}) {
 const catalog = JSON.parse(await readFile(join(ROOT, 'catalog/catalog.json'), 'utf8'));
 const server = await serve(WWW);
 const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
 console.log(`serving www at ${base}`);
 
 async function insets(page, values) {
@@ -287,7 +287,14 @@ async function lobbyPage(options = {}) {
   await page.waitForSelector('#sheet-reader:not([hidden])');
   const licenses = page.frameLocator('#reader-frame');
   await licenses.locator('body').waitFor({ timeout: 10000 });
-  const licenseText = await licenses.locator('body').innerText();
+  // openLicenses() fetches the two text files and then writes the frame's
+  // srcdoc, so the body exists before it holds the notices; wait for the text.
+  let licenseText = '';
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    licenseText = await licenses.locator('body').innerText().catch(() => '');
+    if (/T-maks Game Box/.test(licenseText)) break;
+    await page.waitForTimeout(100);
+  }
   check('licenses.txt opens inside the app', licenseText.trim().length > 20, licenseText.slice(0, 60));
   check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 160));
   check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
@@ -409,6 +416,32 @@ async function lobbyPage(options = {}) {
   await page.click('.tgb-home-confirm__leave');
   await page.waitForURL((url) => !url.pathname.includes('/games/'), { timeout: 15000 });
   check('the box tab returns to the lobby after the answer', true);
+  await context.close();
+}
+
+/* ------------------------------- IAI!! on the native StoreKit path --- */
+/* IAI!! asks the native plugin for PRO instead of reading a storage flag, so
+   the proxy in shared/bridge.js is what has to answer — not the store. */
+{
+  const context = await browser.newContext({
+    ...devices['iPhone 13'],
+    viewport: { width: 390, height: 844 },
+    locale: 'ja-JP',
+    serviceWorkers: 'block'
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(bridgeMock({ purchased: true }));
+  await page.goto(`${base}/games/iai/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => typeof window.__iaiPro === 'function', null, { timeout: 90000 });
+  const proOn = await page.evaluate(() => ({ mode: window.TGamesBox.mode, pro: window.__iaiPro() }));
+  check('IAI!! reads PRO through the native store proxy', proOn.mode === 'native' && proOn.pro === true, proOn);
+  await page.goto(`${base}/games/iai/index.html?access=basic`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => typeof window.__iaiPro === 'function', null, { timeout: 90000 });
+  const proOff = await page.evaluate(() => window.__iaiPro());
+  check('IAI!! follows the box access, not the store, in native mode', proOff === false, proOff);
+  check('no uncaught error in IAI!!', errors.length === 0, errors.slice(0, 4));
   await context.close();
 }
 

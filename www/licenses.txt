@@ -19,6 +19,7 @@ Games in this build
   CODE DUEL — T-maks
   PAZSPIN!! — T-maks
   PUZZLE de BINGO!! — T-maks
+  IAI!! — T-maks
 
 Each game is original work by T-maks and keeps its own notices. Further titles are added to the box as they ship.
 
@@ -41,5 +42,6 @@ Third-party software
 Fonts
 
   Each game ships the fonts it needs, under the fonts' own licenses in the game folders.
+  IAI!! uses Yuji Boku (SIL Open Font License 1.1).
 
 The whole app works offline. There is no advertising SDK and no analytics SDK. The only network use is the online play of the games that offer it.

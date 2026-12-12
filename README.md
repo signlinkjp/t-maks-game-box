@@ -16,11 +16,14 @@ lobby, the games themselves, one monthly pass, and a thin native shell
 - Always free: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS /
   PENTO BIRDS / PAZSPIN!! / PUZZLE de BINGO!!** (full PRO behaviour, no time
   limit; the last three have no in-app purchase at all)
-- 1.2.0 adds five titles from their published standalone builds: **PAZSPIN!! /
-  PUZZLE de BINGO!! / PENTO DOGS / PENTO CATS / PENTO BIRDS**, and brings
-  Kachi Kachi Catch (1.0.1 Build 10), PENTO VEHICLES (1.0.1) and
-  イングリッシュパズル (1.0.1 Build 118) up to their shipped builds. Every
-  shipped title's normal version is free to play at any time; the 3-day PRO
+- 1.3.0 brings **IAI!!** into the box: the 2D room-battle build submitted as
+  IAI!! 1.0 (`signlinkjp/iai-game` `2e7d9fc`, iOS Build 18), packed from a clean
+  snapshot of that commit. It keeps PRO only in its native StoreKit plugin, so
+  the packed copy takes PRO from the box's access (two audited patches). The
+  same update syncs **Kachi Kachi Catch (1.0.2 Build 11)**, **PENTO VEHICLES
+  (1.0.2 Build 112)** and **イングリッシュパズル (1.0.1 Build 122, 40,025
+  words)** to the builds now on the App Store. Every shipped title's normal
+  version is free to play at any time; the 3-day PRO
   ticket below and the pass open the PRO features. Each new title is also in
   its own 72-hour PRO window from `addedAt` (set `addedAt` to the day the build
   actually goes on sale)
@@ -33,11 +36,11 @@ lobby, the games themselves, one monthly pass, and a thin native shell
   version) earn one more 3-day PRO ticket, pressed by the player and kept under
   its own Keychain item (`stamp-reward-v1`) so a reinstall cannot hand it out
   twice. PRO follows whichever ticket ends last.
-- **お知らせ / news** on the home tab with the 1.2.0 announcements (IAI!!'s PRO
-  renewal, the games that keep growing, the release plan) and a **request box**
+- **お知らせ / news** on the home tab with the 1.3.0 announcements (IAI!!'s
+  arrival, the games that keep growing, the release plan) and a **request box**
   that opens a mail draft to `t.maks.ts@gmail.com`; the player decides whether
   to send it. Nothing is sent by the app.
-- Coming-soon row on the lobby: **IAI!! / ICE WOLF**, then SHOOTOUT 4 / DOROKEI
+- Coming-soon row on the lobby: **ICE WOLF / DOROKEI**, then SHOOTOUT 4
 - The pass sheet and the settings' "about" note say a favourite title can also
   be downloaded on its own, free, with its PRO as a one-time purchase (from
   ¥200); the store description memo lives at
@@ -60,6 +63,8 @@ tests/                        node --test: catalog, i18n, entitlement, store, pa
 e2e/run-e2e.mjs               real Chromium: lobby + every shipping game + bridge rules + shots
 e2e/ios-webview.mjs           iOS WebView emulation: StoreKit paths, offers, safe area, privacy
 tools/make-ios-assets.py      icon 512 → AppIcon set (incl. 1024) + launch screen
+tools/security-scan.mjs       the release check: cleartext, private keys, network in an offline title
+tools/network-audit.mjs       proof in Chromium: what each page actually requests on arrival
 android/                      Capacitor 8 project (Kotlin plugins, Play Billing v8)
 ios/                          Capacitor 8 project (Swift Package Manager, StoreKit 2)
 docs/android-play.yml         signed AAB workflow (copy lives in .github/workflows)
@@ -77,7 +82,7 @@ so `npm run pack` keeps the committed copy when a game's source is absent, and
 ```bash
 npm ci
 npm run build:all      # build:i18n → pack → check
-npm test               # 100 unit checks
+npm test               # 102 unit checks
 npm run e2e            # 255 browser checks + screenshots in ../../downloads
 npm run e2e:ios        # 54 iOS WebView checks (StoreKit offers + safe area)
 npm run serve          # http://localhost:4321 for a quick look in a browser

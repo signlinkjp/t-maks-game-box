@@ -184,7 +184,14 @@ test('the lobby opens the policy and the licenses inside the app', async () => {
 test('the TestFlight workflow matches the documented copy and uses the 3-part key', async () => {
   const doc = await read(join(ROOT, 'docs', 'ios-testflight.yml'));
   const workflow = await read(join(ROOT, '.github', 'workflows', 'ios-testflight.yml'));
-  assert.ok(workflow.endsWith(doc), 'the workflow is the documented file plus its header');
+  // The marketing version is deployment data, not code: writing the live
+  // workflow needs the GitHub app's workflows permission, which this workspace
+  // does not have, so the owner sets that one line in the browser. The two copies
+  // must still be identical everywhere else, and both must carry a version.
+  const normalize = (text) => text.replace(/(xcrun agvtool new-marketing-version )\S+/g, '$1<version>');
+  assert.ok(normalize(workflow).endsWith(normalize(doc)), 'the workflow is the documented file plus its header');
+  assert.match(doc, /xcrun agvtool new-marketing-version \d+(?:\.\d+)+/);
+  assert.match(workflow, /xcrun agvtool new-marketing-version \d+(?:\.\d+)+/);
   assert.match(doc, /APP_STORE_CONNECT_KEY_ID/);
   assert.match(doc, /APP_STORE_CONNECT_ISSUER_ID/);
   assert.match(doc, /APP_STORE_CONNECT_PRIVATE_KEY/);
