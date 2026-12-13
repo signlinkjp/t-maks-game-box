@@ -25,7 +25,9 @@ lobby, the games themselves, one monthly pass, and a thin native shell
   **イングリッシュパズル (1.0.1 Build 122, 40,025 words)** to the builds now on
   the App Store, and adds **PENTO DINOS (1.0.0)** **quietly**: it plays like any
   other free title but carries `quiet: true`, so it gets no NEW badge, no home
-  "new" row, no daily pick and no news item. The three renewed titles show a
+  "new" row, no daily pick and no news item. The home headline and the 収録
+  count only count advertised titles, so the box still says **sixteen games**
+  (the store description says 16 as well); the three renewed titles show a
   `更新 v…` badge for this box version (`renewal.boxVersion`) and their upgrade
   notes sit in the news sheet. Every shipped title's normal version is free to
   play at any time; the 3-day PRO ticket below and the pass open the PRO

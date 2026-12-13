@@ -89,6 +89,10 @@ const soonToast = await page.locator('#toast').innerText();
 check('tapping a coming-soon card says it is coming', /順次追加予定/.test(soonToast), soonToast);
 const portrait = await overflow(page);
 check('lobby has no horizontal overflow (portrait)', portrait.overflow <= 1, portrait);
+const heroTitle = await page.locator('.hero__title').innerText();
+check('the home headline keeps the advertised sixteen', /16本/.test(heroTitle), heroTitle);
+const homeCount = await page.locator('.stats .stat__value').first().innerText();
+check('the home counts sixteen titles (the quiet arrival is not advertised)', homeCount === '16', homeCount);
 await shot(page, 'lobby-home');
 
 await page.click('[data-tab="games"]');

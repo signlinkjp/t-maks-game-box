@@ -197,8 +197,9 @@ function renderAll() {
 
 function renderHome() {
   const panel = $('panel-home');
-  // "収録" counts what is actually in the box; announced titles are a separate row.
-  const total = playableGames().length;
+  // "収録" counts what the box advertises; announced titles are a separate row
+  // and a quiet arrival (PENTO DINOS) plays without changing the number.
+  const total = playableGames().filter((game) => !game.quiet).length;
   const summary = state.summary;
   const pick = dailyPick();
   const last = state.records.lastGame ? gameById(state.records.lastGame) : null;

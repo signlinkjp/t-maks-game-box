@@ -21,9 +21,11 @@ test('app identity is the settled one', () => {
   assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
 });
 
-test('the catalog carries every title (17 shipping, 3 announced) with unique ids', () => {
+test('the catalog carries every title (17 playable, 16 advertised, 3 announced) with unique ids', () => {
   assert.equal(catalog.games.length, 20);
   assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 17);
+  // PENTO DINOS is playable but quiet, so the box advertises sixteen.
+  assert.equal(catalog.games.filter((game) => game.status === 'playable' && !game.quiet).length, 16);
   assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 3);
   const ids = catalog.games.map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length);
