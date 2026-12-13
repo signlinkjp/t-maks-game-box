@@ -37,7 +37,9 @@ const { REWARD_KEY, REWARD_ITEM, currentReward, syncReward, useReward, bestTicke
 const { loadTicket, saveTicket, ticketAt, accessFor, beginTicket } = await import(`${ROOT}/www/app/entitlement.js`);
 
 const HOUR = 60 * 60 * 1000;
-const NOW = Date.parse('2026-12-11T07:00:00+09:00');
+// Wall-clock "now": every record below is relative to it, so the suite does
+// not turn into a failure once a fixed date slips into the past.
+const NOW = Date.now();
 
 function reset() {
   storage.clear();

@@ -130,6 +130,7 @@
   function mount(host, opts) {
     opts = opts || {};
     if (!host) return null;
+    var tapTimer = 0, shadowTimers = [];
     var tr = opts.tr || function (ja, en) { return ja; };
     var birds = opts.birds || [];
     var onOpenBook = opts.onOpenBook || function () {};
@@ -1009,7 +1010,8 @@
             lastTap = 0;
           } else {
             lastTap = now;
-            setTimeout(function () {
+            clearTimeout(tapTimer);
+            tapTimer = setTimeout(function () {
               if (lastTap === now) tapAt(p);
             }, 300);
           }
@@ -1060,7 +1062,8 @@
     host.appendChild(card);
     card.querySelector('.p3-card-close').onclick = function () { hideCard(); };
     card.querySelector('.p3-card-book').onclick = function () {
-      if (selected) { hideCard(); onOpenBook(selected.id); }
+      var b = selected;
+      if (b) { hideCard(); onOpenBook(b.id); }
     };
 
     function showBubble(b) {
@@ -1200,8 +1203,8 @@
     }
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
-    setTimeout(function () { renderer.shadowMap.needsUpdate = true; }, 2500);
-    setTimeout(function () { renderer.shadowMap.needsUpdate = true; }, 6000);
+    shadowTimers.push(setTimeout(function () { renderer.shadowMap.needsUpdate = true; }, 2500));
+    shadowTimers.push(setTimeout(function () { renderer.shadowMap.needsUpdate = true; }, 6000));
     applyCamera();
     frame();
 
@@ -1223,7 +1226,7 @@
     if (window.ResizeObserver) { ro = new ResizeObserver(resize); ro.observe(host); }
     else window.addEventListener('resize', resize);
 
-    function onVisibility() { running = !document.hidden; if (running) { clock.getDelta(); frame(); } }
+    function onVisibility() { if (document.hidden) { running = false; } else if (!running) { running = true; clock.getDelta(); frame(); } }
     document.addEventListener('visibilitychange', onVisibility);
 
     /* --- public controller ---------------------------------------------- */
@@ -1261,6 +1264,8 @@
         running = false;
         cancelAnimationFrame(rafId);
         clearTimeout(bubbleTimer);
+        clearTimeout(tapTimer);
+        shadowTimers.forEach(function (id) { clearTimeout(id); });
         document.removeEventListener('visibilitychange', onVisibility);
         if (ro) ro.disconnect(); else window.removeEventListener('resize', resize);
         scene.traverse(function (o) {

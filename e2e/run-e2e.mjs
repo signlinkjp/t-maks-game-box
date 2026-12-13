@@ -70,12 +70,12 @@ page.on('console', (message) => { if (message.type() === 'error') errors.push(`c
 await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 20000 });
 const lobbyState = await page.evaluate(() => window.__TGB__.state());
-check('lobby boots', lobbyState.games.length === 19, { games: lobbyState.games.length });
+check('lobby boots', lobbyState.games.length === 20, { games: lobbyState.games.length });
 const publicCatalog = await page.evaluate(() => fetch('catalog.json', { cache: 'no-cache' }).then((response) => response.json()));
 const windowFields = publicCatalog.games.map((game) => [game.id, game.freeDays, game.addedAt]);
 check('the lobby catalog carries the 7-day (one week) new-free window', publicCatalog.games.every((game) => game.freeDays === 7 && Object.prototype.hasOwnProperty.call(game, 'addedAt')), windowFields);
-check('the always-free titles are playable', freeGames.length === 7 && ['linezap', 'kachi', 'eleven', 'pento-atlas', 'pento-birds', 'pazspin', 'puzdebi'].every((id) => freeGames.includes(id)), freeGames);
-check('sixteen titles ship in 1.3.0', playableGames.length === 16, playableGames);
+check('the always-free titles are playable', freeGames.length === 8 && ['linezap', 'kachi', 'eleven', 'pento-atlas', 'pento-birds', 'pento-dinos', 'pazspin', 'puzdebi'].every((id) => freeGames.includes(id)), freeGames);
+check('seventeen titles ship in 1.3.0', playableGames.length === 17, playableGames);
 check('JANKeN and CODE DUEL are playable in 1.1.0', ['janken', 'code-duel'].every((id) => lobbyState.games.find((g) => g.id === id).status === 'playable'));
 check('free titles carry no time limit', lobbyState.games.filter((g) => g.tier === 'free').every((g) => g.access.kind === 'free' && g.access.canPlay));
 check('lobby language is Japanese', lobbyState.locale === 'ja', lobbyState.locale);
@@ -94,9 +94,14 @@ await shot(page, 'lobby-home');
 await page.click('[data-tab="games"]');
 await page.waitForTimeout(250);
 const cards = await page.locator('.game-card').count();
-check('games grid lists all 19 titles', cards === 19, cards);
+check('games grid lists all 20 titles', cards === 20, cards);
 const freeBadges = await page.locator('.badge--free').count();
-check('seven free badges are shown', freeBadges === 7, freeBadges);
+check('eight free badges are shown', freeBadges === 8, freeBadges);
+const updateBadges = await page.locator('#games-grid .badge--update').allInnerTexts();
+check('the three renewed titles show their version', updateBadges.length === 3 && updateBadges.every((text) => /v1\.(1\.0|0\.2)/.test(text)), updateBadges);
+const dinosCard = page.locator('.game-card', { hasText: 'PENTO DINOS' });
+check('PENTO DINOS is in the grid without a NEW badge',
+  (await dinosCard.count()) === 1 && (await dinosCard.locator('.badge--new').count()) === 0);
 const soonBadges = await page.locator('#games-grid .badge--soon').count();
 check('three coming-soon badges are shown', soonBadges === 3, soonBadges);
 await shot(page, 'games');
@@ -711,8 +716,11 @@ for (const id of playableGames) {
   await page.click('#open-news');
   await page.waitForSelector('#sheet-news:not([hidden])');
   const allNews = await page.locator('#news-list .news-item').count();
-  check('the news sheet lists every announcement', allNews === 3, allNews);
+  check('the news sheet lists every announcement', allNews === 4, allNews);
   const newsText = await page.locator('#news-list').innerText();
+  check('the renewal notes name the three titles with their contents',
+    /PENTO BIRDS 1\.1\.0/.test(newsText) && /Kachi Kachi Catch 1\.0\.2/.test(newsText) && /PENTO VEHICLES 1\.0\.2/.test(newsText), newsText.slice(0, 200));
+  check('PENTO DINOS is not announced in the news', !/PENTO DINOS/.test(newsText));
   check('the IAI!! update is announced', /IAI!!/.test(newsText));
   check('the release plan names what is still coming', /ICE WOLF/.test(newsText) && /DOROKEI/.test(newsText));
   const mailHref = await page.locator('#request-mail').getAttribute('href');
@@ -723,10 +731,15 @@ for (const id of playableGames) {
   // The reward ticket: earned, pressed, running, and it opens PRO.
   const rewardCard = await page.locator('#reward-card').getAttribute('data-reward-state');
   check('the reward ticket shows as unused', rewardCard === 'unused', rewardCard);
-  // Every box title was added within the last three days in this build, so its
-  // own 72-hour window is what opens PRO until the reward ticket replaces it.
-  const beforeReward = await page.evaluate(() => window.__TGB__.state().games.find((g) => g.id === 'pento-dogs').access);
-  check('before the reward a box title rides its new-title window', beforeReward.kind === 'newpro', beforeReward);
+  // The newest box title's own 72-hour window is what opens PRO until the
+  // reward ticket replaces it. The window is measured from `addedAt`, so this
+  // reads newpro while the title is fresh and basic once it has expired.
+  const newestBox = catalog.games
+    .filter((game) => game.status === 'playable' && game.tier !== 'free' && game.addedAt)
+    .sort((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt))[0];
+  const windowLive = Date.now() < Date.parse(newestBox.addedAt) + 72 * 60 * 60 * 1000;
+  const beforeReward = await page.evaluate((id) => window.__TGB__.state().games.find((g) => g.id === id).access, newestBox.id);
+  check(`before the reward ${newestBox.id} rides its new-title window`, beforeReward.kind === (windowLive ? 'newpro' : 'basic'), beforeReward);
   await page.click('[data-reward-use]');
   await page.waitForSelector('#sheet-ticket:not([hidden])');
   const confirmTitle = await page.locator('#ticket-sheet-title').innerText();

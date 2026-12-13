@@ -6,7 +6,7 @@
   "nav.records": "Catatan",
   "nav.settings": "Pengaturan",
   "home.eyebrow": "T-maks Game Box",
-  "home.heroTitle": "Buka petinya. 16 game.",
+  "home.heroTitle": "Buka petinya. 17 game.",
   "home.heroCta": "Lihat T-maks Pass",
   "home.heroOwned": "Berlangganan — semua game terbuka",
   "home.todayTitle": "Pilihan hari ini",
@@ -138,7 +138,7 @@
   "badge.pro": "PRO terbuka",
   "badge.newpro": "Baru · PRO {d}h",
   "card.pro": "Main dalam PRO",
-  "home.heroBody": "Enam belas game yang tersedia mulai dalam versi gratis. Tiket PRO 3 hari dan pass T-maks membuka semuanya.",
+  "home.heroBody": "Tujuh belas game yang tersedia mulai dalam versi gratis. Tiket PRO 3 hari dan pass T-maks membuka semuanya.",
   "home.continueNone": "Belum bermain. Mulai dari game yang menarik bagi Anda.",
   "unlock.assureFree": "Versi biasa setiap game tetap gratis tanpa akun dan tidak pernah ditagih otomatis",
   "unlock.b1": "Semua game di kotak dalam PRO",
@@ -169,7 +169,7 @@
   "news.grow.title": "✨ Setiap game di peti terus bertumbuh",
   "news.grow.body": "Teka-teki, level, dan perbaikan agar lebih nyaman akan terus datang. Kami ingin peti yang bisa dinikmati lama.",
   "news.schedule.title": "📅 Yang akan datang (kira-kira)",
-  "news.schedule.body": "・Pembaruan ini: IAI!! ditambahkan dan イングリッシュパズル / Kachi Kachi Catch / PENTO VEHICLES diperbarui ke versi terbaru 🎉\n・Berikutnya (sekitar pekan depan): ICE WOLF\n・Setelah itu: SHOOTOUT 4 / DOROKEI dan lainnya\n* Tergantung kemajuan, sebuah judul bisa datang lebih awal atau bertukar urutan.",
+  "news.schedule.body": "・Pembaruan ini: IAI!! ditambahkan dan PENTO BIRDS / Kachi Kachi Catch / PENTO VEHICLES / イングリッシュパズル diperbarui ke versi terbaru 🎉\n・Berikutnya (sekitar pekan depan): ICE WOLF\n・Setelah itu: SHOOTOUT 4 / DOROKEI dan lainnya\n* Tergantung kemajuan, sebuah judul bisa datang lebih awal atau bertukar urutan.",
   "request.title": "📮 Kotak permintaan: “saya ingin game atau fitur ini”",
   "request.body": "Ceritakan game yang ingin Anda mainkan atau bagian yang ingin diubah. Ide Anda menjadi tenaga untuk judul dan pembaruan berikutnya.",
   "request.cta": "Kirim permintaan lewat email",
@@ -181,5 +181,9 @@
   "stamp.rewardUsed": "Tiket hadiah sudah terpakai",
   "stamp.rewardEarned": "Semua stempel lengkap! Tiket PRO 3 hari sudah datang.",
   "stamp.rewardConfirmNote": "Hadiah hanya sekali. Menekannya memulai 72 jam.",
-  "request.menu": "Kotak permintaan"
+  "request.menu": "Kotak permintaan",
+  "badge.updated": "Diperbarui",
+  "news.renewals.title": "🎉 PENTO BIRDS, Kachi Kachi Catch, dan PENTO VEHICLES telah diperbarui",
+  "news.renewals.body": "・PENTO BIRDS 1.1.0: kuis burung nasional (8 soal Jepang, 12 soal dunia), panduan 43 negara, dan ikon burung hantu baru.\n・Kachi Kachi Catch 1.0.2: seluruh 62 baris bahasa Inggris, suara dan teksnya, kini sama dengan versi Jepang.\n・PENTO VEHICLES 1.0.2: lima tingkat kesulitan kini memakai 4, 7, 10, 12, dan 15 keping, dan foto serta taman terbuka setelah menuntaskan EXPERT atau MASTER.\nCara bermain dan harga tidak berubah.",
+  "game.pento-dinos.desc": "Susun 150 dinosaurus dan kumpulkan di panduan foto serta taman 3D."
 }

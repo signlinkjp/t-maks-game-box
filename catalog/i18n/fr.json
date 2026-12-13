@@ -6,7 +6,7 @@
   "nav.records": "Records",
   "nav.settings": "Réglages",
   "home.eyebrow": "T-maks Game Box",
-  "home.heroTitle": "Ouvrez le coffre. 16 jeux.",
+  "home.heroTitle": "Ouvrez le coffre. 17 jeux.",
   "home.heroCta": "Voir le pass T-maks",
   "home.heroOwned": "Abonné — tous les jeux sont ouverts",
   "home.todayTitle": "Le choix du jour",
@@ -138,7 +138,7 @@
   "badge.pro": "PRO ouvert",
   "badge.newpro": "Nouveau · PRO {d}j",
   "card.pro": "Jouer en PRO",
-  "home.heroBody": "Les seize jeux disponibles démarrent en version gratuite. Le ticket PRO de 3 jours et le pass T-maks ouvrent tout.",
+  "home.heroBody": "Les dix-sept jeux disponibles démarrent en version gratuite. Le ticket PRO de 3 jours et le pass T-maks ouvrent tout.",
   "home.continueNone": "Pas encore joué. Commencez par un jeu qui vous plaît.",
   "unlock.assureFree": "La version normale de chaque jeu reste gratuite sans compte et rien n’est jamais débité automatiquement",
   "unlock.b1": "Tous les jeux de la boîte en PRO",
@@ -169,7 +169,7 @@
   "news.grow.title": "✨ Chaque jeu du coffre continue de grandir",
   "news.grow.body": "De nouveaux puzzles, niveaux et réglages plus confortables vont arriver. Nous voulons un coffre où rester longtemps.",
   "news.schedule.title": "📅 Les prochaines sorties (environ)",
-  "news.schedule.body": "・Cette mise à jour : IAI!! ajouté et イングリッシュパズル / Kachi Kachi Catch / PENTO VEHICLES mis à jour 🎉\n・Ensuite (vers la semaine prochaine) : ICE WOLF\n・Puis : SHOOTOUT 4 / DOROKEI et d’autres\n* Selon l’avancement, un titre peut arriver plus tôt ou changer de place.",
+  "news.schedule.body": "・Cette mise à jour : IAI!! ajouté et PENTO BIRDS / Kachi Kachi Catch / PENTO VEHICLES / イングリッシュパズル mis à jour 🎉\n・Ensuite (vers la semaine prochaine) : ICE WOLF\n・Puis : SHOOTOUT 4 / DOROKEI et d’autres\n* Selon l’avancement, un titre peut arriver plus tôt ou changer de place.",
   "request.title": "📮 Boîte à demandes : « je voudrais ce jeu ou cette fonction »",
   "request.body": "Dites-nous le jeu que vous aimeriez jouer ou ce que vous voudriez changer. Vos idées font le prochain titre et la prochaine mise à jour.",
   "request.cta": "Envoyer une demande par e-mail",
@@ -181,5 +181,9 @@
   "stamp.rewardUsed": "Le ticket de récompense a été utilisé",
   "stamp.rewardEarned": "Tampons complets ! Un ticket PRO de 3 jours est arrivé.",
   "stamp.rewardConfirmNote": "La récompense est unique. L’appui lance les 72 heures.",
-  "request.menu": "Boîte à demandes"
+  "request.menu": "Boîte à demandes",
+  "badge.updated": "Mise à jour",
+  "news.renewals.title": "🎉 PENTO BIRDS, Kachi Kachi Catch et PENTO VEHICLES sont mis à jour",
+  "news.renewals.body": "・PENTO BIRDS 1.1.0 : un quiz sur les oiseaux nationaux (8 questions sur le Japon, 12 sur le monde), un guide de 43 pays et une nouvelle icône de hibou.\n・Kachi Kachi Catch 1.0.2 : les 62 répliques anglaises, voix et sous-titres comprises, correspondent désormais aux répliques japonaises.\n・PENTO VEHICLES 1.0.2 : les cinq difficultés utilisent 4, 7, 10, 12 et 15 pièces, et les photos et le parc se débloquent en terminant EXPERT ou MASTER.\nLa façon de jouer et le prix restent inchangés.",
+  "game.pento-dinos.desc": "Assemblez 150 dinosaures et réunissez-les dans un guide photo et un parc en 3D."
 }

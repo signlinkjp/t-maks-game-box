@@ -98,10 +98,11 @@ test('every ticket sentence carries its countdown token in all 12 languages', ()
 
 test('the lobby copy names the settled free lineup', () => {
   // Every shipped title plays in its normal version without paying: the hero
-  // says sixteen games (1.3.0's playable lineup), not "four free".
+  // says seventeen games (1.3.0's playable lineup, PENTO DINOS included
+  // quietly), not "four free".
   const shipped = catalog.games.filter((game) => game.status === 'playable').length;
-  assert.equal(shipped, 16);
-  assert.match(tables.ja['home.heroBody'], /16本/);
-  assert.match(tables.en['home.heroBody'], /sixteen games/i);
-  assert.match(tables.ja['home.heroTitle'], /16本/);
+  assert.equal(shipped, 17);
+  assert.match(tables.ja['home.heroBody'], /17本/);
+  assert.match(tables.en['home.heroBody'], /seventeen games/i);
+  assert.match(tables.ja['home.heroTitle'], /17本/);
 });

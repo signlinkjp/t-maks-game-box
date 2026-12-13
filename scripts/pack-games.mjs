@@ -464,6 +464,10 @@ const publicCatalog = {
     accent: game.accent,
     // Order of the announced titles on the home "coming soon" row.
     announceRank: game.announceRank ?? null,
+    // A quiet arrival plays in the box but is never pushed to the front.
+    quiet: Boolean(game.quiet),
+    // The renewal of a shipped title in this box build (version badge + news).
+    renewal: game.renewal ?? null,
     // The new-release free window: the lobby's EntitlementManager needs the
     // day a title arrived and how many days it stays open (7 = one week).
     addedAt: game.addedAt ?? null,

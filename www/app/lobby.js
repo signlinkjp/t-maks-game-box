@@ -133,13 +133,17 @@ function iconOf(game) {
 }
 
 function isNew(game) {
-  // The last two additions carry a NEW badge until the next one ships.
-  const ordered = playableGames().slice().sort((a, b) => b.releaseOrder - a.releaseOrder);
+  // The last two additions carry a NEW badge until the next one ships. A title
+  // marked `quiet` arrived without an announcement, so it never takes the badge.
+  if (game.quiet) return false;
+  const ordered = playableGames().filter((entry) => !entry.quiet)
+    .sort((a, b) => b.releaseOrder - a.releaseOrder);
   return ordered.slice(0, 2).some((entry) => entry.id === game.id);
 }
 
 function dailyPick() {
-  const pool = playableGames().filter((game) => accessOf(game).canPlay);
+  // Quiet titles are never pulled forward into the day's spotlight.
+  const pool = playableGames().filter((game) => accessOf(game).canPlay && !game.quiet);
   if (!pool.length) return playableGames()[0] || state.catalog.games[0];
   const now = new Date();
   const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
@@ -152,6 +156,11 @@ function badge(text, kind) {
   return `<span class="badge badge--${kind}">${esc(text)}</span>`;
 }
 
+/** A title renewed in this box build carries its version until the next build. */
+function renewed(game) {
+  return Boolean(game.renewal && game.renewal.boxVersion === state.catalog.app.versionName);
+}
+
 function badgesFor(game) {
   const access = accessOf(game);
   const out = [];
@@ -161,6 +170,7 @@ function badgesFor(game) {
   if (access.kind === 'unlocked') out.push(badge(t('unlock.ownedTitle'), 'owned'));
   if (access.kind === 'ticket') out.push(badge(t('badge.pro'), 'pro'));
   if (access.kind === 'newpro') out.push(badge(t('badge.newpro', { d: Math.max(1, Math.ceil(access.leftMs / (24 * 60 * 60 * 1000))) }), 'pro'));
+  if (renewed(game)) out.push(badge(`${t('badge.updated')} v${game.renewal.version}`, 'update'));
   if (game.online) out.push(badge(t('badge.online'), 'online'));
   return out.join('');
 }
@@ -193,7 +203,8 @@ function renderHome() {
   const pick = dailyPick();
   const last = state.records.lastGame ? gameById(state.records.lastGame) : null;
   const lastPlayable = last && last.gameStatus === 'playable' ? last : null;
-  const newest = playableGames().slice().sort((a, b) => b.releaseOrder - a.releaseOrder).slice(0, 4);
+  const newest = playableGames().filter((game) => !game.quiet)
+    .sort((a, b) => b.releaseOrder - a.releaseOrder).slice(0, 4);
   const reco = playableGames().slice().sort((a, b) => b.popularity - a.popularity).slice(0, 3);
   const stampsDone = summary.stamps.filter((stamp) => stamp.done).length;
 
@@ -324,9 +335,10 @@ function ticketCard() {
  */
 
 const NEWS = [
+  { id: 'renewals', date: '2026.12.14' },
   { id: 'iai', date: '2026.12.11' },
   { id: 'grow', date: '2026.12.11' },
-  { id: 'schedule', date: '2026.12.11' }
+  { id: 'schedule', date: '2026.12.14' }
 ];
 
 function newsItemHtml(item) {
@@ -1222,7 +1234,8 @@ async function boot() {
       rewardReady: rewardReady(state.summary, state.reward),
       games: state.catalog.games.map((game) => ({
         id: game.id, title: game.title, status: game.gameStatus, tier: game.tier, icon: game.icon, genre: game.genre,
-        announceRank: game.announceRank ?? null, access: accessOf(game)
+        announceRank: game.announceRank ?? null, quiet: Boolean(game.quiet),
+        renewal: game.renewal ?? null, access: accessOf(game)
       })),
       summary: {
         played: state.summary.playedCount, launches: state.summary.launches,

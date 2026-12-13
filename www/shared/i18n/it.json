@@ -6,7 +6,7 @@
   "nav.records": "Record",
   "nav.settings": "Impostazioni",
   "home.eyebrow": "T-maks Game Box",
-  "home.heroTitle": "Apri lo scrigno. 16 giochi.",
+  "home.heroTitle": "Apri lo scrigno. 17 giochi.",
   "home.heroCta": "Vedi il pass T-maks",
   "home.heroOwned": "Abbonato — tutti i giochi sono aperti",
   "home.todayTitle": "Scelta di oggi",
@@ -138,7 +138,7 @@
   "badge.pro": "PRO aperto",
   "badge.newpro": "Nuovo · PRO {d}g",
   "card.pro": "Gioca in PRO",
-  "home.heroBody": "I sedici giochi disponibili partono in versione gratuita. Il biglietto PRO da 3 giorni e il pass T-maks aprono tutto.",
+  "home.heroBody": "I diciassette giochi disponibili partono in versione gratuita. Il biglietto PRO da 3 giorni e il pass T-maks aprono tutto.",
   "home.continueNone": "Non hai ancora giocato. Inizia da uno che ti attira.",
   "unlock.assureFree": "La versione normale di ogni gioco resta gratuita senza account e nulla viene addebitato automaticamente",
   "unlock.b1": "Tutti i giochi della scatola in PRO",
@@ -169,7 +169,7 @@
   "news.grow.title": "✨ Ogni gioco dello scrigno continua a crescere",
   "news.grow.body": "Nuovi puzzle, livelli e migliorie per giocare più comodi arriveranno di continuo. Vogliamo uno scrigno in cui restare a lungo.",
   "news.schedule.title": "📅 Cosa arriva (all’incirca)",
-  "news.schedule.body": "・Questo aggiornamento: IAI!! aggiunto e イングリッシュパズル / Kachi Kachi Catch / PENTO VEHICLES aggiornati all’ultima versione 🎉\n・Poi (verso la prossima settimana): ICE WOLF\n・In seguito: SHOOTOUT 4 / DOROKEI e altri\n* In base all’avanzamento, un titolo può arrivare prima o cambiare posto.",
+  "news.schedule.body": "・Questo aggiornamento: IAI!! aggiunto e PENTO BIRDS / Kachi Kachi Catch / PENTO VEHICLES / イングリッシュパズル aggiornati all’ultima versione 🎉\n・Poi (verso la prossima settimana): ICE WOLF\n・In seguito: SHOOTOUT 4 / DOROKEI e altri\n* In base all’avanzamento, un titolo può arrivare prima o cambiare posto.",
   "request.title": "📮 Cassetta delle richieste: «vorrei questo gioco o questa funzione»",
   "request.body": "Raccontaci il gioco che vorresti o cosa cambieresti. Le tue idee sono il motore del prossimo titolo e del prossimo aggiornamento.",
   "request.cta": "Invia una richiesta via email",
@@ -181,5 +181,9 @@
   "stamp.rewardUsed": "Il biglietto premio è stato usato",
   "stamp.rewardEarned": "Timbri completi! È arrivato un biglietto PRO da 3 giorni.",
   "stamp.rewardConfirmNote": "Il premio è unico. Premendo partono le 72 ore.",
-  "request.menu": "Cassetta delle richieste"
+  "request.menu": "Cassetta delle richieste",
+  "badge.updated": "Aggiornato",
+  "news.renewals.title": "🎉 PENTO BIRDS, Kachi Kachi Catch e PENTO VEHICLES sono stati aggiornati",
+  "news.renewals.body": "・PENTO BIRDS 1.1.0: un quiz sugli uccelli nazionali (8 domande sul Giappone e 12 sul mondo), una guida di 43 paesi e una nuova icona con il gufo.\n・Kachi Kachi Catch 1.0.2: tutte le 62 battute inglesi, con voce e sottotitoli, ora corrispondono a quelle giapponesi.\n・PENTO VEHICLES 1.0.2: le cinque difficoltà usano ora 4, 7, 10, 12 e 15 pezzi, e foto e parco si sbloccano completando EXPERT o MASTER.\nIl modo di giocare e il prezzo non cambiano.",
+  "game.pento-dinos.desc": "Monta 150 dinosauri e raccoglili in una guida fotografica e in un parco 3D."
 }

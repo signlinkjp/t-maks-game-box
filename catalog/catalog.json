@@ -173,6 +173,11 @@
         "localPath": "work/kachi-kachi-catch/www",
         "repo": "signlinkjp/kachi-kachi-catch",
         "path": "www"
+      },
+      "renewal": {
+        "boxVersion": "1.3.0",
+        "version": "1.0.2",
+        "date": "2026-12-14"
       }
     },
     {
@@ -846,6 +851,11 @@
         "localPath": "work/pento-vehicles-game/www",
         "repo": "signlinkjp/pento-vehicles-game",
         "path": "www"
+      },
+      "renewal": {
+        "boxVersion": "1.3.0",
+        "version": "1.0.2",
+        "date": "2026-12-14"
       }
     },
     {
@@ -1162,7 +1172,7 @@
       "entry": "index.html",
       "icon": "icons/pento-birds.webp",
       "iconSource": "work/pento-birds-game/icon-1024.png",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -1216,6 +1226,83 @@
           "regex": "background-image:url\\('assets/photos/(?:new-vehicles-sheet|opening-cutouts|air-sea-space-sheet|opening-nine|remaining-[1-5])\\.webp'\\);?",
           "replace": "",
           "why": "Nine leftover background images from the vehicles design are not in the build (404s in the WebView); the packed copy drops the dead url() declarations. Nothing visible changes."
+        }
+      ],
+      "renewal": {
+        "boxVersion": "1.3.0",
+        "version": "1.1.0",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "id": "pento-dinos",
+      "title": "PENTO DINOS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/pento-dinos.webp",
+      "iconSource": "work/pento-dinos/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 9,
+      "popularity": 60,
+      "accent": "#22383a",
+      "addedAt": "2026-12-13T00:00:00+09:00",
+      "freeDays": 7,
+      "quiet": true,
+      "storagePrefixes": [
+        "pento-dinos"
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "pento-dinos-v1",
+          "path": "lang",
+          "valueMap": {
+            "hi": "en"
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "pento-dinos-v1",
+          "path": "sound"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "pento-dinos-v1",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "pento-dinos-v1",
+          "path": "vibration"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "pento-dinos-v1",
+          "path": "size",
+          "valueMap": {
+            "standard": "normal",
+            "large": "large",
+            "xlarge": "xlarge"
+          }
+        }
+      },
+      "source": {
+        "localPath": "work/pento-dinos/www",
+        "repo": "signlinkjp/pento-dinos-game",
+        "path": "www"
+      },
+      "patches": [
+        {
+          "file": "style.css",
+          "regex": "background-image:url\\('assets/photos/(?:new-vehicles-sheet|opening-cutouts|air-sea-space-sheet|opening-nine|remaining-[1-5])\\.webp'\\);?",
+          "replace": "",
+          "why": "Nine leftover background images from the vehicles design are not in the dinos build (404s in the WebView); the packed copy drops the dead url() declarations. Nothing visible changes."
         }
       ]
     }

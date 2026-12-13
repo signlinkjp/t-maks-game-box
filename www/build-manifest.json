@@ -60,7 +60,7 @@
       "storeArtRemoved": 1,
       "patchesApplied": 0,
       "sha256": "a044604645782c6a",
-      "builtAt": "2026-12-12T19:13:56.493Z"
+      "builtAt": "2026-12-13T20:52:41.316Z"
     },
     "eleven": {
       "id": "eleven",
@@ -126,7 +126,7 @@
       "storeArtRemoved": 2,
       "patchesApplied": 0,
       "sha256": "a6723f349bc2715f",
-      "builtAt": "2026-12-12T19:14:06.751Z"
+      "builtAt": "2026-12-13T20:52:42.207Z"
     },
     "tono": {
       "id": "tono",
@@ -285,24 +285,24 @@
     "pento-birds": {
       "id": "pento-birds",
       "title": "PENTO BIRDS",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "tier": "free",
       "status": "playable",
       "orientation": "portrait",
       "online": false,
-      "files": 319,
-      "copied": 319,
+      "files": 320,
+      "copied": 320,
       "bridgeInserted": true,
       "pwaDefused": {
         "manifests": 1,
         "workers": 1
       },
-      "bytes": 6558493,
+      "bytes": 6708470,
       "webpConverted": 0,
       "storeArtRemoved": 1,
       "patchesApplied": 1,
-      "sha256": "41bb0f932db3059a",
-      "builtAt": "2026-12-10T21:52:30.444Z"
+      "sha256": "d6e4c4f4d61689f6",
+      "builtAt": "2026-12-13T20:52:29.834Z"
     },
     "pento-cats": {
       "id": "pento-cats",
@@ -369,9 +369,31 @@
       "patchesApplied": 3,
       "sha256": "69e8903fcfd0a727",
       "builtAt": "2026-12-12T19:33:01.053Z"
+    },
+    "pento-dinos": {
+      "id": "pento-dinos",
+      "title": "PENTO DINOS",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "orientation": "portrait",
+      "online": false,
+      "files": 319,
+      "copied": 319,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 1
+      },
+      "bytes": 9192558,
+      "webpConverted": 0,
+      "storeArtRemoved": 1,
+      "patchesApplied": 1,
+      "sha256": "1088e5d1b39f0314",
+      "builtAt": "2026-12-13T20:54:41.582Z"
     }
   },
-  "generatedAt": "2026-12-12T19:33:01.079Z",
-  "totalBytes": 106065098,
-  "totalFiles": 1796
+  "generatedAt": "2026-12-13T20:54:41.599Z",
+  "totalBytes": 115407633,
+  "totalFiles": 2116
 }

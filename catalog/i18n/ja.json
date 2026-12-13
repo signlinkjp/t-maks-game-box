@@ -6,7 +6,7 @@
   "nav.records": "記録",
   "nav.settings": "設定",
   "home.eyebrow": "T-maks Game Box",
-  "home.heroTitle": "箱をひらけば、16本。",
+  "home.heroTitle": "箱をひらけば、17本。",
   "home.heroCta": "T-maks パスを見る",
   "home.heroOwned": "加入中 — 全ゲームが遊べます",
   "home.todayTitle": "今日の1本",
@@ -138,7 +138,7 @@
   "badge.pro": "PRO解放中",
   "badge.newpro": "新作PRO・あと{d}日",
   "card.pro": "PROで遊ぶ",
-  "home.heroBody": "配信中の16本は無料モードで最初から遊べます。3日間のPROチケットと、T-maks パスで全機能を。",
+  "home.heroBody": "配信中の17本は無料モードで最初から遊べます。3日間のPROチケットと、T-maks パスで全機能を。",
   "home.continueNone": "まだ遊んでいません。気になる1本からどうぞ。",
   "unlock.assureFree": "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
   "unlock.b1": "配信中の全ゲームがPROで遊べる",
@@ -169,7 +169,7 @@
   "news.grow.title": "✨ 収録ゲームも、ひとつずつ育てていきます",
   "news.grow.body": "新しい問題やステージの追加、遊びやすさのアップグレードをこれからも続々お届けします。長く遊べるボックスにしていく予定です！",
   "news.schedule.title": "📅 これからの配信予定（めやす）",
-  "news.schedule.body": "・今回のアップデート：IAI!! を追加し、イングリッシュパズル / Kachi Kachi Catch / PENTO VEHICLES を最新版に更新しました🎉\n・次回（次週ごろ〜）：ICE WOLF\n・さらに順次追加：SHOOTOUT 4 / DOROKEI ほか\n※開発の進み具合によって、予定より早くお届けしたり、順番が入れ替わったりすることがあります。",
+  "news.schedule.body": "・今回のアップデート：IAI!! を追加し、PENTO BIRDS / Kachi Kachi Catch / PENTO VEHICLES / イングリッシュパズル を最新版に更新しました🎉\n・次回（次週ごろ〜）：ICE WOLF\n・さらに順次追加：SHOOTOUT 4 / DOROKEI ほか\n※開発の進み具合によって、予定より早くお届けしたり、順番が入れ替わったりすることがあります。",
   "request.title": "📮 『こんなゲーム・機能がほしい！』リクエストボックス",
   "request.body": "「こんなゲームを遊んでみたい」「ここをこうしてほしい」といったお声、ぜひ聞かせてください！みなさんのアイデアが次の新作やアップデートの原動力になります。",
   "request.cta": "メールでリクエストを送る",
@@ -181,5 +181,9 @@
   "stamp.rewardUsed": "報酬チケットは使い切りました",
   "stamp.rewardEarned": "スタンプを全部集めました！報酬の3日間PROチケットが届きました。",
   "stamp.rewardConfirmNote": "コンプリート報酬は1回だけ。押した瞬間から72時間のカウントが始まります。",
-  "request.menu": "リクエストボックス"
+  "request.menu": "リクエストボックス",
+  "badge.updated": "更新",
+  "news.renewals.title": "🎉 PENTO BIRDS・Kachi Kachi Catch・PENTO VEHICLES を更新しました",
+  "news.renewals.body": "・PENTO BIRDS 1.1.0：国鳥クイズ（日本8問・世界12問）と43か国の国鳥ガイド、新しいフクロウのアイコンを追加しました。\n・Kachi Kachi Catch 1.0.2：英語のセリフ・音声・字幕を、日本語と同じ全62本にしました。\n・PENTO VEHICLES 1.0.2：難易度の5段階を4・7・10・12・15ピースに整え、写真とパークはEXPERTかMASTERのクリアで解放するようにしました。\n遊びかたや料金は変わりません。",
+  "game.pento-dinos.desc": "150種の恐竜を組み立てて、実写図鑑と3Dパークで集めよう。"
 }

@@ -14,19 +14,23 @@ lobby, the games themselves, one monthly pass, and a thin native shell
 - targetSdk 36, minSdk 24, Java/Kotlin 21 (Capacitor 8 requirement); iOS 15+,
   Capacitor 8.6.2 via Swift Package Manager
 - Always free: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS /
-  PENTO BIRDS / PAZSPIN!! / PUZZLE de BINGO!!** (full PRO behaviour, no time
-  limit; the last three have no in-app purchase at all)
+  PENTO BIRDS / PENTO DINOS / PAZSPIN!! / PUZZLE de BINGO!!** (full PRO
+  behaviour, no time limit; the last four have no in-app purchase at all)
 - 1.3.0 brings **IAI!!** into the box: the 2D room-battle build submitted as
   IAI!! 1.0 (`signlinkjp/iai-game` `2e7d9fc`, iOS Build 18), packed from a clean
   snapshot of that commit. It keeps PRO only in its native StoreKit plugin, so
   the packed copy takes PRO from the box's access (two audited patches). The
-  same update syncs **Kachi Kachi Catch (1.0.2 Build 11)**, **PENTO VEHICLES
-  (1.0.2 Build 112)** and **イングリッシュパズル (1.0.1 Build 122, 40,025
-  words)** to the builds now on the App Store. Every shipped title's normal
-  version is free to play at any time; the 3-day PRO
-  ticket below and the pass open the PRO features. Each new title is also in
-  its own 72-hour PRO window from `addedAt` (set `addedAt` to the day the build
-  actually goes on sale)
+  same update syncs **PENTO BIRDS (1.1.0 Build 108)**, **Kachi Kachi Catch
+  (1.0.2 Build 11)**, **PENTO VEHICLES (1.0.2 Build 112)** and
+  **イングリッシュパズル (1.0.1 Build 122, 40,025 words)** to the builds now on
+  the App Store, and adds **PENTO DINOS (1.0.0)** **quietly**: it plays like any
+  other free title but carries `quiet: true`, so it gets no NEW badge, no home
+  "new" row, no daily pick and no news item. The three renewed titles show a
+  `更新 v…` badge for this box version (`renewal.boxVersion`) and their upgrade
+  notes sit in the news sheet. Every shipped title's normal version is free to
+  play at any time; the 3-day PRO ticket below and the pass open the PRO
+  features. Each new title is also in its own 72-hour PRO window from `addedAt`
+  (set `addedAt` to the day the build actually goes on sale)
 - **3-day PRO ticket**: one per device, untouched until the player presses it,
   then every shipped title runs in PRO for 72 hours. The press is kept in
   localStorage and mirrored to the iOS Keychain (`TGamesTicket`), so deleting
@@ -36,8 +40,9 @@ lobby, the games themselves, one monthly pass, and a thin native shell
   version) earn one more 3-day PRO ticket, pressed by the player and kept under
   its own Keychain item (`stamp-reward-v1`) so a reinstall cannot hand it out
   twice. PRO follows whichever ticket ends last.
-- **お知らせ / news** on the home tab with the 1.3.0 announcements (IAI!!'s
-  arrival, the games that keep growing, the release plan) and a **request box**
+- **お知らせ / news** on the home tab with the 1.3.0 announcements (the three
+  renewals, IAI!!'s arrival, the games that keep growing, the release plan) and
+  a **request box**
   that opens a mail draft to `t.maks.ts@gmail.com`; the player decides whether
   to send it. Nothing is sent by the app.
 - Coming-soon row on the lobby: **ICE WOLF / DOROKEI**, then SHOOTOUT 4
@@ -82,9 +87,9 @@ so `npm run pack` keeps the committed copy when a game's source is absent, and
 ```bash
 npm ci
 npm run build:all      # build:i18n → pack → check
-npm test               # 102 unit checks
-npm run e2e            # 255 browser checks + screenshots in ../../downloads
-npm run e2e:ios        # 54 iOS WebView checks (StoreKit offers + safe area)
+npm test               # 104 unit checks
+npm run e2e            # 282 browser checks + screenshots in ../../downloads
+npm run e2e:ios        # 57 iOS WebView checks (StoreKit offers + safe area)
 npm run serve          # http://localhost:4321 for a quick look in a browser
 npx cap sync android && (cd android && ./gradlew :app:bundleRelease)
 npx cap sync ios       # then archive in Xcode, or run the TestFlight workflow by hand

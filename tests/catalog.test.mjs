@@ -21,9 +21,9 @@ test('app identity is the settled one', () => {
   assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
 });
 
-test('the catalog carries every title (16 shipping, 3 announced) with unique ids', () => {
-  assert.equal(catalog.games.length, 19);
-  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 16);
+test('the catalog carries every title (17 shipping, 3 announced) with unique ids', () => {
+  assert.equal(catalog.games.length, 20);
+  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 17);
   assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 3);
   const ids = catalog.games.map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length);
@@ -41,7 +41,7 @@ test('the always-free titles are the ones sold without a PRO unlock', () => {
   // kept here as a founding gift; PENTO BIRDS, PAZSPIN!! and PUZZLE de BINGO!!
   // ship with no in-app purchase at all, so nothing is held back in the box.
   const free = catalog.games.filter((game) => game.tier === 'free').map((game) => game.id).sort();
-  assert.deepEqual(free, ['eleven', 'kachi', 'linezap', 'pazspin', 'pento-atlas', 'pento-birds', 'puzdebi']);
+  assert.deepEqual(free, ['eleven', 'kachi', 'linezap', 'pazspin', 'pento-atlas', 'pento-birds', 'pento-dinos', 'puzdebi']);
   for (const game of catalog.games.filter((g) => g.tier === 'free')) {
     assert.equal(game.status, 'playable', `${game.id} must be playable`);
   }
@@ -195,7 +195,7 @@ test('1.3.0 syncs each title to the build that shipped', () => {
     kachi: { version: '1.0.2', status: 'playable' },
     'pento-dogs': { version: '1.0.2', status: 'playable' },
     'pento-cats': { version: '1.0.2', status: 'playable' },
-    'pento-birds': { version: '1.0.0', status: 'playable' },
+    'pento-birds': { version: '1.1.0', status: 'playable' },
     'pento-vehicles': { version: '1.0.2', status: 'playable' },
     'english-puzzle': { version: '1.0.1', status: 'playable' },
     iai: { version: '1.0.0', status: 'playable' },
@@ -228,4 +228,38 @@ test('PENTO ATLAS packs the 0.27 single-file build with audited patches', () => 
     assert.ok(patch.why, 'every patch says why');
     assert.ok(patch.find || patch.regex, 'every patch has a matcher');
   }
+});
+
+test('PENTO DINOS joins the box quietly, playable but never announced', () => {
+  const dinos = catalog.games.find((game) => game.id === 'pento-dinos');
+  assert.ok(dinos, 'PENTO DINOS is in the catalog');
+  assert.equal(dinos.version, '1.0.0');
+  assert.equal(dinos.status, 'playable');
+  assert.equal(dinos.tier, 'free');
+  assert.equal(dinos.quiet, true, 'no NEW badge, no home "new" row, no news item');
+  assert.equal(dinos.source.repo, 'signlinkjp/pento-dinos-game');
+  assert.equal(dinos.settingsMap.language.key, 'pento-dinos-v1');
+
+  // The home row and NEW badge look at the two latest non-quiet arrivals.
+  const ordered = catalog.games
+    .filter((game) => game.status === 'playable' && !game.quiet)
+    .sort((a, b) => b.releaseOrder - a.releaseOrder);
+  assert.ok(!ordered.slice(0, 2).some((game) => game.id === 'pento-dinos'));
+  assert.ok(!ordered.slice(0, 4).some((game) => game.id === 'pento-dinos'));
+});
+
+test('the three renewed titles carry the version now on the App Store', () => {
+  const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
+  assert.equal(byId['pento-birds'].version, '1.1.0');
+  assert.equal(byId.kachi.version, '1.0.2');
+  assert.equal(byId['pento-vehicles'].version, '1.0.2');
+  for (const id of ['pento-birds', 'kachi', 'pento-vehicles']) {
+    const renewal = byId[id].renewal;
+    assert.ok(renewal, `${id} needs its renewal note`);
+    assert.equal(renewal.version, byId[id].version, `${id} renewal version`);
+    assert.equal(renewal.boxVersion, catalog.app.versionName, `${id} belongs to this box build`);
+  }
+  // Nothing else is marked as renewed in this build.
+  const renewed = catalog.games.filter((game) => game.renewal).map((game) => game.id).sort();
+  assert.deepEqual(renewed, ['kachi', 'pento-birds', 'pento-vehicles']);
 });
