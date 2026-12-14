@@ -33,14 +33,16 @@
 #   ${{ github.run_number }} + 100, or the workflow_dispatch input. The marketing
 #   version stays 1.0.0 and is bumped with a tag later.
 #
-# Branch: manual only (Actions → iOS TestFlight → Run workflow). A push to main
-# never uploads; the CI workflow is the one that runs on every commit.
+# Manual by default. No.002-C3 permits a single explicitly requested release
+# from the isolated validation branch; main pushes never upload.
 
 name: iOS TestFlight
 
 on:
-  # Manual only: a TestFlight upload is a store event, so it never fires on a
-  # commit. The web CI workflow covers every push.
+  # The push path is additionally locked to the exact validated parent below.
+  push:
+    branches: [perf/no002c-release-validation]
+    paths: ['.github/workflows/ios-testflight.yml']
   workflow_dispatch:
     inputs:
       signing:
@@ -72,6 +74,17 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Verify No.002-C3 validated source
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          BASE=c7bf0784d0d59520d86a9f803f8a2bf0403d5a02
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git diff --name-only "$BASE" HEAD)" = '.github/workflows/ios-testflight.yml'
+          echo 'Verified source matches successful CI run 49411048500.'
 
       - uses: actions/setup-node@v4
         with:
@@ -98,6 +111,7 @@ jobs:
           set -euo pipefail
           CODE="${{ github.event_name == 'workflow_dispatch' && inputs.build_number || '' }}"
           if [ -z "$CODE" ]; then CODE=$((100 + GITHUB_RUN_NUMBER)); fi
+          if [ "$CODE" -le 118 ]; then echo "Build must exceed baseline 118"; exit 1; fi
           echo "BUILD_NUMBER=$CODE" >> "$GITHUB_ENV"
           echo "building $SCHEME build $CODE"
           cd ios/App
@@ -242,7 +256,10 @@ jobs:
             echo "- Current: $BYTES bytes"
             echo "- Saved: $((BASELINE-BYTES)) bytes (negative means growth)"
           } >> "$GITHUB_STEP_SUMMARY"
-
+          if [ "$BYTES" -ge "$BASELINE" ]; then
+            echo "IPA did not shrink; review exported artifact before upload."
+            exit 1
+          fi
 
       - name: Upload to TestFlight
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload == 'yes' || github.event_name != 'workflow_dispatch' }}
