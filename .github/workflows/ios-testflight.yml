@@ -75,15 +75,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 4
 
       - name: Verify No.002-C3 validated source
         if: github.event_name == 'push'
         run: |
           set -euo pipefail
           BASE=c7bf0784d0d59520d86a9f803f8a2bf0403d5a02
-          test "$(git rev-parse HEAD^)" = "$BASE"
-          test "$(git diff --name-only "$BASE" HEAD)" = '.github/workflows/ios-testflight.yml'
+          test "$(git rev-parse HEAD~3)" = "$BASE"
+          test "$(git rev-parse HEAD~2)" = "75da2c8fd13bde848bf06de7f571b53c0a159529"
+          test "$(git diff --name-only "$BASE" HEAD)" = "$(printf '%s\n' .github/workflows/ios-testflight.yml docs/ios-testflight.yml)"
+          cmp .github/workflows/ios-testflight.yml docs/ios-testflight.yml
           echo 'Verified source matches successful CI run 49411048500.'
 
       - uses: actions/setup-node@v4
