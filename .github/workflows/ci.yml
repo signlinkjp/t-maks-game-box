@@ -18,7 +18,7 @@ on:
 jobs:
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -39,7 +39,7 @@ jobs:
       - name: Install Chromium for the E2E run
         run: npx playwright install --with-deps chromium
 
-      - name: End-to-end (lobby, four games, bridge)
+      - name: End-to-end (lobby, all 20 games, bridge)
         env:
           TGB_SHOTS_DIR: artifacts
         run: npm run e2e
@@ -48,6 +48,29 @@ jobs:
         env:
           TGB_SHOTS_DIR: artifacts
         run: npm run e2e:ios
+
+      - name: Prepare pinned Build 118 baseline
+        run: |
+          git fetch --no-tags origin 07ba111ed542406d7d52687948e45ad9c5ec908f
+          git worktree add --detach "$RUNNER_TEMP/tgb-baseline" 07ba111ed542406d7d52687948e45ad9c5ec908f
+          cd "$RUNNER_TEMP/tgb-baseline"
+          npm ci
+          npm run build:all
+
+      - name: Compare all 20 games and 201 Atlas pixel hashes
+        run: node e2e/compare-release.mjs "$RUNNER_TEMP/tgb-baseline/www" artifacts/release-comparison.json
+
+      - name: Keep No.002-C verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: no002c-release-reports
+          path: |
+            artifacts/release-comparison.json
+            e2e/report.json
+            e2e/ios-report.json
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Keep the screenshots
         if: always()
