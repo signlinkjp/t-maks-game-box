@@ -48,6 +48,8 @@ export async function extractStressImages(www){
     const token=JSON.stringify(key)+':'+JSON.stringify(old);
     if(match[1].split(token).length!==2)continue;
     const ref='assets/tgb-inline/'+hash(data)+'.'+ext;
+    // Do not externalize a tiny image when the new path costs more than it saves.
+    if(old.length-data.length<=ref.length)continue;
     edits.push({token,replacement:JSON.stringify(key)+':'+JSON.stringify(ref),ref,data});
   }
   if(!edits.length)return {count:0,saved:0};
