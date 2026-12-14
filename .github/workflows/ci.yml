@@ -68,7 +68,7 @@ jobs:
           path: |
             artifacts/release-comparison.json
             e2e/report.json
-            e2e/ios-report.json
+            e2e/report-ios.json
           if-no-files-found: warn
           retention-days: 14
 
