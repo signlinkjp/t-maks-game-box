@@ -39,7 +39,7 @@ jobs:
       - name: Build (i18n + pack + check)
         run: npm run build:all
 
-      - name: Unit tests
+      - name: Unit tests (including externalized asset integrity)
         run: npm test
 
       - name: Install Chromium for the E2E run
