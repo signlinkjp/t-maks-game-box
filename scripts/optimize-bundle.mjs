@@ -3,6 +3,7 @@ import { join, dirname, relative, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { inflateSync, deflateSync } from 'node:zlib';
+import { extractStressImages, shareFonts } from './lossless-assets.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const signature = Buffer.from([137,80,78,71,13,10,26,10]);
@@ -125,12 +126,14 @@ export async function optimizeBundle(www) {
   const manifest=JSON.parse(await readFile(manifestPath,'utf8'));
   const before=(await Promise.all((await files(www)).map(async p=>(await stat(p)).size))).reduce((a,b)=>a+b,0);
   const sharedSaved=await dedupClassic(www);
+  const extracted=await extractStressImages(www);
+  const fonts=await shareFonts(www,files);
   let pngSaved=0, pngCount=0;
   for(const id of Object.keys(manifest.games)){
     const dir=join(www,'games',id);
     const all=await files(dir);
     for(const path of all){
-      if(extname(path).toLowerCase()!=='.png') continue;
+      if(extname(path).toLowerCase()!=='.png' || relative(dir,path).split(/[\\/]/).slice(0,2).join('/')==='assets/tgb-inline') continue;
       const input=await readFile(path);
       const output=optimizePng(input);
       if(output.length<input.length){
@@ -153,7 +156,7 @@ export async function optimizeBundle(www) {
   manifest.totalFiles=Object.values(manifest.games).reduce((a,g)=>a+g.files,0);
   await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');
   const after=(await Promise.all((await files(www)).map(async p=>(await stat(p)).size))).reduce((a,b)=>a+b,0);
-  console.log(JSON.stringify({before,after,netBytesSaved:before-after,sharedSaved,pngSaved,pngCount}));
+  console.log(JSON.stringify({before,after,netBytesSaved:before-after,sharedSaved,pngSaved,pngCount,extracted,fonts}));
 }
 
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
