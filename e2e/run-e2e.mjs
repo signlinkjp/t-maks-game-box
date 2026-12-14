@@ -365,6 +365,37 @@ for (const id of playableGames) {
   }
 
   await gamePage.waitForTimeout(id === 'pento-atlas' ? 3500 : 2600);
+  // Diagnostic only: JS heap is not total native/WebView resident memory.
+  const cdp = await gameContext.newCDPSession(gamePage);
+  await cdp.send('Performance.enable');
+  const heap = await cdp.send('Performance.getMetrics');
+  console.log(JSON.stringify({kind:'startup-js-heap',game:id,bytes:heap.metrics.find(m=>m.name==='JSHeapUsedSize')?.value ?? null}));
+  await cdp.detach();
+
+  if (id === 'pento-atlas') {
+    // Check actual decoded dimensions of every result image, in small batches
+    // so the test itself does not keep hundreds of decoded images alive.
+    const art = await gamePage.evaluate(async () => {
+      const entries = Object.entries(CLEAR_ART), failures = [];
+      let external = 0;
+      for(let i=0;i<entries.length;i+=4){
+        await Promise.all(entries.slice(i,i+4).map(async ([code,[w,h,src]])=>{
+          if(!src.startsWith('data:')) external++;
+          const image = new Image();
+          image.src = src;
+          try {
+            await image.decode();
+            if(image.naturalWidth!==w||image.naturalHeight!==h) failures.push(code+':dimensions');
+          } catch { failures.push(code+':decode'); }
+          image.removeAttribute('src');
+        }));
+      }
+      return {count:entries.length,external,failures};
+    });
+    check('pento-atlas: all 201 result images decode at their original dimensions', art.count===201 && art.failures.length===0, art);
+    check('pento-atlas: result images are externalized', art.external===201, art);
+  }
+
   // Some games open with their own first-run sheet; dismiss it so the shot shows
   // the real screen rather than a dimmed modal.
   const dismissButtons = gamePage.getByRole('button', { name: /完了|閉じる|OK|Got it|Start/i });
