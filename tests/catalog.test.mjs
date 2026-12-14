@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORKSPACE = resolve(ROOT, '..', '..');
@@ -301,8 +302,41 @@ test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', a
   assert.equal(stress.tier, 'free', 'STRESS BLAST has no in-app purchase at all');
   assert.equal(stress.source.file, 'index.html', 'the game is one self-contained HTML file');
   assert.equal(stress.settingsMap.textSize.valueMap.xlarge, 'xlarge');
-  const stressInfo = await stat(join(ROOT, 'www/games/stress-blast/index.html'));
-  assert.ok(stressInfo.size > 9 * 1024 * 1024 && stressInfo.size < 60 * 1024 * 1024, `${stressInfo.size} bytes`);
+  // The source is self-contained, but the packed copy may externalize seven
+  // audited images. Validate their actual bytes and reconstruct the original
+  // embedded size before applying the old completeness guard.
+  const stressDir = join(ROOT, 'www/games/stress-blast');
+  const stressHtml = await readFile(join(stressDir, 'index.html'), 'utf8');
+  const assetMatch = stressHtml.match(/^const C_ASSETS=(\{[^\r\n]*\});[ \t]*$/m);
+  assert.ok(assetMatch, 'STRESS BLAST asset dictionary must exist');
+  const assets = JSON.parse(assetMatch[1]);
+  const imageKeys = ['atlas','sky','clouds','night','earth','handFallback','handPhoto'];
+  const imageMime = {png:'image/png',jpg:'image/jpeg',webp:'image/webp'};
+  for (const key of imageKeys) {
+    const src = assets[key];
+    assert.equal(typeof src, 'string', key + ' image must exist');
+    const external = src.match(/^assets\/tgb-inline\/([a-f0-9]{64})\.(png|jpg|webp)$/);
+    const inline = src.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+    assert.ok(external || inline, key + ' image reference');
+    let bytes, ext;
+    if (external) {
+      bytes = await readFile(join(stressDir, src));
+      ext = external[2];
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), external[1], key + ' exact asset hash');
+      assets[key] = 'data:' + imageMime[ext] + ';base64,' + bytes.toString('base64');
+    } else {
+      ext = inline[1] === 'jpeg' ? 'jpg' : inline[1];
+      bytes = Buffer.from(inline[2], 'base64');
+      assert.equal(bytes.toString('base64'), inline[2], key + ' canonical image data');
+    }
+    const valid = ext === 'png'
+      ? bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+      : ext === 'jpg' ? bytes[0] === 255 && bytes[1] === 216 && bytes.at(-2) === 255 && bytes.at(-1) === 217
+      : bytes.toString('ascii',0,4) === 'RIFF' && bytes.toString('ascii',8,12) === 'WEBP';
+    assert.ok(valid, key + ' image signature');
+  }
+  const reconstructed = Buffer.byteLength(stressHtml) - Buffer.byteLength(assetMatch[1]) + Buffer.byteLength(JSON.stringify(assets));
+  assert.ok(reconstructed > 9 * 1024 * 1024 && reconstructed < 60 * 1024 * 1024, reconstructed + ' reconstructed bytes');
 
   const shootout = byId.shootout;
   assert.equal(shootout.status, 'playable', 'SHOOTOUT 4 graduated from the coming-soon row');
