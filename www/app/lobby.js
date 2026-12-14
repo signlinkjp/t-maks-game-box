@@ -352,10 +352,11 @@ const NEWS = [
 ];
 
 function newsItemHtml(item) {
+  const body = t(`news.${item.id}.body`);
   return `<article class="news-item">
       <span class="news-item__date">${esc(item.date)}</span>
       <h3 class="news-item__title">${esc(t(`news.${item.id}.title`))}</h3>
-      <p class="news-item__body">${esc(t(`news.${item.id}.body`))}</p>
+      <p class="news-item__body">${esc(body)}</p>
     </article>`;
 }
 

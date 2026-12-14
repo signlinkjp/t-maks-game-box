@@ -1075,6 +1075,15 @@ html[data-text-size="xlarge"] .ticket__stub { width: 62px; }
   white-space: pre-line;
 }
 
+.news-card .news-item__body {
+  /* 1.4.0's announcement is a list of five bullets; the home column shows the
+     first few lines and the sheet (すべて見る) carries the whole text. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
 .news-more {
   align-self: flex-start;
   border: none;
