@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import AVFoundation
+import WebKit
 
 /* T-maks Game Box — the iOS entry point.
  *
@@ -20,7 +21,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         AppDelegate.activateAudioSession()
+        AppDelegate.clearResourceCachesAfterUpgrade()
         return true
+    }
+
+    // On a new installed build, discard resource caches only. Never touch
+    // localStorage, IndexedDB, cookies, keychain, or game progress.
+    static func clearResourceCachesAfterUpgrade() {
+        let info = Bundle.main.infoDictionary
+        let version = (info?["CFBundleShortVersionString"] as? String ?? "") + ":" + (info?["CFBundleVersion"] as? String ?? "")
+        let defaults = UserDefaults.standard
+        let key = "tgb.resourceCache.build"
+        guard defaults.string(forKey: key) != version else { return }
+        let types: Set<String> = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache]
+        WKWebsiteDataStore.default().removeData(ofTypes: types, modifiedSince: .distantPast) {
+            defaults.set(version, forKey: key)
+        }
     }
 
     static func activateAudioSession() {

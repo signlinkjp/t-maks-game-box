@@ -44,6 +44,15 @@ class MainActivity : BridgeActivity() {
 
         super.onCreate(savedInstanceState)
 
+        // Clear WebView resource cache once per installed build, never WebStorage.
+        val version = packageManager.getPackageInfo(packageName, 0)
+        val build = "${version.versionName}:${if (android.os.Build.VERSION.SDK_INT >= 28) version.longVersionCode else version.versionCode.toLong()}"
+        val prefs = getSharedPreferences("tgb_resource_cache", MODE_PRIVATE)
+        if (prefs.getString("build", null) != build) {
+            bridge.webView.clearCache(true)
+            prefs.edit().putString("build", build).apply()
+        }
+
         // The WebView never navigates the Android history, so the dispatcher is
         // the only place the back gesture can be caught before the activity ends.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {

@@ -116,3 +116,64 @@ export async function shareFonts(www,listFiles){
   }
   return {count,saved};
 }
+
+// CLEAR_ART is a JSON object of [width,height,imageURL] tuples. Only the
+// independently loaded result PNGs move; FLAGS embeds raster data inside SVG
+// and must remain untouched (image-mode SVG cannot reliably load local URLs).
+export async function extractAtlasClearArt(www){
+  const dir=join(www,'games/pento-atlas'), file=join(dir,'index.html');
+  const raw=await optional(file);
+  if(!raw)return {count:0,saved:0};
+  const html=raw.toString('utf8');
+  const match=html.match(/<script>const CLEAR_ART=(\{[^\r\n]*\});[ \t]*\r?\n<\/script>/);
+  if(!match)return {count:0,saved:0};
+  let original;
+  try{original=JSON.parse(match[1]);}catch{return {count:0,saved:0};}
+  const next=structuredClone(original), outputs=new Map();
+  let count=0;
+  for(const [code,tuple] of Object.entries(original)){
+    if(!Array.isArray(tuple)||tuple.length!==3||!Number.isFinite(tuple[0])||!Number.isFinite(tuple[1])||typeof tuple[2]!=='string')return {count:0,saved:0};
+    const m=tuple[2].match(/^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/);
+    if(!m)continue;
+    const data=Buffer.from(m[1],'base64');
+    if(data.toString('base64')!==m[1]||!validImage(data,'png'))continue;
+    const ref='assets/tgb-inline/'+hash(data)+'.png';
+    if(tuple[2].length-data.length<=ref.length)continue;
+    next[code][2]=ref;
+    outputs.set(ref,data);
+    count++;
+  }
+  if(!count)return {count:0,saved:0};
+  const replaced=html.slice(0,match.index)+match[0].replace(match[1],JSON.stringify(next))+html.slice(match.index+match[0].length);
+  let newBytes=0;
+  for(const [ref,data] of outputs){
+    const dest=join(dir,ref);
+    const existing=await optional(dest);
+    if(existing&&!existing.equals(data))throw Error('Asset collision: '+dest);
+    if(!existing)newBytes+=data.length;
+  }
+  const saved=raw.length-Buffer.byteLength(replaced)-newBytes;
+  if(saved<=0)return {count:0,saved:0};
+  for(const [ref,data] of outputs){
+    const dest=join(dir,ref);
+    await putExact(dest,data);
+    if(!(await readFile(dest)).equals(data))throw Error('Atlas asset verification failed');
+  }
+  await writeFile(file,replaced);
+  return {count,saved};
+}
+
+// Audit all media, including files that cannot yet be safely consolidated.
+// Byte-identical files are grouped by SHA-256, not their filename.
+export async function auditMedia(www,listFiles){
+  const groups=new Map();
+  for(const file of await listFiles(www)){
+    if(!/\.(mp3|ogg|wav|m4a|aac|flac|opus|png|jpe?g|webp|gif|svg|avif|woff2?|ttf|otf)$/i.test(file))continue;
+    const data=await readFile(file), key=hash(data);
+    const entry=groups.get(key)||{bytes:data.length,paths:[]};
+    entry.paths.push(relative(www,file).replaceAll('\\','/'));
+    groups.set(key,entry);
+  }
+  const duplicates=[...groups.values()].filter(x=>x.paths.length>1).sort((a,b)=>b.bytes*(b.paths.length-1)-a.bytes*(a.paths.length-1));
+  return {duplicateGroups:duplicates.length,potentialBytes:duplicates.reduce((n,x)=>n+x.bytes*(x.paths.length-1),0),duplicates};
+}
