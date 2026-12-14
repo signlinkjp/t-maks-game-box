@@ -125,7 +125,13 @@ for (const id of packed) {
       if (ref.includes('${') || ref.includes('%')) continue;
       const clean = ref.split('#')[0].split('?')[0];
       if (!clean) continue;
-      if (clean.startsWith('../../shared/')) continue; // the bridge itself
+      if (clean.startsWith('../../shared/')) {
+        const shared = resolve(dirname(file), clean);
+        if (!shared.startsWith(join(WWW, 'shared') + '/') || !existsSync(shared)) {
+          problems.push(`${id}/${rel}: missing or invalid shared asset for "${ref}"`);
+        }
+        continue;
+      }
       if (clean.startsWith('/')) {
         problems.push(`${id}/${rel}: absolute path "${ref}" would escape games/${id}/`);
         continue;
