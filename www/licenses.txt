@@ -21,6 +21,9 @@ Games in this build
   PAZSPIN!! — T-maks
   PUZZLE de BINGO!! — T-maks
   IAI!! — T-maks
+  MONBLO!! — T-maks
+  STRESS BLAST!! — T-maks
+  SHOOTOUT 4 — T-maks
 
 Each game is original work by T-maks and keeps its own notices. Further titles are added to the box as they ship.
 
@@ -34,11 +37,17 @@ Third-party software
   The web view, the native bridge and the build tooling, on both stores.
 
   Three.js (MIT License) — threejs.org
-  The 3D rendering used by FIVE PUNCH!!; its licence notice stays in the
-  game's own vendor/three.module.js.
+  The 3D rendering used by FIVE PUNCH!! and SHOOTOUT 4; its licence notice
+  stays in each game's own vendor/three.module.js.
 
   DRACO (Apache License 2.0) — github.com/google/draco
   The compressed 3D mesh decoder used by FIVE PUNCH!!.
+
+Artwork and sound used by single titles
+
+  STRESS BLAST!! uses Sci-fi Sounds by Kenney (CC0 1.0, kenney.nl) and the
+  hand scan by Artec 3D (CC BY 3.0, artec3d.com), both credited on the game's
+  own credits screen.
 
 Fonts
 

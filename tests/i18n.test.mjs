@@ -98,14 +98,59 @@ test('every ticket sentence carries its countdown token in all 12 languages', ()
 
 test('the lobby copy names the settled free lineup', () => {
   // Every shipped title plays in its normal version without paying. The hero
-  // counts what the box advertises, so a quiet arrival (PENTO DINOS in 1.3.0)
-  // plays without moving the number: it still says sixteen games, not "four
-  // free".
+  // counts what the box advertises, so a quiet arrival (PENTO DINOS) plays
+  // without moving the number: 1.4.0 says nineteen games, not "four free".
   const advertised = catalog.games
     .filter((game) => game.status === 'playable' && !game.quiet).length;
-  assert.equal(advertised, 16);
-  assert.match(tables.ja['home.heroBody'], /16本/);
-  assert.match(tables.en['home.heroBody'], /sixteen games/i);
-  assert.match(tables.ja['home.heroTitle'], /16本/);
-  assert.ok(!/17/.test(tables.ja['home.heroTitle']), 'the headline keeps the advertised count');
+  assert.equal(advertised, 19);
+  assert.match(tables.ja['home.heroBody'], /19本/);
+  assert.match(tables.en['home.heroBody'], /nineteen games/i);
+  assert.match(tables.ja['home.heroTitle'], /19本/);
+  assert.ok(!/20本|21本/.test(tables.ja['home.heroTitle']), 'the headline keeps the advertised count');
+});
+
+test('the standalone line names the count the App Store actually shows', () => {
+  // Checked one by one against App Store Connect on 2026-12-15: eighteen games
+  // are on sale on their own, and of those four carry no in-app purchase at all
+  // (PENTO BIRDS, PENTO DINOS, PUZZLE de BINGO!!, PAZSPIN!!).
+  for (const locale of catalog.locales) {
+    assert.match(tables[locale]['unlock.individualNote'], /18/, `${locale} names the eighteen`);
+  }
+  assert.match(tables.ja['unlock.individualNote'], /完全無料・広告なしが4本/);
+  assert.match(tables.en['unlock.individualNote'], /four are completely free with no ads/i);
+  // The news item for this build says the same thing in every language.
+  for (const locale of catalog.locales) {
+    assert.ok(tables[locale]['news.dec15.title'].length > 8, `${locale} news title`);
+    assert.ok(tables[locale]['news.dec15.body'].length > 80, `${locale} news body`);
+    assert.match(tables[locale]['news.dec15.body'], /MONBLO/, `${locale} names MONBLO!!`);
+    assert.match(tables[locale]['news.dec15.body'], /STRESS BLAST/, `${locale} names STRESS BLAST!!`);
+  }
+  for (const locale of catalog.locales) {
+    assert.match(tables[locale]['news.schedule.body'], /ICE WOLF/, `${locale} schedule keeps ICE WOLF next`);
+  }
+});
+
+test('the two lines the owner asked for survive in every language', async () => {
+  // His words, kept as written in Japanese (the app's own voice) and carried
+  // into the other eleven languages with the same emoji.
+  const monbloLine = 'テトリス✖️モンスターバトルの組み合わせ👾';
+  const stressLine = 'これであなたもF気分…⁉️🪐☄️👈';
+  assert.ok(tables.ja['news.dec15.body'].includes(monbloLine), 'MONBLO line in the news');
+  assert.ok(tables.ja['news.dec15.body'].includes(stressLine), 'STRESS BLAST line in the news');
+  assert.ok(tables.ja['game.monblo.desc'].includes('テトリス✖️モンスターバトル'), 'MONBLO card says what it is');
+  assert.ok(tables.ja['game.stress-blast.desc'].includes(stressLine), 'STRESS BLAST card keeps his line');
+  for (const locale of catalog.locales) {
+    assert.ok(tables[locale]['news.dec15.body'].includes('✖️'), `${locale} keeps the ✖️ hook`);
+    assert.ok(tables[locale]['news.dec15.body'].includes('👾'), `${locale} keeps the 👾 hook`);
+    assert.match(tables[locale]['news.dec15.body'], /F/, `${locale} keeps the F`);
+    assert.ok(tables[locale]['news.dec15.body'].includes('🪐'), `${locale} keeps the 🪐 hook`);
+    assert.ok(tables[locale]['news.dec15.body'].includes('☄️'), `${locale} keeps the ☄️ hook`);
+    assert.ok(tables[locale]['news.dec15.body'].includes('👈'), `${locale} keeps the 👈 hook`);
+  }
+});
+
+test('Kachi 1.0.3 upgrade is spelled out', async () => {
+  assert.ok(tables.ja['news.dec15.body'].includes('ベトナム語'), 'Vietnamese is named');
+  assert.ok(tables.ja['news.dec15.body'].includes('62'), 'the 62 lines are named');
+  assert.match(tables.ja['news.dec15.body'], /16言語/, 'the language count is named');
 });

@@ -133,12 +133,20 @@ function iconOf(game) {
 }
 
 function isNew(game) {
-  // The last two additions carry a NEW badge until the next one ships. A title
-  // marked `quiet` arrived without an announcement, so it never takes the badge.
-  if (game.quiet) return false;
-  const ordered = playableGames().filter((entry) => !entry.quiet)
-    .sort((a, b) => b.releaseOrder - a.releaseOrder);
-  return ordered.slice(0, 2).some((entry) => entry.id === game.id);
+  // Every title that arrived with the newest arrival carries a NEW badge until
+  // a later build brings in something newer. A build that adds three titles at
+  // once (1.4.0) marks all three, not just the two newest by release order; the
+  // badge follows the arrival day, which is what the player sees as "new".
+  // A title marked `quiet` arrived without an announcement, so it never takes
+  // the badge.
+  if (game.quiet || !game.addedAt) return false;
+  const arrivals = playableGames().filter((entry) => !entry.quiet && entry.addedAt);
+  if (!arrivals.length) return false;
+  const newest = arrivals.reduce(
+    (latest, entry) => (Date.parse(entry.addedAt) > Date.parse(latest) ? entry.addedAt : latest),
+    arrivals[0].addedAt
+  );
+  return Date.parse(game.addedAt) === Date.parse(newest);
 }
 
 function dailyPick() {
@@ -260,7 +268,7 @@ function renderHome() {
 
     <div class="section-head"><h2>${esc(t('home.upcomingTitle'))}</h2><span class="section-head__note">${esc(t('home.upcomingNote'))}</span></div>
     <div class="scroller">${upcomingGames().map((game) => upcomingCard(game)).join('')}</div>
-    <p class="upcoming__more">${esc(t('home.upcomingMore', { n: otherSoonCount() }))}</p>
+    ${otherSoonCount() ? `<p class="upcoming__more">${esc(t('home.upcomingMore', { n: otherSoonCount() }))}</p>` : ''}
 
     <div class="section-head"><h2>${esc(t('home.recoTitle'))}</h2></div>
     <div class="scroller">${reco.map((game) => miniCard(game)).join('')}</div>
@@ -336,6 +344,7 @@ function ticketCard() {
  */
 
 const NEWS = [
+  { id: 'dec15', date: '2026.12.15' },
   { id: 'renewals', date: '2026.12.14' },
   { id: 'iai', date: '2026.12.11' },
   { id: 'grow', date: '2026.12.11' },

@@ -2,7 +2,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.3.0",
+    "versionName": "1.4.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -68,7 +68,7 @@
       ],
       "orientation": "portrait",
       "icon": "icons/kachi.webp",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -78,9 +78,9 @@
       "announceRank": null,
       "quiet": false,
       "renewal": {
-        "boxVersion": "1.3.0",
-        "version": "1.0.2",
-        "date": "2026-12-14"
+        "boxVersion": "1.4.0",
+        "version": "1.0.3",
+        "date": "2026-12-15"
       },
       "addedAt": "2026-12-02T00:00:00+09:00",
       "freeDays": 7
@@ -200,19 +200,19 @@
         "versus",
         "3d"
       ],
-      "orientation": "portrait",
+      "orientation": "landscape",
       "icon": "icons/shootout.webp",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "tier": "box",
-      "status": "coming-soon",
+      "status": "playable",
       "online": true,
-      "releaseOrder": 8,
+      "releaseOrder": 24,
       "popularity": 86,
       "accent": "#20c997",
       "announceRank": null,
       "quiet": false,
       "renewal": null,
-      "addedAt": null,
+      "addedAt": "2026-12-15T00:00:00+09:00",
       "freeDays": 7
     },
     {
@@ -234,6 +234,48 @@
       "quiet": false,
       "renewal": null,
       "addedAt": "2026-12-13T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "monblo",
+      "title": "MONBLO!!",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/monblo.webp",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 22,
+      "popularity": 74,
+      "accent": "#155a8a",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-15T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "stress-blast",
+      "title": "STRESS BLAST!!",
+      "genre": [
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/stress-blast.webp",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 23,
+      "popularity": 70,
+      "accent": "#6b3cff",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-15T00:00:00+09:00",
       "freeDays": 7
     },
     {

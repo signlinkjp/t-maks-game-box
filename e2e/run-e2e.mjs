@@ -70,12 +70,12 @@ page.on('console', (message) => { if (message.type() === 'error') errors.push(`c
 await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 20000 });
 const lobbyState = await page.evaluate(() => window.__TGB__.state());
-check('lobby boots', lobbyState.games.length === 20, { games: lobbyState.games.length });
+check('lobby boots', lobbyState.games.length === 22, { games: lobbyState.games.length });
 const publicCatalog = await page.evaluate(() => fetch('catalog.json', { cache: 'no-cache' }).then((response) => response.json()));
 const windowFields = publicCatalog.games.map((game) => [game.id, game.freeDays, game.addedAt]);
 check('the lobby catalog carries the 7-day (one week) new-free window', publicCatalog.games.every((game) => game.freeDays === 7 && Object.prototype.hasOwnProperty.call(game, 'addedAt')), windowFields);
-check('the always-free titles are playable', freeGames.length === 8 && ['linezap', 'kachi', 'eleven', 'pento-atlas', 'pento-birds', 'pento-dinos', 'pazspin', 'puzdebi'].every((id) => freeGames.includes(id)), freeGames);
-check('seventeen titles ship in 1.3.0', playableGames.length === 17, playableGames);
+check('the always-free titles are playable', freeGames.length === 10 && ['linezap', 'kachi', 'eleven', 'pento-atlas', 'pento-birds', 'pento-dinos', 'pazspin', 'puzdebi', 'monblo', 'stress-blast'].every((id) => freeGames.includes(id)), freeGames);
+check('twenty titles ship in 1.4.0', playableGames.length === 20, playableGames);
 check('JANKeN and CODE DUEL are playable in 1.1.0', ['janken', 'code-duel'].every((id) => lobbyState.games.find((g) => g.id === id).status === 'playable'));
 check('free titles carry no time limit', lobbyState.games.filter((g) => g.tier === 'free').every((g) => g.access.kind === 'free' && g.access.canPlay));
 check('lobby language is Japanese', lobbyState.locale === 'ja', lobbyState.locale);
@@ -90,24 +90,24 @@ check('tapping a coming-soon card says it is coming', /順次追加予定/.test(
 const portrait = await overflow(page);
 check('lobby has no horizontal overflow (portrait)', portrait.overflow <= 1, portrait);
 const heroTitle = await page.locator('.hero__title').innerText();
-check('the home headline keeps the advertised sixteen', /16本/.test(heroTitle), heroTitle);
+check('the home headline keeps the advertised nineteen', /19本/.test(heroTitle), heroTitle);
 const homeCount = await page.locator('.stats .stat__value').first().innerText();
-check('the home counts sixteen titles (the quiet arrival is not advertised)', homeCount === '16', homeCount);
+check('the home counts nineteen titles (the quiet arrival is not advertised)', homeCount === '19', homeCount);
 await shot(page, 'lobby-home');
 
 await page.click('[data-tab="games"]');
 await page.waitForTimeout(250);
 const cards = await page.locator('.game-card').count();
-check('games grid lists all 20 titles', cards === 20, cards);
+check('games grid lists all 22 titles', cards === 22, cards);
 const freeBadges = await page.locator('.badge--free').count();
-check('eight free badges are shown', freeBadges === 8, freeBadges);
+check('ten free badges are shown', freeBadges === 10, freeBadges);
 const updateBadges = await page.locator('#games-grid .badge--update').allInnerTexts();
-check('the three renewed titles show their version', updateBadges.length === 3 && updateBadges.every((text) => /v1\.(1\.0|0\.2)/.test(text)), updateBadges);
+check('the renewed title shows its version', updateBadges.length === 1 && /v1\.0\.3/.test(updateBadges[0]), updateBadges);
 const dinosCard = page.locator('.game-card', { hasText: 'PENTO DINOS' });
 check('PENTO DINOS is in the grid without a NEW badge',
   (await dinosCard.count()) === 1 && (await dinosCard.locator('.badge--new').count()) === 0);
 const soonBadges = await page.locator('#games-grid .badge--soon').count();
-check('three coming-soon badges are shown', soonBadges === 3, soonBadges);
+check('two coming-soon badges are shown', soonBadges === 2, soonBadges);
 await shot(page, 'games');
 
 await page.setViewportSize({ width: 844, height: 390 });
@@ -720,11 +720,19 @@ for (const id of playableGames) {
   await page.click('#open-news');
   await page.waitForSelector('#sheet-news:not([hidden])');
   const allNews = await page.locator('#news-list .news-item').count();
-  check('the news sheet lists every announcement', allNews === 4, allNews);
+  check('the news sheet lists every announcement', allNews === 5, allNews);
   const newsText = await page.locator('#news-list').innerText();
   check('the renewal notes name the three titles with their contents',
     /PENTO BIRDS 1\.1\.0/.test(newsText) && /Kachi Kachi Catch 1\.0\.2/.test(newsText) && /PENTO VEHICLES 1\.0\.2/.test(newsText), newsText.slice(0, 200));
-  check('PENTO DINOS is not announced in the news', !/PENTO DINOS/.test(newsText));
+  const dinosAnnouncement = await page.locator('#news-list .news-item__title', { hasText: 'PENTO DINOS' }).count();
+  check('PENTO DINOS has no announcement of its own (it is only named in the free list)', dinosAnnouncement === 0, dinosAnnouncement);
+  check('the three arrivals of this build are announced',
+    /MONBLO!!/.test(newsText) && /STRESS BLAST!!/.test(newsText) && /SHOOTOUT 4/.test(newsText), newsText.slice(0, 240));
+  check('the news names how many games are completely free',
+    /完全無料・広告なしが4本/.test(newsText) && /PENTO BIRDS/.test(newsText) && /PAZSPIN!!/.test(newsText), newsText.slice(-240));
+  check('the owner\'s two lines are in the news',
+    newsText.includes('テトリス✖️モンスターバトルの組み合わせ👾') && newsText.includes('これであなたもF気分…⁉️🪐☄️👈'), newsText.slice(0, 240));
+  check('Kachi 1.0.3 and its 16 languages are announced', /Kachi Kachi Catch 1\.0\.3/.test(newsText) && /16言語/.test(newsText), newsText.slice(0, 400));
   check('the IAI!! update is announced', /IAI!!/.test(newsText));
   check('the release plan names what is still coming', /ICE WOLF/.test(newsText) && /DOROKEI/.test(newsText));
   const mailHref = await page.locator('#request-mail').getAttribute('href');

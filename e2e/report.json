@@ -1,15 +1,15 @@
 {
-  "at": "2026-12-13T21:12:49.595Z",
-  "base": "http://127.0.0.1:45259",
-  "total": 284,
-  "passed": 284,
+  "at": "2026-12-14T21:13:15.840Z",
+  "base": "http://127.0.0.1:34081",
+  "total": 318,
+  "passed": 318,
   "failed": 0,
   "results": [
     {
       "name": "lobby boots",
       "ok": true,
       "detail": {
-        "games": 20
+        "games": 22
       }
     },
     {
@@ -54,12 +54,22 @@
         [
           "shootout",
           7,
-          null
+          "2026-12-15T00:00:00+09:00"
         ],
         [
           "iai",
           7,
           "2026-12-13T00:00:00+09:00"
+        ],
+        [
+          "monblo",
+          7,
+          "2026-12-15T00:00:00+09:00"
+        ],
+        [
+          "stress-blast",
+          7,
+          "2026-12-15T00:00:00+09:00"
         ],
         [
           "pento-atlas",
@@ -125,6 +135,8 @@
         "linezap",
         "kachi",
         "eleven",
+        "monblo",
+        "stress-blast",
         "pento-atlas",
         "puzdebi",
         "pazspin",
@@ -133,7 +145,7 @@
       ]
     },
     {
-      "name": "seventeen titles ship in 1.3.0",
+      "name": "twenty titles ship in 1.4.0",
       "ok": true,
       "detail": [
         "linezap",
@@ -141,7 +153,10 @@
         "janken",
         "eleven",
         "code-duel",
+        "shootout",
         "iai",
+        "monblo",
+        "stress-blast",
         "pento-atlas",
         "pento-dogs",
         "pento-cats",
@@ -201,32 +216,30 @@
       }
     },
     {
-      "name": "the home headline keeps the advertised sixteen",
+      "name": "the home headline keeps the advertised nineteen",
       "ok": true,
-      "detail": "箱をひらけば、16本。"
+      "detail": "箱をひらけば、19本。"
     },
     {
-      "name": "the home counts sixteen titles (the quiet arrival is not advertised)",
+      "name": "the home counts nineteen titles (the quiet arrival is not advertised)",
       "ok": true,
-      "detail": "16"
+      "detail": "19"
     },
     {
-      "name": "games grid lists all 20 titles",
+      "name": "games grid lists all 22 titles",
       "ok": true,
-      "detail": 20
+      "detail": 22
     },
     {
-      "name": "eight free badges are shown",
+      "name": "ten free badges are shown",
       "ok": true,
-      "detail": 8
+      "detail": 10
     },
     {
-      "name": "the three renewed titles show their version",
+      "name": "the renewed title shows its version",
       "ok": true,
       "detail": [
-        "更新 v1.1.0",
-        "更新 v1.0.2",
-        "更新 v1.0.2"
+        "更新 v1.0.3"
       ]
     },
     {
@@ -235,9 +248,9 @@
       "detail": null
     },
     {
-      "name": "three coming-soon badges are shown",
+      "name": "two coming-soon badges are shown",
       "ok": true,
-      "detail": 3
+      "detail": 2
     },
     {
       "name": "lobby has no horizontal overflow (landscape)",
@@ -278,9 +291,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797196243821,
-        "expiresAt": 1797455443821,
-        "leftMs": 259199983
+        "usedAt": 1797282657139,
+        "expiresAt": 1797541857139,
+        "leftMs": 259199986
       }
     },
     {
@@ -303,7 +316,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199983,
+            "leftMs": 259199986,
             "reason": "ticket"
           }
         },
@@ -324,7 +337,28 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199983,
+            "leftMs": 259199986,
+            "reason": "ticket"
+          }
+        },
+        {
+          "id": "shootout",
+          "title": "SHOOTOUT 4",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/shootout.webp",
+          "genre": [
+            "versus",
+            "3d"
+          ],
+          "announceRank": null,
+          "quiet": false,
+          "renewal": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199986,
             "reason": "ticket"
           }
         },
@@ -344,7 +378,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199983,
+            "leftMs": 259199986,
             "reason": "ticket"
           }
         },
@@ -364,7 +398,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199983,
+            "leftMs": 259199986,
             "reason": "ticket"
           }
         },
@@ -384,7 +418,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199983,
+            "leftMs": 259199986,
             "reason": "ticket"
           }
         },
@@ -408,7 +442,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199983,
+            "leftMs": 259199986,
             "reason": "ticket"
           }
         },
@@ -429,7 +463,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199983,
+            "leftMs": 259199986,
             "reason": "ticket"
           }
         },
@@ -449,7 +483,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199983,
+            "leftMs": 259199986,
             "reason": "ticket"
           }
         },
@@ -470,7 +504,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199983,
+            "leftMs": 259199986,
             "reason": "ticket"
           }
         }
@@ -479,21 +513,21 @@
     {
       "name": "the card counts the remaining time",
       "ok": true,
-      "detail": "あと2日23時間"
+      "detail": "あと3日"
     },
     {
       "name": "the games grid marks the ticket PRO",
       "ok": true,
-      "detail": 10
+      "detail": 11
     },
     {
       "name": "the running ticket survives a relaunch",
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797196243821,
-        "expiresAt": 1797455443821,
-        "leftMs": 259198422
+        "usedAt": 1797282657139,
+        "expiresAt": 1797541857139,
+        "leftMs": 259198493
       }
     },
     {
@@ -528,7 +562,7 @@
     {
       "name": "the pass sheet says a title can be downloaded on its own, free",
       "ok": true,
-      "detail": "気に入ったアプリは、単体アプリとしても無料でダウンロードできます（PROは単体で買い切り・¥200〜）。"
+      "detail": "気に入ったアプリは、単体アプリとしても無料でダウンロードできます（PROは単体で買い切り・¥200〜）。いま単体で配信中の18本のうち、完全無料・広告なしが4本あります。"
     },
     {
       "name": "founding-member price is promised",
@@ -620,7 +654,7 @@
     {
       "name": "switching to English re-renders the lobby",
       "ok": true,
-      "detail": "Open the box. Sixteen games."
+      "detail": "Open the box. Nineteen games."
     },
     {
       "name": "the three promises follow the language",
@@ -725,7 +759,7 @@
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1797196282560}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1797282695685}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -764,7 +798,7 @@
     {
       "name": "linezap: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/linezap/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -840,7 +874,7 @@
     {
       "name": "kachi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/kachi/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/kachi/index.html?access=pro"
     },
     {
       "name": "kachi: box tab returns to the lobby",
@@ -877,7 +911,7 @@
     {
       "name": "janken: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1797196290226}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1797282703003}"
     },
     {
       "name": "janken: no horizontal overflow",
@@ -916,7 +950,7 @@
     {
       "name": "janken: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/janken/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/janken/index.html?access=pro"
     },
     {
       "name": "janken: box tab returns to the lobby",
@@ -992,7 +1026,7 @@
     {
       "name": "eleven: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/eleven/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/eleven/index.html?access=pro"
     },
     {
       "name": "eleven: box tab returns to the lobby",
@@ -1029,7 +1063,7 @@
     {
       "name": "code-duel: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1797196297924}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1797282709878}"
     },
     {
       "name": "code-duel: no horizontal overflow",
@@ -1068,10 +1102,81 @@
     {
       "name": "code-duel: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/code-duel/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/code-duel/index.html?access=pro"
     },
     {
       "name": "code-duel: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "shootout: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "shootout",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "shootout: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "shootout: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "shootout",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "shootout: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "shootout: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "shootout: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "shootout: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "shootout: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "shootout: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:34081/games/shootout/index.html?access=pro"
+    },
+    {
+      "name": "shootout: box tab returns to the lobby",
       "ok": true,
       "detail": null
     },
@@ -1139,10 +1244,152 @@
     {
       "name": "iai: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/iai/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/iai/index.html?access=pro"
     },
     {
       "name": "iai: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "monblo: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "monblo",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "monblo: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "monblo: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "monblo",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "monblo: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "monblo: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "monblo: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "monblo: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "monblo: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "monblo: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:34081/games/monblo/index.html?access=pro"
+    },
+    {
+      "name": "monblo: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "stress-blast: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "stress-blast",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "stress-blast: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "stress-blast: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "stress-blast",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "stress-blast: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "stress-blast: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "stress-blast: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "stress-blast: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "stress-blast: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "stress-blast: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:34081/games/stress-blast/index.html?access=pro"
+    },
+    {
+      "name": "stress-blast: box tab returns to the lobby",
       "ok": true,
       "detail": null
     },
@@ -1210,7 +1457,7 @@
     {
       "name": "pento-atlas: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/pento-atlas/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/pento-atlas/index.html?access=pro"
     },
     {
       "name": "pento-atlas: box tab returns to the lobby",
@@ -1281,7 +1528,7 @@
     {
       "name": "pento-dogs: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/pento-dogs/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/pento-dogs/index.html?access=pro"
     },
     {
       "name": "pento-dogs: box tab returns to the lobby",
@@ -1352,7 +1599,7 @@
     {
       "name": "pento-cats: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/pento-cats/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/pento-cats/index.html?access=pro"
     },
     {
       "name": "pento-cats: box tab returns to the lobby",
@@ -1428,7 +1675,7 @@
     {
       "name": "pento-vehicles: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/pento-vehicles/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/pento-vehicles/index.html?access=pro"
     },
     {
       "name": "pento-vehicles: box tab returns to the lobby",
@@ -1504,7 +1751,7 @@
     {
       "name": "tono: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/tono/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/tono/index.html?access=pro"
     },
     {
       "name": "tono: box tab returns to the lobby",
@@ -1541,7 +1788,7 @@
     {
       "name": "english-puzzle: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"owned\":true,\"checked\":1797196327245}"
+      "detail": "{\"owned\":true,\"checked\":1797282756812}"
     },
     {
       "name": "english-puzzle: no horizontal overflow",
@@ -1580,7 +1827,7 @@
     {
       "name": "english-puzzle: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/english-puzzle/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/english-puzzle/index.html?access=pro"
     },
     {
       "name": "english-puzzle: box tab returns to the lobby",
@@ -1656,7 +1903,7 @@
     {
       "name": "five-punch: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/five-punch/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/five-punch/index.html?access=pro"
     },
     {
       "name": "five-punch: box tab returns to the lobby",
@@ -1727,7 +1974,7 @@
     {
       "name": "puzdebi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/puzdebi/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/puzdebi/index.html?access=pro"
     },
     {
       "name": "puzdebi: box tab returns to the lobby",
@@ -1798,7 +2045,7 @@
     {
       "name": "pazspin: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/pazspin/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/pazspin/index.html?access=pro"
     },
     {
       "name": "pazspin: box tab returns to the lobby",
@@ -1869,7 +2116,7 @@
     {
       "name": "pento-birds: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/pento-birds/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/pento-birds/index.html?access=pro"
     },
     {
       "name": "pento-birds: box tab returns to the lobby",
@@ -1940,7 +2187,7 @@
     {
       "name": "pento-dinos: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45259/games/pento-dinos/index.html?access=pro"
+      "detail": "http://127.0.0.1:34081/games/pento-dinos/index.html?access=pro"
     },
     {
       "name": "pento-dinos: box tab returns to the lobby",
@@ -2016,7 +2263,7 @@
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1797196363632
+          "savedAt": 1797282790233
         }
       }
     },
@@ -2026,7 +2273,7 @@
       "detail": {
         "entitled": false,
         "productId": "jp.signlink.Flip10.pro",
-        "savedAt": 1797196363632
+        "savedAt": 1797282790233
       }
     },
     {
@@ -2169,7 +2416,7 @@
         "roomLocked": false,
         "cached": {
           "owned": true,
-          "at": 1797196364326
+          "at": 1797282790912
         }
       }
     },
@@ -2181,7 +2428,7 @@
         "roomLocked": true,
         "cached": {
           "owned": false,
-          "at": 1797196365433
+          "at": 1797282791989
         }
       }
     },
@@ -2205,9 +2452,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797192766807,
-        "expiresAt": 1797451966807,
-        "leftMs": 255599914
+        "usedAt": 1797279193147,
+        "expiresAt": 1797538393147,
+        "leftMs": 255599917
       }
     },
     {
@@ -2219,9 +2466,9 @@
       "name": "all five stamps are earned",
       "ok": true,
       "detail": {
-        "played": 17,
-        "launches": 17,
-        "totalMs": 2040000,
+        "played": 20,
+        "launches": 20,
+        "totalMs": 2400000,
         "stamps": 5
       }
     },
@@ -2243,17 +2490,37 @@
     {
       "name": "the news sheet lists every announcement",
       "ok": true,
-      "detail": 4
+      "detail": 5
     },
     {
       "name": "the renewal notes name the three titles with their contents",
       "ok": true,
-      "detail": "2026.12.14\n🎉 PENTO BIRDS・Kachi Kachi Catch・PENTO VEHICLES を更新しました\n\n・PENTO BIRDS 1.1.0：国鳥クイズ（日本8問・世界12問）と43か国の国鳥ガイド、新しいフクロウのアイコンを追加しました。\n・Kachi Kachi Catch 1.0.2：英語のセリフ・音声・字幕を、日本語と同じ全62本にしました。\n・PENTO "
+      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う"
     },
     {
-      "name": "PENTO DINOS is not announced in the news",
+      "name": "PENTO DINOS has no announcement of its own (it is only named in the free list)",
       "ok": true,
-      "detail": null
+      "detail": 0
+    },
+    {
+      "name": "the three arrivals of this build are announced",
+      "ok": true,
+      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う一閃。たまったストレスを数字で吹き飛ばします。完全無料・広告なし。\n・SHOOT"
+    },
+    {
+      "name": "the news names how many games are completely free",
+      "ok": true,
+      "detail": "これからも続々お届けします。長く遊べるボックスにしていく予定です！\n\n2026.12.14\n📅 これからの配信予定（めやす）\n\n・今回のアップデート：MONBLO!! / STRESS BLAST!! / SHOOTOUT 4 を追加し、Kachi Kachi Catch を 1.0.3（16言語）に更新しました🎉\n・次回：ICE WOLF\n・さらに順次追加：DOROKEI ほか\n※開発の進み具合によって、予定より早くお届けしたり、順番が入れ替わったりすることがあります。"
+    },
+    {
+      "name": "the owner's two lines are in the news",
+      "ok": true,
+      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う一閃。たまったストレスを数字で吹き飛ばします。完全無料・広告なし。\n・SHOOT"
+    },
+    {
+      "name": "Kachi 1.0.3 and its 16 languages are announced",
+      "ok": true,
+      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う一閃。たまったストレスを数字で吹き飛ばします。完全無料・広告なし。\n・SHOOTOUT 4：4択の読み合い、IPKSFワールドPK選手権。CPU戦と通信対戦が遊べます。\n・Kachi Kachi Catch 1.0.3：ウサギローとポコ丸の掛け合い62本をベトナム語の専用音声で収録し、タイ語・フィリピン語・マレー語の表示も追加。表示言語が12言語から16言語になりました。\n箱の19本は、単体アプリ"
     },
     {
       "name": "the IAI!! update is announced",
@@ -2268,7 +2535,7 @@
     {
       "name": "the request box opens a mail draft to the unified address",
       "ok": true,
-      "detail": "mailto:t.maks.ts@gmail.com?subject=T-maks%20Game%20Box%20%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88&body=%E3%80%8C%E3%81%93%E3%82%93%E3%81%AA%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%92%E9%81%8A%E3%82%93%E3%81%A7%E3%81%BF%E3%81%9F%E3%81%84%E3%80%8D%E3%80%8C%E3%81%93%E3%81%93%E3%82%92%E3%81%93%E3%81%86%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%80%8D%E3%81%A8%E3%81%84%E3%81%A3%E3%81%9F%E3%81%8A%E5%A3%B0%E3%80%81%E3%81%9C%E3%81%B2%E8%81%9E%E3%81%8B%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%81%E3%81%BF%E3%81%AA%E3%81%95%E3%82%93%E3%81%AE%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A2%E3%81%8C%E6%AC%A1%E3%81%AE%E6%96%B0%E4%BD%9C%E3%82%84%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88%E3%81%AE%E5%8E%9F%E5%8B%95%E5%8A%9B%E3%81%AB%E3%81%AA%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%0A%0A%E2%80%94%20T-maks%20Game%20Box%201.3.0"
+      "detail": "mailto:t.maks.ts@gmail.com?subject=T-maks%20Game%20Box%20%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88&body=%E3%80%8C%E3%81%93%E3%82%93%E3%81%AA%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%92%E9%81%8A%E3%82%93%E3%81%A7%E3%81%BF%E3%81%9F%E3%81%84%E3%80%8D%E3%80%8C%E3%81%93%E3%81%93%E3%82%92%E3%81%93%E3%81%86%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%80%8D%E3%81%A8%E3%81%84%E3%81%A3%E3%81%9F%E3%81%8A%E5%A3%B0%E3%80%81%E3%81%9C%E3%81%B2%E8%81%9E%E3%81%8B%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%81%E3%81%BF%E3%81%AA%E3%81%95%E3%82%93%E3%81%AE%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A2%E3%81%8C%E6%AC%A1%E3%81%AE%E6%96%B0%E4%BD%9C%E3%82%84%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88%E3%81%AE%E5%8E%9F%E5%8B%95%E5%8A%9B%E3%81%AB%E3%81%AA%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%0A%0A%E2%80%94%20T-maks%20Game%20Box%201.4.0"
     },
     {
       "name": "the reward ticket shows as unused",
@@ -2276,13 +2543,13 @@
       "detail": "unused"
     },
     {
-      "name": "before the reward iai rides its new-title window",
+      "name": "before the reward shootout rides its new-title window",
       "ok": true,
       "detail": {
         "kind": "newpro",
         "canPlay": true,
         "pro": true,
-        "leftMs": 150431958,
+        "leftMs": 236805659,
         "reason": "new"
       }
     },
@@ -2296,9 +2563,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797196368766,
-        "expiresAt": 1797455568766,
-        "leftMs": 259199579
+        "usedAt": 1797282795082,
+        "expiresAt": 1797541995082,
+        "leftMs": 259199580
       }
     },
     {

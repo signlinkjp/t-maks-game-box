@@ -73,7 +73,7 @@ test('the lobby files the app needs at runtime are present', async () => {
     assert.ok(existsSync(join(WWW, file)), `www/${file}`);
   }
   const published = JSON.parse(await readFile(join(WWW, 'catalog.json'), 'utf8'));
-  assert.equal(published.games.length, 20);
+  assert.equal(published.games.length, 22);
   for (const game of published.games) {
     assert.ok(game.status, 'the lobby needs the packing status');
     assert.ok(!game.proSeed, 'PRO seeds must not leak into the public catalog');
@@ -92,7 +92,9 @@ test('the source game repositories were not modified', async (t) => {
     for (let i = 0; i < 4; i += 1) {
       if (existsSync(join(dir, '.git'))) {
         if (!repos.has(dir)) repos.set(dir, new Set());
-        repos.get(dir).add(relative(dir, resolve(WORKSPACE, game.source.localPath)));
+        // A source folder that is the repository root itself ('') would be an
+        // empty pathspec, which git refuses; '.' says the same thing.
+        repos.get(dir).add(relative(dir, resolve(WORKSPACE, game.source.localPath)) || '.');
         break;
       }
       dir = dirname(dir);

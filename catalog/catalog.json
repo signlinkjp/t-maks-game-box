@@ -3,7 +3,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.3.0",
+    "versionName": "1.4.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -117,7 +117,7 @@
       "entry": "index.html",
       "icon": "icons/kachi.webp",
       "iconSource": "work/kachi-kachi-catch/www/assets/kachi-appicon-1024.png",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -175,9 +175,9 @@
         "path": "www"
       },
       "renewal": {
-        "boxVersion": "1.3.0",
-        "version": "1.0.2",
-        "date": "2026-12-14"
+        "boxVersion": "1.4.0",
+        "version": "1.0.3",
+        "date": "2026-12-15"
       }
     },
     {
@@ -457,18 +457,18 @@
         "versus",
         "3d"
       ],
-      "orientation": "portrait",
+      "orientation": "landscape",
       "entry": "index.html",
       "icon": "icons/shootout.webp",
-      "iconSource": "work/shootout4/www/assets/icon-1024.png",
-      "version": "1.0.0",
+      "iconSource": "work/shootout4/assets/icon-1024.png",
+      "version": "1.0.2",
       "tier": "box",
-      "status": "coming-soon",
+      "status": "playable",
       "online": true,
-      "releaseOrder": 8,
+      "releaseOrder": 24,
       "popularity": 86,
       "accent": "#20c997",
-      "addedAt": null,
+      "addedAt": "2026-12-15T00:00:00+09:00",
       "freeDays": 7,
       "storagePrefixes": [
         "shootout4."
@@ -476,8 +476,63 @@
       "source": {
         "localPath": "work/shootout4/www",
         "repo": "signlinkjp/shootout4-game",
-        "path": "www"
-      }
+        "path": "www",
+        "commit": "4099dc1",
+        "note": "The 1.0.2 / Build 18 tree, made into www by tools/make-www.mjs. PRO is read from the StoreKit plugin, which the box answers with its own access."
+      },
+      "proSeed": [
+        {
+          "type": "localStorage-json",
+          "key": "shootout4.pro.v1",
+          "value": {
+            "entitled": true,
+            "productId": "jp.signlink.Shootout4.pro"
+          }
+        }
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "shootout4.settings.v1",
+          "path": "language",
+          "valueMap": {
+            "hi": "en"
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "shootout4.settings.v1",
+          "path": "sound"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "shootout4.settings.v1",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "shootout4.settings.v1",
+          "path": "vibrate"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "shootout4.settings.v1",
+          "path": "size",
+          "valueMap": {
+            "standard": "standard",
+            "large": "large",
+            "xlarge": "extra"
+          }
+        }
+      },
+      "patches": [
+        {
+          "file": "styles.css",
+          "find": "  padding: 10px 12px 8px;\n  min-height: 52px;",
+          "replace": "  padding: 34px 12px 8px;\n  min-height: 52px;",
+          "why": "Every SHOOTOUT screen (settings, locker, IPKSF membership) puts its title at the top next to the back button, and the box tab hangs from the top centre right over that title. 24px more top padding keeps the title clear of the tab; the screens are scrollable, so nothing is pushed off."
+        }
+      ]
     },
     {
       "id": "iai",
@@ -561,6 +616,163 @@
           "why": "The box's lobby tab hangs from the top centre, which is where IAI!! keeps the round number and its three small buttons in battle; 10px of headroom lets the tab sit above them instead of on the round label. The title screen keeps nothing there, so only the battle HUD changes, and only inside the box."
         }
       ]
+    },
+    {
+      "id": "monblo",
+      "title": "MONBLO!!",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/monblo.webp",
+      "iconSource": "work/monblo-d10/MONBLO-No001-D10/official-source/assets/icon/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 22,
+      "popularity": 74,
+      "accent": "#155a8a",
+      "addedAt": "2026-12-15T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "monblo."
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "monblo.no001c.settings",
+          "path": "lang",
+          "valueMap": {
+            "ko": "en",
+            "zh-Hans": "en",
+            "zh-Hant": "en",
+            "es": "en",
+            "fr": "en",
+            "de": "en",
+            "pt": "en",
+            "it": "en",
+            "hi": "en",
+            "id": "en"
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "monblo.no001c.settings",
+          "path": "se"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "monblo.no001c.settings",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "monblo.no001c.settings",
+          "path": "vibrate"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "monblo.no001c.settings",
+          "path": "font",
+          "valueMap": {
+            "standard": "s",
+            "large": "l",
+            "xlarge": "xl"
+          }
+        }
+      },
+      "source": {
+        "localPath": "work/monblo-d10/box-build",
+        "file": "dist/MONBLO.html",
+        "repo": "signlinkjp/monblo-game-",
+        "path": ".",
+        "commit": "feb8ade",
+        "note": "No.001-D10 (free single mode, the Pro screen and every purchase path removed). Rebuilt here with build.js from the same source minus assets/se and assets/se-map.json — those 33 MP3s are not licensed for release yet, so the box carries the generated (synthesised) SE only, exactly like the D10 TestFlight build."
+      },
+      "patches": [
+        {
+          "find": ".gameScreen .topbar{min-height:38px}",
+          "replace": ".gameScreen .topbar{min-height:38px;padding-top:28px}",
+          "why": "The box tab (the way back to the lobby) hangs from the top centre of every game screen, and MONBLO keeps its brand mark exactly there in battle. 28px of headroom puts the tab above the mark instead of on it; the board keeps its full width and only the header row gets taller."
+        }
+      ]
+    },
+    {
+      "id": "stress-blast",
+      "title": "STRESS BLAST!!",
+      "genre": [
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "entry": "index.html",
+      "icon": "icons/stress-blast.webp",
+      "iconSource": "work/stress-blast/d81/assets/icon-1024.png",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 23,
+      "popularity": 70,
+      "accent": "#6b3cff",
+      "addedAt": "2026-12-15T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "stress-blast-v1"
+      ],
+      "settingsMap": {
+        "language": {
+          "type": "localStorage-json",
+          "key": "stress-blast-v1",
+          "path": "lang",
+          "valueMap": {
+            "ko": "en",
+            "zh-Hans": "en",
+            "zh-Hant": "en",
+            "es": "en",
+            "fr": "en",
+            "de": "en",
+            "pt": "en",
+            "it": "en",
+            "hi": "en",
+            "id": "en"
+          }
+        },
+        "sound": {
+          "type": "localStorage-json",
+          "key": "stress-blast-v1",
+          "path": "sound"
+        },
+        "bgm": {
+          "type": "localStorage-json",
+          "key": "stress-blast-v1",
+          "path": "bgm"
+        },
+        "vibration": {
+          "type": "localStorage-json",
+          "key": "stress-blast-v1",
+          "path": "vibration"
+        },
+        "textSize": {
+          "type": "localStorage-json",
+          "key": "stress-blast-v1",
+          "path": "fontsize",
+          "valueMap": {
+            "standard": "normal",
+            "large": "large",
+            "xlarge": "xlarge"
+          }
+        }
+      },
+      "source": {
+        "localPath": "work/stress-blast/d81",
+        "file": "index.html",
+        "repo": "signlinkjp/signlinkjp-stress-blast-game",
+        "path": ".",
+        "commit": "524c54f",
+        "note": "D8.1 (real-photo hands, starfield beam icon, the HUD hides while charging), already on TestFlight as Build 106. The whole game is one self-contained HTML file (no fetch, no external asset)."
+      }
     },
     {
       "id": "pento-atlas",

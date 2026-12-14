@@ -21,12 +21,12 @@ test('app identity is the settled one', () => {
   assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
 });
 
-test('the catalog carries every title (17 playable, 16 advertised, 3 announced) with unique ids', () => {
-  assert.equal(catalog.games.length, 20);
-  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 17);
-  // PENTO DINOS is playable but quiet, so the box advertises sixteen.
-  assert.equal(catalog.games.filter((game) => game.status === 'playable' && !game.quiet).length, 16);
-  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 3);
+test('the catalog carries every title (20 playable, 19 advertised, 2 announced) with unique ids', () => {
+  assert.equal(catalog.games.length, 22);
+  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 20);
+  // PENTO DINOS is playable but quiet, so the box advertises nineteen.
+  assert.equal(catalog.games.filter((game) => game.status === 'playable' && !game.quiet).length, 19);
+  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 2);
   const ids = catalog.games.map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const game of catalog.games) {
@@ -40,10 +40,11 @@ test('the catalog carries every title (17 playable, 16 advertised, 3 announced) 
 
 test('the always-free titles are the ones sold without a PRO unlock', () => {
   // Free tier = the whole game is open in the box with no pass. PENTO ATLAS is
-  // kept here as a founding gift; PENTO BIRDS, PAZSPIN!! and PUZZLE de BINGO!!
-  // ship with no in-app purchase at all, so nothing is held back in the box.
+  // kept here as a founding gift; PENTO BIRDS, PAZSPIN!!, PUZZLE de BINGO!!,
+  // MONBLO!! and STRESS BLAST!! ship with no in-app purchase at all, so nothing
+  // is held back in the box.
   const free = catalog.games.filter((game) => game.tier === 'free').map((game) => game.id).sort();
-  assert.deepEqual(free, ['eleven', 'kachi', 'linezap', 'pazspin', 'pento-atlas', 'pento-birds', 'pento-dinos', 'puzdebi']);
+  assert.deepEqual(free, ['eleven', 'kachi', 'linezap', 'monblo', 'pazspin', 'pento-atlas', 'pento-birds', 'pento-dinos', 'puzdebi', 'stress-blast']);
   for (const game of catalog.games.filter((g) => g.tier === 'free')) {
     assert.equal(game.status, 'playable', `${game.id} must be playable`);
   }
@@ -142,7 +143,7 @@ test('the four titles added in 1.1.0 carry their own PRO and settings formats', 
   assert.equal(five.settingsMap.textSize.valueMap.standard, 'std');
   assert.match(five.source.localPath, /five-punch-b116/, 'the PRO build is what ships in the box');
 
-  for (const id of ['ice-wolf', 'dorokei', 'shootout']) {
+  for (const id of ['ice-wolf', 'dorokei']) {
     assert.equal(byId[id].status, 'coming-soon', `${id} is announced only`);
     assert.equal(byId[id].addedAt, null, `${id} is not in the box yet`);
   }
@@ -194,7 +195,7 @@ test('every packed copy with patches says why it needs one', () => {
 test('1.3.0 syncs each title to the build that shipped', () => {
   const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
   const expected = {
-    kachi: { version: '1.0.2', status: 'playable' },
+    kachi: { version: '1.0.3', status: 'playable' },
     'pento-dogs': { version: '1.0.2', status: 'playable' },
     'pento-cats': { version: '1.0.2', status: 'playable' },
     'pento-birds': { version: '1.1.0', status: 'playable' },
@@ -250,18 +251,81 @@ test('PENTO DINOS joins the box quietly, playable but never announced', () => {
   assert.ok(!ordered.slice(0, 4).some((game) => game.id === 'pento-dinos'));
 });
 
-test('the three renewed titles carry the version now on the App Store', () => {
+test('the renewed title carries the version now on the App Store', () => {
   const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
   assert.equal(byId['pento-birds'].version, '1.1.0');
-  assert.equal(byId.kachi.version, '1.0.2');
+  assert.equal(byId.kachi.version, '1.0.3');
   assert.equal(byId['pento-vehicles'].version, '1.0.2');
-  for (const id of ['pento-birds', 'kachi', 'pento-vehicles']) {
-    const renewal = byId[id].renewal;
-    assert.ok(renewal, `${id} needs its renewal note`);
-    assert.equal(renewal.version, byId[id].version, `${id} renewal version`);
-    assert.equal(renewal.boxVersion, catalog.app.versionName, `${id} belongs to this box build`);
+  // Only Kachi Kachi Catch is renewed in 1.4.0, so only it wears the version
+  // badge; the 1.3.0 renewals keep their note as history.
+  const renewal = byId.kachi.renewal;
+  assert.equal(renewal.version, byId.kachi.version, 'kachi renewal version');
+  assert.equal(renewal.boxVersion, catalog.app.versionName, 'kachi belongs to this box build');
+  for (const id of ['pento-birds', 'pento-vehicles']) {
+    assert.ok(byId[id].renewal, `${id} keeps its renewal note`);
+    assert.equal(byId[id].renewal.version, byId[id].version, `${id} renewal version`);
+    assert.equal(byId[id].renewal.boxVersion, '1.3.0', `${id} belongs to the previous box build`);
   }
-  // Nothing else is marked as renewed in this build.
   const renewed = catalog.games.filter((game) => game.renewal).map((game) => game.id).sort();
   assert.deepEqual(renewed, ['kachi', 'pento-birds', 'pento-vehicles']);
+});
+
+test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', async () => {
+  const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
+
+  const monblo = byId.monblo;
+  assert.equal(monblo.title, 'MONBLO!!');
+  assert.equal(monblo.status, 'playable');
+  assert.equal(monblo.tier, 'free', 'D10 removed every purchase, so the box holds nothing back');
+  assert.equal(monblo.source.file, 'dist/MONBLO.html', 'the single-file build is what ships');
+  assert.match(monblo.source.note, /se-map\.json/, 'the catalog says why the MP3s are left out');
+  assert.equal(monblo.proSeed, undefined, 'there is no PRO to seed');
+  // The only touch is the box tab's clearance over MONBLO's brand mark; the
+  // game's own code and layout are untouched.
+  assert.equal(monblo.patches.length, 1, 'one audited patch');
+  assert.match(monblo.patches[0].find, /gameScreen \.topbar/);
+  assert.match(monblo.patches[0].replace, /padding-top:28px/);
+  assert.ok(monblo.patches[0].why);
+  assert.equal(monblo.settingsMap.textSize.valueMap.xlarge, 'xl');
+  // The public repository gets the generated-SE build only: no MP3 anywhere.
+  const monbloHtml = await readFile(join(ROOT, 'www/games/monblo/index.html'), 'utf8');
+  assert.ok(!/\.mp3/.test(monbloHtml), 'the packed MONBLO carries no MP3 sample');
+  assert.ok(!/window\.MONBLO_SE\s*=/.test(monbloHtml), 'no sample map is inlined');
+  assert.match(monbloHtml, /viewport-fit=cover/);
+
+  const stress = byId['stress-blast'];
+  assert.equal(stress.title, 'STRESS BLAST!!');
+  assert.equal(stress.status, 'playable');
+  assert.equal(stress.tier, 'free', 'STRESS BLAST has no in-app purchase at all');
+  assert.equal(stress.source.file, 'index.html', 'the game is one self-contained HTML file');
+  assert.equal(stress.settingsMap.textSize.valueMap.xlarge, 'xlarge');
+  const stressInfo = await stat(join(ROOT, 'www/games/stress-blast/index.html'));
+  assert.ok(stressInfo.size > 9 * 1024 * 1024 && stressInfo.size < 60 * 1024 * 1024, `${stressInfo.size} bytes`);
+
+  const shootout = byId.shootout;
+  assert.equal(shootout.status, 'playable', 'SHOOTOUT 4 graduated from the coming-soon row');
+  assert.equal(shootout.tier, 'box', 'IPKSF membership is the title\'s PRO');
+  assert.equal(shootout.orientation, 'landscape');
+  assert.equal(shootout.online, true);
+  assert.equal(shootout.version, '1.0.2', 'the build now on the App Store');
+  assert.equal(shootout.proSeed[0].key, 'shootout4.pro.v1');
+  assert.equal(shootout.proSeed[0].value.productId, 'jp.signlink.Shootout4.pro');
+  assert.equal(shootout.settingsMap.textSize.valueMap.xlarge, 'extra');
+  assert.equal(shootout.settingsMap.language.valueMap.hi, 'en');
+  assert.equal(shootout.announceRank, undefined, 'it is no longer announced only');
+  assert.equal(shootout.patches.length, 1, 'the tab clearance over its screen titles');
+  assert.equal(shootout.patches[0].file, 'styles.css');
+  assert.match(shootout.patches[0].replace, /padding: 34px 12px 8px/);
+
+  // The three arrivals are the newest titles, so the home row and NEW badges
+  // pick them up (the two newest carry the badge by design).
+  for (const id of ['monblo', 'stress-blast', 'shootout']) {
+    assert.match(byId[id].addedAt, /^2026-12-15/, `${id} arrived with this box build`);
+  }
+  const ordered = catalog.games
+    .filter((game) => game.status === 'playable' && !game.quiet)
+    .sort((a, b) => b.releaseOrder - a.releaseOrder)
+    .slice(0, 2)
+    .map((game) => game.id);
+  assert.deepEqual(ordered, ['shootout', 'stress-blast']);
 });
