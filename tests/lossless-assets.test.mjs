@@ -22,7 +22,7 @@ async function list(dir){
 }
 test('audited images retain exact original bytes and audio/mesh/other code',async t=>{
   const www=await fixture(t);
-  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8X8AAAAASUVORK5CYII=','base64');
+  const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),Buffer.alloc(1024,42)]); // opaque signature-valid fixture; bytes must survive exactly
   const assets={earth:'data:image/png;base64,'+png.toString('base64'),audio:{a:'AAAA'},handMesh:[{v:'AAAA',i:'AA==',count:1}],icons:{'180':'data:image/png;base64,'+png.toString('base64')}};
   const p='games/stress-blast/index.html';
   const suffix='\nconst earth=C_ASSETS.earth;\n';
