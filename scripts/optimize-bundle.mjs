@@ -73,7 +73,7 @@ const LIBS = {
   'pento-vehicles':'assets/vendor/three.min.js'
 };
 const textExt = new Set(['.html','.htm','.js','.mjs','.css','.json','.svg','.txt','.md']);
-const sharedRef = '../../shared/vendor/three-r128-compatible.min.js';
+const sharedRef = '../../shared/vendor/three-pento.min.js';
 async function maybeRead(path) {
   try { return await readFile(path); }
   catch (e) { if(e.code==='ENOENT') return null; throw e; }
@@ -83,7 +83,7 @@ async function maybeRead(path) {
 // are discovered. No ES modules, fonts, dynamic asset paths or saves touched.
 async function dedupClassic(www) {
   const edits=[];
-  const shared = join(www,'shared/vendor/three-r128-compatible.min.js');
+  const shared = join(www,'shared/vendor/three-pento.min.js');
   let original = await maybeRead(shared);
   for (const [id,ref] of Object.entries(LIBS)) {
     const dir=join(www,'games',id);
