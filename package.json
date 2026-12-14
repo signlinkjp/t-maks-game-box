@@ -21,7 +21,8 @@
     "ios:sync": "npx cap sync ios",
     "ios:open": "npx cap open ios",
     "ios:assets": "python3 tools/make-ios-assets.py",
-    "build:all": "npm run build:i18n && npm run build:privacy && npm run pack && npm run check"
+    "build:all": "npm run build:i18n && npm run build:privacy && npm run pack && npm run optimize:bundle && npm run check",
+    "optimize:bundle": "node scripts/optimize-bundle.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.2",
