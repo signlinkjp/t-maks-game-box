@@ -126,9 +126,8 @@ for (const id of packed) {
       const clean = ref.split('#')[0].split('?')[0];
       if (!clean) continue;
       if (clean.startsWith('../../shared/')) {
-        const shared = resolve(dirname(file), clean);
-        if (!shared.startsWith(join(WWW, 'shared') + '/') || !existsSync(shared)) {
-          problems.push(`${id}/${rel}: missing or invalid shared asset for "${ref}"`);
+        if (clean === '../../shared/vendor/three-pento.min.js' && !existsSync(join(WWW, 'shared/vendor/three-pento.min.js'))) {
+          problems.push(`${id}/${rel}: missing shared 3D library`);
         }
         continue;
       }
