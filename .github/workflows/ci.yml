@@ -1,7 +1,7 @@
 # T-maks Game Box — continuous checks
 #
-# Manual only (Actions → CI → Run workflow): no commit starts a build, so a
-# fix-in-progress never costs a red run. Run it before a store build. The chain:
+# Manual by default; No.002-C2 also allows a deliberate CI-file push on the
+# isolated validation branch. Normal source commits never start a run.
 #   build the translations and the privacy page → pack the games → verify the
 #   packed output → unit tests → browser end-to-end (lobby + four games + bridge
 #   rules) → iOS WebView emulation (StoreKit offers + safe area)
@@ -12,8 +12,14 @@
 name: CI
 
 on:
-  # Manual only: one build per signal, not one per commit.
   workflow_dispatch:
+  push:
+    branches: [perf/no002c-release-validation]
+    paths: ['.github/workflows/ci.yml']
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   web:
