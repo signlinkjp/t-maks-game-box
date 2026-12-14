@@ -126,8 +126,8 @@ for (const id of packed) {
       const clean = ref.split('#')[0].split('?')[0];
       if (!clean) continue;
       if (clean.startsWith('../../shared/')) {
-        if (clean === '../../shared/vendor/three-pento.min.js' && !existsSync(join(WWW, 'shared/vendor/three-pento.min.js'))) {
-          problems.push(`${id}/${rel}: missing shared 3D library`);
+        if ((clean === '../../shared/vendor/three-pento.min.js' || clean.startsWith('../../shared/fonts/')) && !existsSync(resolve(dirname(file), clean))) {
+          problems.push(`${id}/${rel}: missing shared runtime asset`);
         }
         continue;
       }
