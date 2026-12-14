@@ -221,11 +221,11 @@ test('1.3.0 syncs each title to the build that shipped', () => {
   }
 });
 
-test('PENTO ATLAS packs the 0.27 single-file build with audited patches', () => {
+test('PENTO ATLAS packs the 1.0.1 single-file build with audited patches', () => {
   const pento = catalog.games.find((game) => game.id === 'pento-atlas');
-  assert.equal(pento.version, '0.27.0');
-  assert.match(pento.source.localPath, /pento-atlas-v027/);
-  assert.equal(pento.source.file, 'PENTO-ATLAS-v0.27.0.html');
+  assert.equal(pento.version, '1.0.1', 'the build now on the App Store');
+  assert.match(pento.source.localPath, /pento-atlas-v029/);
+  assert.equal(pento.source.file, 'PENTO-ATLAS-v0.29.0.html');
   assert.ok(Array.isArray(pento.patches) && pento.patches.length >= 4, 'patches are declared in the catalog');
   for (const patch of pento.patches) {
     assert.ok(patch.why, 'every patch says why');
@@ -258,16 +258,18 @@ test('the renewed title carries the version now on the App Store', () => {
   assert.equal(byId['pento-vehicles'].version, '1.0.2');
   // Only Kachi Kachi Catch is renewed in 1.4.0, so only it wears the version
   // badge; the 1.3.0 renewals keep their note as history.
-  const renewal = byId.kachi.renewal;
-  assert.equal(renewal.version, byId.kachi.version, 'kachi renewal version');
-  assert.equal(renewal.boxVersion, catalog.app.versionName, 'kachi belongs to this box build');
+  for (const id of ['kachi', 'pento-atlas']) {
+    const renewal = byId[id].renewal;
+    assert.equal(renewal.version, byId[id].version, `${id} renewal version`);
+    assert.equal(renewal.boxVersion, catalog.app.versionName, `${id} belongs to this box build`);
+  }
   for (const id of ['pento-birds', 'pento-vehicles']) {
     assert.ok(byId[id].renewal, `${id} keeps its renewal note`);
     assert.equal(byId[id].renewal.version, byId[id].version, `${id} renewal version`);
     assert.equal(byId[id].renewal.boxVersion, '1.3.0', `${id} belongs to the previous box build`);
   }
   const renewed = catalog.games.filter((game) => game.renewal).map((game) => game.id).sort();
-  assert.deepEqual(renewed, ['kachi', 'pento-birds', 'pento-vehicles']);
+  assert.deepEqual(renewed, ['kachi', 'pento-atlas', 'pento-birds', 'pento-vehicles']);
 });
 
 test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', async () => {

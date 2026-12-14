@@ -784,7 +784,7 @@
       "entry": "index.html",
       "icon": "icons/pento-atlas.webp",
       "iconSource": "work/pento-atlas/ios/PentoAtlas/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
-      "version": "0.27.0",
+      "version": "1.0.1",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -829,10 +829,16 @@
         }
       ],
       "source": {
-        "localPath": "work/pento-atlas-v027/PENTO-ATLAS-v0.27.0",
-        "file": "PENTO-ATLAS-v0.27.0.html",
+        "localPath": "work/pento-atlas-v029",
+        "file": "PENTO-ATLAS-v0.29.0.html",
         "repo": "signlinkjp/pento-atlas-game",
-        "path": "."
+        "path": ".",
+        "note": "v0.29.0 is the 1.0.1 that shipped on 12-11 (195 countries, beginner clear opens the next thirty, paged country lists). Same six audited patches as the 0.27 pack."
+      },
+      "renewal": {
+        "boxVersion": "1.4.0",
+        "version": "1.0.1",
+        "date": "2026-12-15"
       }
     },
     {

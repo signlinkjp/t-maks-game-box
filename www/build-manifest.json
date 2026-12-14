@@ -87,7 +87,7 @@
     "pento-atlas": {
       "id": "pento-atlas",
       "title": "PENTO ATLAS",
-      "version": "0.27.0",
+      "version": "1.0.1",
       "tier": "free",
       "status": "playable",
       "orientation": "portrait",
@@ -99,12 +99,12 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 15714429,
+      "bytes": 13931294,
       "webpConverted": 0,
       "storeArtRemoved": 0,
       "patchesApplied": 6,
-      "sha256": "a740e68ad237295c",
-      "builtAt": "2026-12-08T11:17:06.590Z"
+      "sha256": "fc8f98294033b7ee",
+      "builtAt": "2026-12-14T21:25:10.446Z"
     },
     "pento-vehicles": {
       "id": "pento-vehicles",
@@ -459,7 +459,7 @@
       "builtAt": "2026-12-14T21:09:01.400Z"
     }
   },
-  "generatedAt": "2026-12-14T21:09:01.401Z",
-  "totalBytes": 134161794,
+  "generatedAt": "2026-12-14T21:25:10.468Z",
+  "totalBytes": 132378659,
   "totalFiles": 2307
 }

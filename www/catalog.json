@@ -286,7 +286,7 @@
       ],
       "orientation": "portrait",
       "icon": "icons/pento-atlas.webp",
-      "version": "0.27.0",
+      "version": "1.0.1",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -295,7 +295,11 @@
       "accent": "#4b8f8c",
       "announceRank": null,
       "quiet": false,
-      "renewal": null,
+      "renewal": {
+        "boxVersion": "1.4.0",
+        "version": "1.0.1",
+        "date": "2026-12-15"
+      },
       "addedAt": "2026-12-02T00:00:00+09:00",
       "freeDays": 7
     },

@@ -2,7 +2,7 @@
 window.__TGB_GAME__ = {
   "id": "pento-atlas",
   "title": "PENTO ATLAS",
-  "version": "0.27.0",
+  "version": "1.0.1",
   "orientation": "portrait",
   "tier": "free",
   "online": false,

@@ -102,7 +102,7 @@ check('games grid lists all 22 titles', cards === 22, cards);
 const freeBadges = await page.locator('.badge--free').count();
 check('ten free badges are shown', freeBadges === 10, freeBadges);
 const updateBadges = await page.locator('#games-grid .badge--update').allInnerTexts();
-check('the renewed title shows its version', updateBadges.length === 1 && /v1\.0\.3/.test(updateBadges[0]), updateBadges);
+check('the renewed titles show their version', updateBadges.length === 2 && /Kachi|v1\.0\.3/.test(updateBadges.join(' ')) && /ATLAS|v1\.0\.1/.test(updateBadges.join(' ')), updateBadges);
 const dinosCard = page.locator('.game-card', { hasText: 'PENTO DINOS' });
 check('PENTO DINOS is in the grid without a NEW badge',
   (await dinosCard.count()) === 1 && (await dinosCard.locator('.badge--new').count()) === 0);

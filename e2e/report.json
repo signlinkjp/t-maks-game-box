@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-14T21:22:05.279Z",
-  "base": "http://127.0.0.1:45213",
+  "at": "2026-12-14T21:28:40.265Z",
+  "base": "http://127.0.0.1:42265",
   "total": 318,
   "passed": 318,
   "failed": 0,
@@ -236,9 +236,10 @@
       "detail": 10
     },
     {
-      "name": "the renewed title shows its version",
+      "name": "the renewed titles show their version",
       "ok": true,
       "detail": [
+        "更新 v1.0.1",
         "更新 v1.0.3"
       ]
     },
@@ -291,9 +292,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797283185850,
-        "expiresAt": 1797542385850,
-        "leftMs": 259199987
+        "usedAt": 1797283577856,
+        "expiresAt": 1797542777856,
+        "leftMs": 259199975
       }
     },
     {
@@ -316,7 +317,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         },
@@ -337,7 +338,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         },
@@ -358,7 +359,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         },
@@ -378,7 +379,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         },
@@ -398,7 +399,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         },
@@ -418,7 +419,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         },
@@ -442,7 +443,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         },
@@ -463,7 +464,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         },
@@ -483,7 +484,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         },
@@ -504,7 +505,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199987,
+            "leftMs": 259199975,
             "reason": "ticket"
           }
         }
@@ -525,9 +526,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797283185850,
-        "expiresAt": 1797542385850,
-        "leftMs": 259198548
+        "usedAt": 1797283577856,
+        "expiresAt": 1797542777856,
+        "leftMs": 259198227
       }
     },
     {
@@ -759,7 +760,7 @@
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1797283224208}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1797283616849}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -798,7 +799,7 @@
     {
       "name": "linezap: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/linezap/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -874,7 +875,7 @@
     {
       "name": "kachi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/kachi/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/kachi/index.html?access=pro"
     },
     {
       "name": "kachi: box tab returns to the lobby",
@@ -911,7 +912,7 @@
     {
       "name": "janken: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1797283231549}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1797283624009}"
     },
     {
       "name": "janken: no horizontal overflow",
@@ -950,7 +951,7 @@
     {
       "name": "janken: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/janken/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/janken/index.html?access=pro"
     },
     {
       "name": "janken: box tab returns to the lobby",
@@ -1026,7 +1027,7 @@
     {
       "name": "eleven: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/eleven/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/eleven/index.html?access=pro"
     },
     {
       "name": "eleven: box tab returns to the lobby",
@@ -1063,7 +1064,7 @@
     {
       "name": "code-duel: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1797283238540}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1797283630856}"
     },
     {
       "name": "code-duel: no horizontal overflow",
@@ -1102,7 +1103,7 @@
     {
       "name": "code-duel: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/code-duel/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/code-duel/index.html?access=pro"
     },
     {
       "name": "code-duel: box tab returns to the lobby",
@@ -1173,7 +1174,7 @@
     {
       "name": "shootout: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/shootout/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/shootout/index.html?access=pro"
     },
     {
       "name": "shootout: box tab returns to the lobby",
@@ -1244,7 +1245,7 @@
     {
       "name": "iai: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/iai/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/iai/index.html?access=pro"
     },
     {
       "name": "iai: box tab returns to the lobby",
@@ -1315,7 +1316,7 @@
     {
       "name": "monblo: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/monblo/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/monblo/index.html?access=pro"
     },
     {
       "name": "monblo: box tab returns to the lobby",
@@ -1386,7 +1387,7 @@
     {
       "name": "stress-blast: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/stress-blast/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/stress-blast/index.html?access=pro"
     },
     {
       "name": "stress-blast: box tab returns to the lobby",
@@ -1457,7 +1458,7 @@
     {
       "name": "pento-atlas: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/pento-atlas/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/pento-atlas/index.html?access=pro"
     },
     {
       "name": "pento-atlas: box tab returns to the lobby",
@@ -1528,7 +1529,7 @@
     {
       "name": "pento-dogs: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/pento-dogs/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/pento-dogs/index.html?access=pro"
     },
     {
       "name": "pento-dogs: box tab returns to the lobby",
@@ -1599,7 +1600,7 @@
     {
       "name": "pento-cats: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/pento-cats/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/pento-cats/index.html?access=pro"
     },
     {
       "name": "pento-cats: box tab returns to the lobby",
@@ -1636,7 +1637,7 @@
     {
       "name": "pento-vehicles: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"forklift\"}"
+      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"ladderfire\"}"
     },
     {
       "name": "pento-vehicles: no horizontal overflow",
@@ -1675,7 +1676,7 @@
     {
       "name": "pento-vehicles: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/pento-vehicles/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/pento-vehicles/index.html?access=pro"
     },
     {
       "name": "pento-vehicles: box tab returns to the lobby",
@@ -1751,7 +1752,7 @@
     {
       "name": "tono: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/tono/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/tono/index.html?access=pro"
     },
     {
       "name": "tono: box tab returns to the lobby",
@@ -1788,7 +1789,7 @@
     {
       "name": "english-puzzle: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"owned\":true,\"checked\":1797283285766}"
+      "detail": "{\"owned\":true,\"checked\":1797283679011}"
     },
     {
       "name": "english-puzzle: no horizontal overflow",
@@ -1827,7 +1828,7 @@
     {
       "name": "english-puzzle: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/english-puzzle/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/english-puzzle/index.html?access=pro"
     },
     {
       "name": "english-puzzle: box tab returns to the lobby",
@@ -1903,7 +1904,7 @@
     {
       "name": "five-punch: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/five-punch/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/five-punch/index.html?access=pro"
     },
     {
       "name": "five-punch: box tab returns to the lobby",
@@ -1974,7 +1975,7 @@
     {
       "name": "puzdebi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/puzdebi/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/puzdebi/index.html?access=pro"
     },
     {
       "name": "puzdebi: box tab returns to the lobby",
@@ -2045,7 +2046,7 @@
     {
       "name": "pazspin: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/pazspin/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/pazspin/index.html?access=pro"
     },
     {
       "name": "pazspin: box tab returns to the lobby",
@@ -2116,7 +2117,7 @@
     {
       "name": "pento-birds: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/pento-birds/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/pento-birds/index.html?access=pro"
     },
     {
       "name": "pento-birds: box tab returns to the lobby",
@@ -2187,7 +2188,7 @@
     {
       "name": "pento-dinos: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:45213/games/pento-dinos/index.html?access=pro"
+      "detail": "http://127.0.0.1:42265/games/pento-dinos/index.html?access=pro"
     },
     {
       "name": "pento-dinos: box tab returns to the lobby",
@@ -2263,7 +2264,7 @@
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1797283319437
+          "savedAt": 1797283713284
         }
       }
     },
@@ -2273,7 +2274,7 @@
       "detail": {
         "entitled": false,
         "productId": "jp.signlink.Flip10.pro",
-        "savedAt": 1797283319437
+        "savedAt": 1797283713284
       }
     },
     {
@@ -2416,7 +2417,7 @@
         "roomLocked": false,
         "cached": {
           "owned": true,
-          "at": 1797283320154
+          "at": 1797283714025
         }
       }
     },
@@ -2428,7 +2429,7 @@
         "roomLocked": true,
         "cached": {
           "owned": false,
-          "at": 1797283321353
+          "at": 1797283715091
         }
       }
     },
@@ -2452,9 +2453,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797279722638,
-        "expiresAt": 1797538922638,
-        "leftMs": 255599911
+        "usedAt": 1797280117601,
+        "expiresAt": 1797539317601,
+        "leftMs": 255599910
       }
     },
     {
@@ -2520,7 +2521,7 @@
     {
       "name": "Kachi 1.0.3 and its 16 languages are announced",
       "ok": true,
-      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う一閃。たまったストレスを数字で吹き飛ばします。完全無料・広告なし。\n・SHOOTOUT 4：4択の読み合い、IPKSFワールドPK選手権。CPU戦と通信対戦が遊べます。\n・Kachi Kachi Catch 1.0.3：ウサギローとポコ丸の掛け合い62本をベトナム語の専用音声で収録し、タイ語・フィリピン語・マレー語の表示も追加。表示言語が12言語から16言語になりました。\n箱の19本は、単体アプリ"
+      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う一閃。たまったストレスを数字で吹き飛ばします。完全無料・広告なし。\n・SHOOTOUT 4：4択の読み合い、IPKSFワールドPK選手権。CPU戦と通信対戦が遊べます。\n・Kachi Kachi Catch 1.0.3：ウサギローとポコ丸の掛け合い62本をベトナム語の専用音声で収録し、タイ語・フィリピン語・マレー語の表示も追加。表示言語が12言語から16言語になりました。\n・PENTO ATLAS"
     },
     {
       "name": "the IAI!! update is announced",
@@ -2549,7 +2550,7 @@
         "kind": "newpro",
         "canPlay": true,
         "pro": true,
-        "leftMs": 236276157,
+        "leftMs": 235881213,
         "reason": "new"
       }
     },
@@ -2563,8 +2564,8 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797283324445,
-        "expiresAt": 1797542524445,
+        "usedAt": 1797283719429,
+        "expiresAt": 1797542919429,
         "leftMs": 259199575
       }
     },
