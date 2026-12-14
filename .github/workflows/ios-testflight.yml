@@ -230,6 +230,19 @@ jobs:
             -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
             -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
           ls -lh "$RUNNER_TEMP/ipa"
+          # No.002-B reference: main Build 118, uploaded 2026-12-15 JST.
+          IPA=$(find "$RUNNER_TEMP/ipa" -maxdepth 1 -name '*.ipa' -print -quit)
+          test -n "$IPA"
+          BYTES=$(stat -f%z "$IPA")
+          BASELINE=106609042
+          echo "IPA bytes: $BYTES; baseline Build 118: $BASELINE; saved bytes: $((BASELINE-BYTES))"
+          {
+            echo "### IPA size comparison (Build 118 baseline)"
+            echo "- Baseline: $BASELINE bytes"
+            echo "- Current: $BYTES bytes"
+            echo "- Saved: $((BASELINE-BYTES)) bytes (negative means growth)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
 
       - name: Upload to TestFlight
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload == 'yes' || github.event_name != 'workflow_dispatch' }}
