@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script src="tgb-game.js"></script>
+<script src="../../shared/bridge.js" data-game="pento-cats"></script>
+<meta charset="utf-8">
+<!-- 旧称: バズるパズル（Build 6 までの表示名。旧ビルドのCIガードと検索用に残す） -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6E6">
+<meta name="apple-mobile-web-app-title" content="PENTO CATS">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>PENTO CATS - ねこを組み立てる世界の猫図鑑</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script>
+    const isNativeApp = Boolean(window.Capacitor?.isNativePlatform?.());
+    if (!isNativeApp && 'serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => Promise.resolve('./sw.js').catch(() => {}), { once: true });
+    }
+  </script>
+  <div id="opening" class="opening">
+    <div class="opening-inner">
+      <div class="opening-mark">T-maks</div>
+      <canvas id="opening-cat" class="opening-cat" aria-hidden="true"></canvas>
+      <div class="opening-title">PENTO CATS</div>
+      <div class="opening-sub">PENTO CATS · ねこを組み立てる世界の猫図鑑</div>
+    </div>
+    <button id="opening-skip" class="opening-skip">スキップ</button>
+  </div>
+
+  <header class="top">
+    <button id="brand" class="brand" type="button">
+      <img src="assets/brand/icon-256.webp" alt="">
+      <span id="brand-name">PENTO CATS</span>
+    </button>
+    <div class="top-actions">
+      <button id="top-pro" class="pill pro-pill" type="button">PRO</button>
+      <button id="top-settings" class="icon" type="button" aria-label="設定">⚙</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+  <nav id="nav"></nav>
+  <dialog id="celebrate"></dialog>
+  <div id="toast" class="toast" hidden></div>
+  <script src="assets/vendor/three.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
