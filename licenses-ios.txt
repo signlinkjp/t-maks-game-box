@@ -1,0 +1,3 @@
+Apple frameworks in the iOS build
+
+  StoreKit 2 — Apple's in-app purchase framework, part of iOS. The box uses it for the T-maks Pass subscription.

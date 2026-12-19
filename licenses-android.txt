@@ -1,0 +1,6 @@
+Third-party software in the Android build
+
+  AndroidX libraries — Apache License 2.0
+  Google Play Billing Library — Android Software Development Kit License
+
+Both libraries belong to the Android app and are used for the T-maks Pass subscription in Google Play.

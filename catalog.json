@@ -1,0 +1,527 @@
+{
+  "app": {
+    "id": "jp.signlink.tgamesbox",
+    "name": "T-maks Game Box",
+    "versionName": "1.5.0",
+    "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
+    "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
+    "passProductId": "jp.signlink.tgamesbox.pass",
+    "basePlanId": "monthly",
+    "introOfferId": "intro-100",
+    "price": {
+      "monthlyJpy": 300,
+      "introJpy": 100,
+      "introMonths": 1,
+      "currency": "JPY"
+    },
+    "supportUrl": "https://github.com/signlinkjp",
+    "privacyUrl": "https://signlinkjp.github.io/t-maks-game-box/privacy.html"
+  },
+  "locales": [
+    "ja",
+    "en",
+    "ko",
+    "zh-Hans",
+    "zh-Hant",
+    "es",
+    "fr",
+    "de",
+    "pt",
+    "it",
+    "hi",
+    "id"
+  ],
+  "defaultLocale": "ja",
+  "fallbackLocale": "en",
+  "brand": {
+    "feature": "brand/feature.webp",
+    "icon": "brand/icon-192.png"
+  },
+  "games": [
+    {
+      "id": "linezap",
+      "title": "LINEZAP",
+      "genre": [
+        "puzzle",
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/linezap.webp",
+      "version": "1.0.1",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 1,
+      "popularity": 90,
+      "accent": "#00b3e6",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-02T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "kachi",
+      "title": "Kachi Kachi Catch",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/kachi.webp",
+      "version": "1.0.3",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 2,
+      "popularity": 84,
+      "accent": "#e4572e",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": {
+        "boxVersion": "1.4.0",
+        "version": "1.0.3",
+        "date": "2026-12-15"
+      },
+      "addedAt": "2026-12-02T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "janken",
+      "title": "JANKeN PoN World",
+      "genre": [
+        "versus"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/janken.webp",
+      "version": "1.0.1",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 3,
+      "popularity": 88,
+      "accent": "#f2b134",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-10T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "eleven",
+      "title": "ELEVEN GAME FRESH",
+      "genre": [
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/eleven.webp",
+      "version": "1.2.1",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 4,
+      "popularity": 76,
+      "accent": "#7c5cff",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-02T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "code-duel",
+      "title": "CODE DUEL",
+      "genre": [
+        "puzzle",
+        "versus"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/code-duel.webp",
+      "version": "1.2.2",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 5,
+      "popularity": 72,
+      "accent": "#2b6cff",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-10T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "ice-wolf",
+      "title": "ICE WOLF",
+      "genre": [
+        "3d",
+        "versus"
+      ],
+      "orientation": "landscape",
+      "icon": "icons/ice-wolf.webp",
+      "version": "1.3.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 25,
+      "popularity": 80,
+      "accent": "#57c7ff",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-19T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "dorokei",
+      "title": "DOROKEI",
+      "genre": [
+        "versus",
+        "3d"
+      ],
+      "orientation": "auto",
+      "icon": "icons/dorokei.webp",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "coming-soon",
+      "online": false,
+      "releaseOrder": 7,
+      "popularity": 66,
+      "accent": "#8e5cff",
+      "announceRank": 5,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": null,
+      "freeDays": 7
+    },
+    {
+      "id": "shootout",
+      "title": "SHOOTOUT 4",
+      "genre": [
+        "versus",
+        "3d"
+      ],
+      "orientation": "landscape",
+      "icon": "icons/shootout.webp",
+      "version": "1.0.2",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 24,
+      "popularity": 86,
+      "accent": "#20c997",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-15T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "iai",
+      "title": "IAI!!",
+      "genre": [
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/iai.webp",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 21,
+      "popularity": 70,
+      "accent": "#e63946",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-13T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "monblo",
+      "title": "MONBLO!!",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/monblo.webp",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 22,
+      "popularity": 74,
+      "accent": "#155a8a",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-15T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "stress-blast",
+      "title": "STRESS BLAST!!",
+      "genre": [
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/stress-blast.webp",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 23,
+      "popularity": 70,
+      "accent": "#6b3cff",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-15T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "pento-atlas",
+      "title": "PENTO ATLAS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pento-atlas.webp",
+      "version": "1.0.1",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 10,
+      "popularity": 64,
+      "accent": "#4b8f8c",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": {
+        "boxVersion": "1.4.0",
+        "version": "1.0.1",
+        "date": "2026-12-15"
+      },
+      "addedAt": "2026-12-02T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "pento-dogs",
+      "title": "PENTO DOGS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pento-dogs.webp",
+      "version": "1.0.2",
+      "tier": "box",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 11,
+      "popularity": 68,
+      "accent": "#c98a4b",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-11T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "pento-cats",
+      "title": "PENTO CATS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pento-cats.webp",
+      "version": "1.0.2",
+      "tier": "box",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 12,
+      "popularity": 62,
+      "accent": "#ff8bb0",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-11T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "pento-vehicles",
+      "title": "PENTO VEHICLES",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pento-vehicles.webp",
+      "version": "1.0.2",
+      "tier": "box",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 14,
+      "popularity": 66,
+      "accent": "#173b50",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": {
+        "boxVersion": "1.3.0",
+        "version": "1.0.2",
+        "date": "2026-12-14"
+      },
+      "addedAt": "2026-12-10T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "tono",
+      "title": "NIN×2",
+      "genre": [
+        "reflex",
+        "versus"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/tono.webp",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 15,
+      "popularity": 60,
+      "accent": "#fff7de",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-10T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "english-puzzle",
+      "title": "イングリッシュパズル",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/english-puzzle.webp",
+      "version": "1.0.1",
+      "tier": "box",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 16,
+      "popularity": 58,
+      "accent": "#2b7fbf",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-10T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "five-punch",
+      "title": "FIVE PUNCH!!",
+      "genre": [
+        "versus",
+        "reflex"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/five-punch.webp",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 17,
+      "popularity": 62,
+      "accent": "#b43536",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-10T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "puzdebi",
+      "title": "PUZZLE de BINGO!!",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/puzdebi.webp",
+      "version": "1.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 18,
+      "popularity": 56,
+      "accent": "#7a3dbf",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-11T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "pazspin",
+      "title": "PAZSPIN!!",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pazspin.webp",
+      "version": "1.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 19,
+      "popularity": 54,
+      "accent": "#1fb6c9",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-11T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "pento-birds",
+      "title": "PENTO BIRDS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pento-birds.webp",
+      "version": "1.1.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 20,
+      "popularity": 64,
+      "accent": "#3f7d4e",
+      "announceRank": 4,
+      "quiet": false,
+      "renewal": {
+        "boxVersion": "1.3.0",
+        "version": "1.1.0",
+        "date": "2026-12-14"
+      },
+      "addedAt": "2026-12-11T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "pento-dinos",
+      "title": "PENTO DINOS",
+      "genre": [
+        "puzzle"
+      ],
+      "orientation": "portrait",
+      "icon": "icons/pento-dinos.webp",
+      "version": "1.0.0",
+      "tier": "free",
+      "status": "playable",
+      "online": false,
+      "releaseOrder": 9,
+      "popularity": 60,
+      "accent": "#22383a",
+      "announceRank": null,
+      "quiet": true,
+      "renewal": null,
+      "addedAt": "2026-12-13T00:00:00+09:00",
+      "freeDays": 7
+    }
+  ]
+}

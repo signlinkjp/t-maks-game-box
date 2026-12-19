@@ -1,0 +1,62 @@
+T-maks Game Box — licenses and credits
+
+The shell (lobby, bridge, packer) is original work by T-maks (Sign Link).
+
+Games in this build
+
+  LINEZAP — T-maks
+  Kachi Kachi Catch — T-maks
+  ELEVEN GAME FRESH — T-maks
+  PENTO ATLAS — T-maks
+  PENTO VEHICLES — T-maks
+  PENTO DOGS — T-maks
+  PENTO CATS — T-maks
+  PENTO BIRDS — T-maks
+  PENTO DINOS — T-maks
+  NIN×2 — T-maks
+  イングリッシュパズル — T-maks
+  FIVE PUNCH!! — T-maks
+  JANKeN PoN World — T-maks
+  CODE DUEL — T-maks
+  PAZSPIN!! — T-maks
+  PUZZLE de BINGO!! — T-maks
+  IAI!! — T-maks
+  MONBLO!! — T-maks
+  STRESS BLAST!! — T-maks
+  SHOOTOUT 4 — T-maks
+  ICE WOLF — T-maks
+
+Each game is original work by T-maks and keeps its own notices. Further titles are added to the box as they ship.
+
+The bird photographs in PENTO BIRDS and the dinosaur photographs in PENTO DINOS
+are CC0, public domain, or CC BY / CC BY-SA; whose photo it is, and under what
+licence, is listed on each game's own photo credits screen.
+
+Third-party software
+
+  Capacitor (MIT License) — github.com/ionic-team/capacitor
+  The web view, the native bridge and the build tooling, on both stores.
+
+  Three.js (MIT License) — threejs.org
+  The 3D rendering used by FIVE PUNCH!!, SHOOTOUT 4 and ICE WOLF's 3D adventure;
+  its licence notice stays in each game's own vendor/three.module.js.
+
+  GDevelop (MIT License) — gdevelop.io
+  The 2D classic mode of ICE WOLF runs on the GDevelop runtime; its licence
+  notice stays in the game's own 2d/LICENSE.GDevelop.txt.
+
+  DRACO (Apache License 2.0) — github.com/google/draco
+  The compressed 3D mesh decoder used by FIVE PUNCH!!.
+
+Artwork and sound used by single titles
+
+  STRESS BLAST!! uses Sci-fi Sounds by Kenney (CC0 1.0, kenney.nl) and the
+  hand scan by Artec 3D (CC BY 3.0, artec3d.com), both credited on the game's
+  own credits screen.
+
+Fonts
+
+  Each game ships the fonts it needs, under the fonts' own licenses in the game folders.
+  IAI!! uses Yuji Boku (SIL Open Font License 1.1).
+
+The whole app works offline. There is no advertising SDK and no analytics SDK. The only network use is the online play of the games that offer it.
