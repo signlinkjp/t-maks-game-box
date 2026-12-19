@@ -1,0 +1,2327 @@
+/* CODE DUEL — one stylesheet: light ice theme (1.2.1), portrait phone first.
+   The page is an off-white ice blue, every surface a clean card, and the ink is
+   deep navy so the digits, the log and the Hit / Blow badges read at a glance.
+   The battle screen is a fixed grid so the number pad and its submit key
+   never fall below the fold, even on a 375 × 667 screen. */
+
+:root {
+  /* 1.2.1: the app is light now — the browser draws its own bars and form
+     controls in the light scheme, matching the page. */
+  color-scheme: light;
+  --bg: #eef5fb;
+  --navy: #dbeaf6;
+  --panel: #ffffff;
+  --line: #c3d9ea;
+  --cyan: #0a738f;
+  --gold: #8a5a00;
+  --gold-soft: #95661b;
+  --white: #10263a;
+  --muted: #566e80;
+  --muted-dim: #5f7889;
+  --enemy: #b8263b;
+  --enemy-soft: #a8515f;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* 1.2.0: one multiplier for every font size on the screen. The settings
+     screen writes data-text-size on <html>; "std" is the 1.1.0 look. */
+  --text-scale: 1;
+}
+
+html[data-text-size='large'] {
+  --text-scale: 1.14;
+}
+
+html[data-text-size='xl'] {
+  --text-scale: 1.28;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--white);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Noto Sans JP', 'Noto Sans', system-ui, sans-serif;
+}
+
+body {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 6%, #8fcbdf38, transparent 32%),
+    linear-gradient(#dbeaf6, #eef5fb);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  background:
+    linear-gradient(90deg, transparent 49.5%, #0a738f1f 50%, transparent 50.5%),
+    linear-gradient(0deg, transparent 49.5%, #0a738f0f 50%, transparent 50.5%);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(#000, transparent 82%);
+  -webkit-mask-image: linear-gradient(#000, transparent 82%);
+}
+
+#app {
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + 12px) 14px calc(var(--safe-bottom) + 12px);
+  display: flex;
+  flex-direction: column;
+}
+
+.view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+.view.duel {
+  overflow: hidden;
+}
+
+/* ---------- shared pieces ---------- */
+
+.card {
+  background: linear-gradient(#ffffff, #f4fafe);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.12em;
+  color: #0a738f;
+  font-weight: 800;
+}
+
+.prose h3 {
+  margin: 16px 0 6px;
+  font-size: calc(13px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.prose h3:first-child {
+  margin-top: 0;
+}
+
+.prose p {
+  margin: 0;
+  font-size: calc(13.5px * var(--text-scale, 1));
+  line-height: 1.65;
+  color: #294156;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.note.center {
+  text-align: center;
+}
+
+/* The connection read-out on the online screens: 接続済み ・ この部屋: 2人.
+   Quiet when the wire is fine, brighter when it is not, so a player waiting
+   alone can see whether the phone is even in the room. */
+.note.diag {
+  margin-top: 10px;
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0.02em;
+  color: #566e80;
+}
+
+.note.diag[data-diag="online"] {
+  color: #0d7a5f;
+}
+
+.note.diag[data-diag="failed"] {
+  color: #b8263b;
+  font-weight: 700;
+}
+
+.diagdetail {
+  display: block;
+  margin-top: 2px;
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 600;
+  color: #647c8d;
+  word-break: break-word;
+}
+
+/* The wire's own words under the 接続 row — WS state and readyState,
+   frames out and in, whether the page can reach the project over HTTP, and the
+   project itself. Small, monospaced-ish and never bold: it is a read-out. */
+.note.diag.wire {
+  margin-top: 2px;
+  font-size: calc(10px * var(--text-scale, 1));
+  letter-spacing: 0;
+  color: #647c8d;
+  word-break: break-word;
+}
+
+.note.diag.wire[data-wire="connecting"],
+.note.diag.wire[data-wire="redial"] {
+  color: #8a6a00;
+}
+
+.note.diag.wire[data-wire="open"],
+.note.diag.wire[data-wire="open"][data-http="ok"] {
+  color: #0d7a5f;
+}
+
+.btn {
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 15px;
+  border: 1px solid #0a738f55;
+  background: linear-gradient(#d6e9f7, #eaf4fb);
+  color: var(--white);
+  font: inherit;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: translateY(1px);
+  filter: brightness(1.15);
+}
+
+.btn--primary {
+  background: linear-gradient(#ffe08a, #f7bd33);
+  border-color: #ffd166;
+  color: #1a1205;
+  box-shadow: 0 0 22px #d99a1f44;
+}
+
+.btn--wide {
+  width: 100%;
+}
+
+.btn--big {
+  min-height: 62px;
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+/* keep the single primary action (start / continue / home) at thumb height */
+.view > .btn--wide:last-child {
+  margin-top: auto;
+}
+
+.btn--ghost {
+  background: #10263a0d;
+  border-color: #10263a2b;
+  color: #3c5367;
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  filter: saturate(0.35);
+}
+
+.icon {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 13px;
+  border: 1px solid #10263a24;
+  background: #10263a0d;
+  color: var(--white);
+  font-size: calc(22px * var(--text-scale, 1));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.top strong {
+  text-align: center;
+  font-size: calc(15px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+}
+
+.center {
+  text-align: center;
+}
+
+/* ---------- home ---------- */
+
+.hero {
+  margin: auto 0;
+  padding: 26px 18px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.mark svg {
+  display: block;
+  width: 92px;
+  height: 92px;
+  filter: drop-shadow(0 0 14px #0a738f4d);
+}
+
+.mark--small svg {
+  width: 54px;
+  height: 54px;
+}
+
+.mark__shackle {
+  filter: drop-shadow(0 0 5px #0a738fdd) drop-shadow(0 0 12px #0a738f66);
+}
+
+.mark__seg rect {
+  fill: #0a738f;
+  filter: drop-shadow(0 0 3px #0a738faa);
+}
+
+.mark__bolt path {
+  fill: #ffffff;
+  stroke: #9a6400;
+  stroke-width: 1.6;
+}
+
+.hero h1 {
+  margin: 6px 0 8px;
+  font-size: calc(clamp(34px, 11vw, 46px) * var(--text-scale, 1));
+  line-height: 0.92;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero h1 span {
+  color: var(--gold);
+  text-shadow: 0 0 18px #d99a1f44;
+}
+
+.tagline {
+  margin: 4px 0 0;
+  font-size: calc(13px * var(--text-scale, 1));
+  color: #2d475c;
+}
+
+.menu {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  margin-top: 22px;
+}
+
+.foot {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+/* ---------- setup ---------- */
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+/* A board or a difficulty the free side cannot pick yet: the tap still works,
+   but it opens the PRO sheet instead of selecting. */
+.chipbtn.is-locked {
+  border-style: dashed;
+  border-color: #d99a1f66;
+  color: #8a5a00;
+  background: #f1f5fa;
+}
+
+.chipbtn.is-locked.on {
+  box-shadow: none;
+}
+
+.chipbtn {
+  min-height: 40px;
+  padding: 0 6px;
+  border-radius: 12px;
+  border: 1px solid #0a738f3d;
+  background: #f5fafe;
+  color: #2d475c;
+  font: inherit;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chipbtn.on {
+  border-color: var(--cyan);
+  background: #cfe8f7;
+  color: #10263a;
+  box-shadow: 0 0 14px #0a738f33;
+}
+
+/* ---------- slots + keypad ---------- */
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border-radius: 14px;
+  border: 1px solid #0a738faa;
+  background: radial-gradient(circle at 50% 30%, #0a738f29, #f8fcff);
+  font-size: calc(clamp(22px, 7vw, 32px) * var(--text-scale, 1));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 14px #0a738f14;
+}
+
+.slot.empty {
+  border-color: #0a738f5c;
+  background: #eef7fd;
+  color: #8fa6b8;
+}
+
+.slot.empty::after {
+  content: '—';
+  font-size: calc(15px * var(--text-scale, 1));
+  opacity: 0.5;
+}
+
+.slot.locked {
+  color: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 16px #d99a1f44, inset 0 0 14px #d99a1f26;
+}
+
+.slot .lockdot {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: auto;
+}
+
+.key {
+  min-height: 48px;
+  border-radius: 13px;
+  border: 1px solid #0a738f44;
+  background: linear-gradient(#d6e9f7, #eaf4fb);
+  color: var(--white);
+  font: inherit;
+  font-size: calc(21px * var(--text-scale, 1));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.key:active {
+  filter: brightness(1.2);
+  transform: translateY(1px);
+}
+
+.key--del {
+  font-size: calc(19px * var(--text-scale, 1));
+  color: #2d475c;
+}
+
+.key--submit {
+  font-size: calc(12.5px * var(--text-scale, 1));
+  line-height: 1.15;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  background: linear-gradient(#ffe08a, #f7bd33);
+  border-color: #ffd166;
+  color: #1a1205;
+  box-shadow: 0 0 18px #d99a1f44;
+  padding: 4px;
+  word-break: break-word;
+}
+
+.key--blank {
+  background: transparent;
+  border: 0;
+}
+
+/* A digit the HACK already planted: spent while repeats are off, so the key
+   stays visible but cannot be tapped. */
+.key--used {
+  color: #8a9aa8;
+  background: #edf3f8;
+  border-color: #dbe7ef;
+  text-decoration: line-through;
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* HEX: 16 symbols in four columns, the submit key across the last row. */
+.keys--hex {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.keys--hex .key {
+  min-height: 42px;
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.keys--hex .key--submit {
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+.key--span3 {
+  grid-column: span 3;
+}
+
+.key:disabled {
+  opacity: 0.35;
+  filter: saturate(0.3);
+}
+
+/* ---------- battle ---------- */
+
+.duel .top {
+  flex: 0 0 auto;
+}
+
+.vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: calc(13px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+}
+
+.vs b:first-child {
+  color: var(--gold);
+}
+
+.vs b:last-child {
+  color: var(--enemy);
+}
+
+.vs span {
+  color: var(--muted);
+  font-size: calc(10px * var(--text-scale, 1));
+}
+
+.phase {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 11px;
+  border-radius: 14px;
+  border: 1px solid #10263a2b;
+  background: #ffffff;
+}
+
+.phase__top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.phase b {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: calc(14px * var(--text-scale, 1));
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phase.attack {
+  border-color: #c98a12aa;
+  background: linear-gradient(90deg, #fdf6e0, #f4f9fd);
+}
+
+.phase.attack b {
+  color: var(--gold);
+}
+
+.phase.defense {
+  border-color: #c0273a88;
+  background: linear-gradient(90deg, #fdeef1, #f4f9fd);
+}
+
+.phase.defense b {
+  color: var(--enemy);
+}
+
+.chip {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid #10263a2b;
+  background: #10263a10;
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.chip--hack {
+  border-color: #d99a1f88;
+  color: #8a5a00;
+}
+
+.chip--bonus {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.status {
+  font-size: calc(11px * var(--text-scale, 1));
+  color: #3c5367;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.target {
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  border-radius: 14px;
+  border: 1px solid #0a738f33;
+  background: #f3f9fd;
+}
+
+.target__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: calc(10.5px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  color: #0a738f;
+  font-weight: 800;
+}
+
+.legend {
+  font-size: calc(9.5px * var(--text-scale, 1));
+  letter-spacing: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pips {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.pip {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px dashed #10263a2b;
+  color: #10263a80;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pip.on {
+  border: 1px solid var(--gold);
+  border-style: solid;
+  color: var(--gold);
+  background: #ffc83d1f;
+}
+
+.log {
+  /* fixed basis: however many moves the log holds, it takes the space left over
+     and never pushes the keypad or the submit key down */
+  flex: 1 1 0;
+  min-height: 74px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid #10263a1f;
+  background: #f9fcfe;
+  overflow: hidden;
+}
+
+.log__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 4px;
+}
+
+.log__head b {
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0.1em;
+  color: #0a738f;
+}
+
+.log__body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #0a738f66 transparent;
+}
+
+/* Two columns, one hand each: your moves on the left, the CPU's (or the online
+   opponent's) on the right, newest at the top of each. Half a phone wide is the
+   narrowest case, so a card is two nowrap lines and never wraps a 7-place or HEX
+   guess into the next line. */
+.log__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100%;
+  align-items: start;
+}
+
+.log__col {
+  min-width: 0;
+  padding: 0 5px;
+}
+
+.log__col + .log__col {
+  border-left: 1px solid #10263a30;
+}
+
+.log__colhead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 1px 4px;
+  background: #f9fcfe;
+  font-size: calc(9.5px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.log__colname {
+  flex: 0 0 auto;
+}
+
+/* The 1.1.0 log: your own secret beside your name. A quiet badge, small enough that
+   a 7-place or HEX code still sits next to あなた in half a phone's width. It
+   is drawn from this phone's own state only; no other phone ever sees it. */
+.log__mycode {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  border: 1px solid #10263a24;
+  border-radius: 4px;
+  background: #10263a12;
+  color: #10263a;
+  font-size: calc(9.5px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+/* Nothing played yet: the names and your own code stay, and the empty note runs
+   under both of them. The grid takes its own height here, so the note sits
+   right under the names instead of floating in the empty box. */
+.log__cols--empty {
+  min-height: 0;
+}
+
+.log__cols--empty .log__empty {
+  grid-column: 1 / -1;
+  padding-left: 6px;
+}
+
+.log__col--you .log__colhead {
+  color: var(--gold);
+}
+
+.log__col--cpu .log__colhead {
+  color: var(--enemy);
+}
+
+.log__list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 4px;
+}
+
+.move-card {
+  min-width: 0;
+  padding: 4px 5px;
+  border-radius: 9px;
+  background: #10263a0a;
+  border: 1px solid #10263a12;
+}
+
+.move-card__top {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.log .move {
+  flex: 0 0 auto;
+  color: #4a6373;
+  font-weight: 700;
+  font-size: calc(9.5px * var(--text-scale, 1));
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-card .digits {
+  min-width: 0;
+  font-weight: 800;
+  font-size: calc(clamp(10.5px, 3.1vw, 13px) * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.move-card__res {
+  margin-top: 1px;
+  font-size: calc(clamp(9.5px, 2.8vw, 11px) * var(--text-scale, 1));
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+/* A result wears the colour of the hand that played it: your cards in the same
+   gold as your name, the CPU's and the opponent's in the same rose as theirs.
+   HIT / ピタリ is the vivid tone, NEAR / ニア the calmer tone of that same
+   family, so the two never read as the other side; a miss stays grey. */
+.log .result {
+  color: #294156;
+}
+
+.log .result .res {
+  font-weight: 700;
+}
+
+.log .result .res--hit,
+.log .result .res--cracked {
+  font-weight: 800;
+}
+
+.log .move-card.you .result .res {
+  color: var(--gold-soft);
+}
+
+.log .move-card.you .result .res--hit,
+.log .move-card.you .result .res--cracked {
+  color: var(--gold);
+}
+
+.log .move-card.cpu .result .res {
+  color: var(--enemy-soft);
+}
+
+.log .move-card.cpu .result .res--hit,
+.log .move-card.cpu .result .res--cracked {
+  color: var(--enemy);
+}
+
+.log .move-card.you .result .res--miss,
+.log .move-card.cpu .result .res--miss {
+  color: var(--muted-dim);
+  font-weight: 600;
+}
+
+.log .result.strong {
+  font-weight: 800;
+}
+
+.move-card.fresh {
+  background: #10263a14;
+  border-color: #10263a2e;
+}
+
+.move-card--special {
+  padding: 3px 5px;
+}
+
+/* A HACK card's outcome is a sentence, not a number: `CPUのロック奪取 失敗 —
+   あなたに2回` ran into the column's edge and lost its tail. It now wraps to a
+   second line inside the card instead — the column keeps its width, the card
+   grows by a line, and all 12 languages read to the end. */
+.move-card--special .move-card__res {
+  font-size: calc(9.5px * var(--text-scale, 1));
+  font-weight: 700;
+  color: #8a5a00;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-overflow: clip;
+}
+
+.move-card--special.cpu .move-card__res {
+  color: #b0303f;
+}
+
+/* The place and the symbol a HACK declared, on the card's own top line
+   (`#9 3桁目「5」`), so a missed HACK reads back later. Small, one line, and
+   clipped rather than wrapped — a 7-place or HEX board still fits in half a
+   phone's width. It wears the colour of the hand that played the card. */
+.move-card .hacktry {
+  min-width: 0;
+  font-weight: 800;
+  font-size: calc(clamp(9.5px, 2.9vw, 11.5px) * var(--text-scale, 1));
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.move-card--special.you .hacktry {
+  color: #8a5a00;
+}
+
+.move-card--special.cpu .hacktry {
+  color: #b0303f;
+}
+
+.log__empty {
+  padding: 12px 4px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.panel {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: auto;
+}
+
+.entry {
+  flex: 0 0 auto;
+}
+
+.slots--guess {
+  margin: 0;
+}
+
+.slots--guess .slot {
+  min-height: 44px;
+  font-size: calc(clamp(18px, 5.5vw, 24px) * var(--text-scale, 1));
+}
+
+/* A place the HACK already cracked sits in the attack row from the start of the
+   turn: gold frame, padlock, and the keypad leaves it alone. */
+.slots--guess .slot.locked {
+  border-width: 2px;
+  border-color: var(--gold);
+  background: radial-gradient(circle at 50% 30%, #ffc83d40, #fff8e4);
+  color: var(--gold);
+  box-shadow: 0 0 12px #d99a1f4d, inset 0 0 12px #d99a1f2b;
+}
+
+.slots--guess .slot.locked .lockdot {
+  display: none;
+}
+
+.slots--guess .slot.locked::after {
+  content: '🔒';
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  font-size: calc(9px * var(--text-scale, 1));
+  line-height: 1;
+}
+
+/* ---------- digit memo (player-only scratch pad) ---------- */
+
+.memo {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+}
+
+.memo__toggle {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 0 7px;
+  border-radius: 9px;
+  border: 1px solid #0a738f33;
+  background: #f5fafe;
+  color: #0a738f;
+  font: inherit;
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.memo__digits {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+}
+
+.memo__digit {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #0a738f2b;
+  background: #fbfdff;
+  color: #33495b;
+  font: inherit;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.memo__digit.is-excluded {
+  color: #8a9aa8;
+  border-color: #10263a1f;
+  border-style: dashed;
+  background: #eef4f9;
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.memo__digit.is-confirmed {
+  color: #1a1205;
+  border-color: #ffd166;
+  background: linear-gradient(#ffe08a, #f7bd33);
+  box-shadow: 0 0 10px #d99a1f33;
+}
+
+.memo__summary {
+  flex: 1 1 auto;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  color: #8a5a00;
+  letter-spacing: 0.04em;
+}
+
+/* 16 symbols do not fit one row on a phone: two rows of eight. */
+.memo--hex .memo__digits {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+}
+
+.memo--hex .memo__digit {
+  min-height: 22px;
+  font-size: calc(10.5px * var(--text-scale, 1));
+}
+
+.hackcard {
+  gap: 6px;
+  padding: 11px;
+  border-radius: 15px;
+  border: 1px solid #c98a12bb;
+  background: linear-gradient(#fdf4d9, #e8f1f8);
+}
+
+.hackcard > b {
+  font-size: calc(13px * var(--text-scale, 1));
+  letter-spacing: 0.04em;
+  color: #8a5a00;
+}
+
+.hack-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.hack-actions .btn {
+  min-height: 46px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.pickrow {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.picklabel {
+  font-size: calc(10.5px * var(--text-scale, 1));
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
+  gap: 4px;
+}
+
+.picks .chipbtn {
+  min-height: 34px;
+  font-size: calc(12px * var(--text-scale, 1));
+  padding: 0;
+}
+
+.picks--digits {
+  grid-template-columns: repeat(10, 1fr);
+}
+
+.picks--digits .chipbtn {
+  min-height: 32px;
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+.picks--hex {
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.picks--hex .chipbtn {
+  min-height: 28px;
+  font-size: calc(10.5px * var(--text-scale, 1));
+}
+
+.defense {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid #c0273a66;
+  background: #fdeef0;
+}
+
+.defense__label {
+  font-size: calc(10px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  color: #b8263b;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.slots--own {
+  flex: 1 1 auto;
+  margin: 0;
+  gap: 5px;
+}
+
+.slots--own .slot {
+  min-height: 38px;
+  font-size: calc(18px * var(--text-scale, 1));
+  border-color: #c0273a88;
+  background: #fdf2f3;
+}
+
+.slots--own .slot.locked {
+  border-color: var(--gold);
+}
+
+.pulse {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: var(--enemy);
+  box-shadow: 0 0 12px #c0273a;
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+.defense__status {
+  text-align: center;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  color: #b0303f;
+  letter-spacing: 0.04em;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+/* ---------- result ---------- */
+
+.verdict {
+  text-align: center;
+  padding: 16px 0 2px;
+}
+
+.verdict__mark {
+  font-size: calc(44px * var(--text-scale, 1));
+  line-height: 1;
+}
+
+.verdict h1 {
+  margin: 4px 0 6px;
+  font-size: calc(clamp(26px, 8vw, 36px) * var(--text-scale, 1));
+  line-height: 1.05;
+  color: var(--gold);
+}
+
+.verdict.lose h1 {
+  color: var(--enemy);
+}
+
+.verdict h2 {
+  margin: 0;
+  font-size: calc(14px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  color: #294156;
+}
+
+.stats {
+  padding: 0;
+  overflow: hidden;
+}
+
+.stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  border-bottom: 1px solid #0a738f1a;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.stats > div:last-child {
+  border-bottom: 0;
+}
+
+.stats span {
+  color: var(--muted);
+}
+
+/* The code the other side was defending, shown only once the duel is over — a
+   loss ends with the answer in front of the player instead of a dead end. */
+.reveal {
+  display: grid;
+  gap: 6px;
+}
+
+.reveal__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0.1em;
+  color: var(--enemy);
+  font-weight: 800;
+}
+
+.reveal__note {
+  font-size: calc(10px * var(--text-scale, 1));
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: right;
+}
+
+.reveal__code {
+  font-size: calc(clamp(18px, 5.6vw, 24px) * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  font-variant-numeric: tabular-nums;
+  color: var(--enemy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+/* The result screen: the words, the numbers, the revealed code and the log
+   scroll together in one column, and the three buttons stay pinned at the foot
+   of the screen however tall the log gets. */
+.view.result {
+  overflow: hidden;
+}
+
+.result__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Nothing in the column is squeezed to make room: a card keeps its height and
+   the column scrolls, so the numbers can never be clipped into a sliver by a
+   log that wants more space than is left. */
+.result__scroll > * {
+  flex: 0 0 auto;
+}
+
+/* The log is the one piece that gives way when the column is short: it keeps at
+   least a header and a card, and past its own ceiling it scrolls inside. */
+.result__scroll > .log--result {
+  flex: 0 1 auto;
+  min-height: 120px;
+}
+
+.verdict__actions {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* The duel log on the result screen. It keeps its own height by its content up
+   to a ceiling, and past that ceiling the box scrolls on its own, so a long
+   duel never grows the screen out from under the buttons. */
+.log--result {
+  max-height: clamp(132px, 30vh, 232px);
+}
+
+.log--result .log__body {
+  /* the log grows from its content, not from zero: the box takes the height its
+     cards need up to the ceiling, and only past the ceiling does it scroll */
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---------- PRO ---------- */
+
+.protag {
+  justify-self: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #d99a1f44;
+  background: #ffc83d1f;
+  color: #8a5a00;
+  font: inherit;
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+.protag.on {
+  border-color: #c98a12bb;
+  box-shadow: 0 0 14px #d99a1f33;
+}
+
+.procard .toggles {
+  margin-bottom: 2px;
+}
+
+.procard .toggle span {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.procard .btn--pro {
+  margin-top: 10px;
+}
+
+.probadge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #10263a2b;
+  background: #10263a10;
+  color: var(--muted);
+  font-size: calc(9px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  vertical-align: middle;
+}
+
+.probadge.on {
+  border-color: #c98a12bb;
+  background: #ffc83d24;
+  color: #8a5a00;
+}
+
+.tagrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.chip--pro {
+  border-color: #c98a12aa;
+  background: #ffc83d1f;
+  color: #8a5a00;
+  font-size: calc(9.5px * var(--text-scale, 1));
+}
+
+.view.pro .card--pro {
+  display: grid;
+  gap: 10px;
+}
+
+.prohead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prohead b {
+  display: block;
+  font-size: calc(15px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.prohead .note {
+  margin: 3px 0 0;
+}
+
+.prolist {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prolist li {
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  border: 1px solid #0a738f33;
+  background: #f3f9fd;
+}
+
+.prolist b {
+  font-size: calc(12.5px * var(--text-scale, 1));
+  color: #0a738f;
+  letter-spacing: 0.04em;
+}
+
+.prolist span {
+  font-size: calc(11.5px * var(--text-scale, 1));
+  line-height: 1.5;
+  color: #294156;
+}
+
+.proprice {
+  margin: 0;
+  padding: 9px 0 0;
+  border-top: 1px solid #0a738f1a;
+  text-align: center;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 800;
+  color: #8a5a00;
+}
+
+.promsg {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid #0a738f55;
+  background: #e3f2fb;
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.5;
+  color: var(--white);
+}
+
+/* The store's own reason, small and after the message:
+   購入を完了できませんでした。（[SK: empty]） */
+.promsg__diag {
+  display: inline-block;
+  margin-left: 3px;
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #647c8d;
+}
+
+.proactions {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* ---------- settings ---------- */
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.seg {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid #0a738f3d;
+  background: #f5fafe;
+  color: #2d475c;
+  font: inherit;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.seg.on {
+  border-color: var(--gold);
+  background: #fbf1d5;
+  color: #8a5a00;
+  box-shadow: 0 0 14px #d99a1f33;
+}
+
+.toggles {
+  display: grid;
+  gap: 7px;
+}
+
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #0a738f3d;
+  background: #f5fafe;
+  color: var(--white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toggle b {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.toggle.on b {
+  color: var(--cyan);
+}
+
+.langgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.lang {
+  min-height: 42px;
+  padding: 4px 6px;
+  border-radius: 11px;
+  border: 1px solid #0a738f33;
+  background: #f5fafe;
+  color: #294156;
+  font: inherit;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lang.on {
+  border-color: var(--cyan);
+  background: #cfe8f7;
+  box-shadow: 0 0 14px #0a738f33;
+}
+
+.version {
+  margin: 2px 0 8px;
+  text-align: center;
+  font-size: calc(10.5px * var(--text-scale, 1));
+  color: var(--muted);
+}
+
+/* ---------- how to play ---------- */
+
+.glossary {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  margin: 2px 0 4px;
+}
+
+.glossary th {
+  width: 34%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #10263a10;
+  color: var(--gold);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.glossary td {
+  padding: 6px 8px;
+  color: #294156;
+}
+
+/* ---------- record ---------- */
+
+.record {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.record b {
+  display: grid;
+  place-items: center;
+  padding: 16px 4px;
+  border-radius: 14px;
+  background: #10263a0a;
+  border: 1px solid #10263a17;
+  font-size: calc(24px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.record small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: calc(9px * var(--text-scale, 1));
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.record__best {
+  margin: 12px 0 0;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  color: var(--muted);
+}
+
+.record__best b {
+  color: var(--gold);
+}
+
+/* 1.2.0: the record kept level by level. Four columns — the level, its match
+   count, wins–losses and the win rate — with a dim header row above them. A
+   level nobody has played keeps its row (em dashes), so the table never jumps. */
+.record__heading {
+  margin: 18px 0 6px;
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0.12em;
+  color: #0a738f;
+}
+
+.record-levels {
+  display: grid;
+  gap: 4px;
+}
+
+.record-level {
+  display: grid;
+  grid-template-columns: 1.5fr 0.62fr 0.9fr 0.78fr;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #10263a14;
+  background: #10263a0a;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.record-level b {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #10263a;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  line-height: 1.15;
+  text-align: left;
+  /* A long level name (エキスパート, EXPERTE, ESPECIALISTA) wraps inside its
+     column rather than being cut: the row grows by one line instead. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.record-level span {
+  white-space: nowrap;
+}
+
+.record-level__rate {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.record-level--head {
+  padding: 0 10px;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+  font-size: calc(9px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.record-level--head span {
+  line-height: 1.05;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.record-level.is-empty {
+  color: #7d93a4;
+}
+
+.record-level.is-empty .record-level__rate {
+  color: #7d93a4;
+}
+
+/* ---------- language onboarding ---------- */
+
+.onboarding {
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.onboarding__title {
+  margin: 0;
+  text-align: center;
+  font-size: calc(30px * var(--text-scale, 1));
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.onboarding__title span {
+  color: var(--gold);
+}
+
+.onboarding__hint {
+  margin: 0;
+  text-align: center;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  color: #0a738f;
+  letter-spacing: 0.06em;
+}
+
+.langgrid--launch .lang {
+  min-height: 46px;
+}
+
+/* ---------- toast + confetti ---------- */
+
+#toast {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 20px);
+  transform: translate(-50%, 16px);
+  width: min(88%, 440px);
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--cyan);
+  background: #e3f2fb;
+  color: var(--white);
+  text-align: center;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti i {
+  position: absolute;
+  top: -24px;
+  width: 8px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--gold);
+  animation: fall 1.7s ease-in forwards;
+}
+
+.confetti i:nth-child(3n) {
+  background: var(--cyan);
+}
+
+.confetti i:nth-child(4n) {
+  background: #0a738f;
+}
+
+@keyframes fall {
+  to {
+    top: 108%;
+    transform: rotate(620deg);
+  }
+}
+
+/* ---------- world online ---------- */
+
+/* The online entry sits under the CPU duel: same height, cyan edge. */
+.btn--online {
+  border-color: #0a738f88;
+  background: linear-gradient(#d6ebf8, #f0f8fd);
+  box-shadow: inset 0 0 0 1px #0a738f1f;
+}
+
+.btn small {
+  display: block;
+  margin-top: 3px;
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.72;
+}
+
+.onlinebtn {
+  text-align: left;
+  padding-left: 18px;
+}
+
+.onlinehead {
+  display: grid;
+  gap: 8px;
+}
+
+.onlinehead .note {
+  margin: 0;
+}
+
+.lengths {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.lengths .chipbtn {
+  min-height: 42px;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.codebox {
+  margin: 2px 0 8px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 1px dashed #0a738f66;
+  background: #f5fafe;
+  text-align: center;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: calc(34px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: var(--cyan);
+  text-shadow: 0 0 18px #0a738f55;
+}
+
+.codeactions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.codeinput {
+  width: 100%;
+  margin: 4px 0 6px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  border: 1px solid #0a738f55;
+  background: #f5fafe;
+  color: var(--white);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: calc(26px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.codeinput:focus {
+  outline: 2px solid #0a738f88;
+  outline-offset: 1px;
+}
+
+.onlineroom .searching {
+  margin: 6px 0 10px;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 700;
+  color: #0a738f;
+}
+
+/* The clock takes the top bar's right cell; the back arrow keeps its 44px. */
+.view.duel .top {
+  grid-template-columns: 44px 1fr 54px;
+}
+
+.timer {
+  text-align: right;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 800;
+  color: #0a738f;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer.low {
+  color: var(--enemy);
+}
+
+/* The last five seconds move, so a player who is reading the board is not the
+   last to know the turn is going. */
+.timer.crit {
+  color: #b8263b;
+  animation: timerPulse 1s ease-in-out infinite;
+}
+
+@keyframes timerPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer.crit {
+    animation: none;
+  }
+}
+
+/* Eight stamps and this phone's mute switch, one row, thumb height. */
+.stampbar {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr) 34px;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.stamp:disabled {
+  opacity: 0.4;
+}
+
+.stamp--mute {
+  font-size: calc(15px * var(--text-scale, 1));
+  border-color: #10263a24;
+  background: #10263a08;
+}
+
+.stamp--mute.on {
+  border-color: #d99a1f88;
+  background: #ffc83d24;
+}
+
+/* The card subheading inside a rules card (the friend room's clock). */
+.subhead {
+  margin: 10px 0 6px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #0a738f;
+}
+
+.stamp {
+  min-height: 38px;
+  padding: 0;
+  border-radius: 11px;
+  border: 1px solid #0a738f33;
+  background: #10263a0d;
+  font-size: calc(18px * var(--text-scale, 1));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stamp:active {
+  transform: translateY(1px);
+  background: #0a738f1f;
+}
+
+.stampbubble {
+  flex: 0 0 auto;
+  min-height: 22px;
+  padding: 3px 10px;
+  border-radius: 11px;
+  background: #0a738f14;
+  border: 1px solid #0a738f33;
+  font-size: calc(12px * var(--text-scale, 1));
+  color: #0a5f77;
+  text-align: center;
+}
+
+.stampbubble.empty {
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.stampbubble.mine {
+  background: #ffc83d26;
+  border-color: #d99a1f44;
+}
+
+.stampbubble b {
+  margin-right: 4px;
+  font-size: calc(10px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* ---------- short phones ---------- */
+
+@media (max-height: 720px) {
+  .view {
+    gap: 8px;
+  }
+
+  .card {
+    padding: 11px;
+  }
+
+  .key {
+    min-height: 44px;
+  }
+
+  /* HEX adds a keypad row and a second memo row: keep both inside the fold */
+  .keys--hex .key {
+    min-height: 38px;
+    font-size: calc(16.5px * var(--text-scale, 1));
+  }
+
+  .memo--hex .memo__digit {
+    min-height: 20px;
+  }
+
+  .pips .pip {
+    height: 24px;
+  }
+
+  /* the online battle adds the stamp row: keep the keypad inside the fold */
+  .stampbar .stamp {
+    min-height: 30px;
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+
+  .stampbubble {
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+
+  .codebox {
+    font-size: calc(28px * var(--text-scale, 1));
+  }
+
+  .verdict {
+    padding-top: 8px;
+  }
+
+  .verdict__mark {
+    font-size: calc(34px * var(--text-scale, 1));
+  }
+
+  /* the result log gives up a little more room so the buttons stay in the fold */
+  .log--result {
+    max-height: clamp(120px, 22vh, 160px);
+  }
+
+  /* The result screen has to hold the words, the numbers, the revealed code
+     and the log in 667 points: each gives a little, so the log's head and
+     first card still show above the fold and the buttons keep their place. */
+  .view.result .verdict {
+    padding: 4px 0 0;
+  }
+
+  .view.result .verdict__mark {
+    font-size: calc(30px * var(--text-scale, 1));
+  }
+
+  .view.result .verdict h1 {
+    font-size: calc(24px * var(--text-scale, 1));
+  }
+
+  .view.result .stats > div {
+    padding: 6px 11px;
+  }
+
+  .view.result .card.reveal {
+    padding: 9px 11px;
+  }
+
+  .view.result .verdict__actions .btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  #app {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .key {
+    font-size: calc(19px * var(--text-scale, 1));
+  }
+
+  .picks--digits {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* ---------- opening: the code lines up and the lock gives way ----------
+   One fixed layer, once per launch. Digits pop in one after another, the ring
+   pulses, then at ~1.0 s the shackle lifts open, a gold burst spreads and the
+   code turns gold. Every moving part is transform/opacity only. The layer is
+   gone from the document when it ends, and a tap ends it at once. */
+
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 42%, #cfe9f7 0%, #dbeaf6 46%, #eef5fb 100%);
+  touch-action: manipulation;
+  animation: openingIn 0.18s ease-out both;
+  transition: opacity 0.2s ease;
+}
+
+.opening.is-done {
+  opacity: 0;
+}
+
+/* Only once the layer has really left the document (or if remove() failed) does
+   it stop taking touches. Until then it keeps them, so a tap cannot fall
+   through to a button during the fade. */
+.opening.is-gone {
+  pointer-events: none;
+}
+
+.opening__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  transform: translateY(-8px);
+}
+
+.opening__code {
+  display: flex;
+  gap: 9px;
+}
+
+.opening__digit {
+  width: 52px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid #0a738faa;
+  background: radial-gradient(circle at 50% 30%, #0a738f29, #f8fcff);
+  color: #10263a;
+  font-size: 32px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 16px #0a738f1f;
+  opacity: 0;
+  transform: translateY(14px) scale(0.86);
+  animation: openingDigit 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.4) forwards;
+  animation-delay: calc(0.08s + var(--i) * 0.12s);
+  transition: color 0.24s ease, border-color 0.24s ease, box-shadow 0.3s ease;
+}
+
+.opening.is-unlocked .opening__digit {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 20px #d99a1f66, inset 0 0 16px #d99a1f26;
+}
+
+.opening__lockwrap {
+  position: relative;
+  width: 156px;
+  height: 172px;
+  display: grid;
+  place-items: center;
+}
+
+.opening__lock {
+  position: relative;
+  display: block;
+  width: 116px;
+  height: 145px;
+  overflow: visible;
+  filter: drop-shadow(0 0 16px #0a738f4d);
+}
+
+.opening__shackle {
+  transform-box: view-box;
+  transform-origin: 73% 48%;
+  transform: translateY(0) rotate(0deg);
+  transition: transform 0.42s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.opening.is-unlocked .opening__shackle {
+  transform: translate(12px, -24px) rotate(-10deg);
+}
+
+.opening__body,
+.opening__hole {
+  transition: filter 0.28s ease;
+}
+
+.opening.is-unlocked .opening__body {
+  filter: drop-shadow(0 0 14px #9a6400) brightness(1.35);
+}
+
+.opening.is-unlocked .opening__lock {
+  transform: scale(1.06);
+  transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.opening.is-unlocked .opening__hole {
+  filter: drop-shadow(0 0 8px #9a6400);
+}
+
+.opening__ring {
+  position: absolute;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 2px solid #0a738f66;
+  animation: openingRing 1.2s ease-out infinite;
+  pointer-events: none;
+}
+
+.opening.is-unlocked .opening__ring {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.opening__burst {
+  position: absolute;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8 0%, #f0b429bb 32%, transparent 62%);
+  opacity: 0;
+  transform: scale(0.4);
+  pointer-events: none;
+}
+
+.opening.is-unlocked .opening__burst {
+  animation: openingBurst 0.62s ease-out both;
+}
+
+.opening__word {
+  margin: 0;
+  padding-left: 0.42em;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.42em;
+  color: #0a738f;
+}
+
+.opening__word span {
+  color: var(--gold);
+}
+
+@keyframes openingIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes openingDigit {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes openingRing {
+  0% { transform: scale(0.75); opacity: 0.55; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+@keyframes openingBurst {
+  0% { opacity: 0.95; transform: scale(0.35); }
+  55% { opacity: 0.7; transform: scale(2.05); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening {
+    display: none;
+  }
+}
