@@ -248,23 +248,43 @@ async function defusePwa(dir, log) {
   return { manifests, workers };
 }
 
-/** Adds the bridge as the first script of the document. */
-async function injectBridge(dir, game) {
-  const entry = join(dir, game.entry || 'index.html');
-  if (!existsSync(entry)) throw new Error(`${game.id}: entry ${game.entry || 'index.html'} not found`);
-  let html = await readFile(entry, 'utf8');
+/**
+ * Adds the bridge as the first script of one page. `depth` is how many folders
+ * the page sits below games/{id}/: 0 for the entry, 1 for a page such as
+ * 2d/index.html. A game with more than one screen (ICE WOLF: the mode
+ * launcher at the root, the 2D and 3D games under 2d/ and 3d/) lists those
+ * pages in `bridgePages` so every screen gets the same box tab, settings and
+ * PRO answers, with the script paths that match its folder.
+ */
+async function injectBridgePage(dir, game, relative, depth) {
+  const page = join(dir, relative);
+  if (!existsSync(page)) throw new Error(`${game.id}: bridge page ${relative} not found`);
+  let html = await readFile(page, 'utf8');
   if (html.includes('shared/bridge.js')) return false;
   const tags = [
-    '<script src="tgb-game.js"></script>',
-    `<script src="../../shared/bridge.js" data-game="${game.id}"></script>`
+    `<script src="${'../'.repeat(depth)}tgb-game.js"></script>`,
+    `<script src="${'../'.repeat(depth + 2)}shared/bridge.js" data-game="${game.id}"></script>`
   ].join('\n');
   if (/<head[^>]*>/i.test(html)) {
     html = html.replace(/<head([^>]*)>/i, (m) => `${m}\n${tags}`);
   } else {
     html = `${tags}\n${html}`;
   }
-  await writeFile(entry, html);
+  await writeFile(page, html);
   return true;
+}
+
+/** Adds the bridge as the first script of the document (and any bridge pages). */
+async function injectBridge(dir, game) {
+  const entryRel = game.entry || 'index.html';
+  if (!existsSync(join(dir, entryRel))) throw new Error(`${game.id}: entry ${entryRel} not found`);
+  const injected = await injectBridgePage(dir, game, entryRel, 0);
+  let extra = 0;
+  for (const relative of game.bridgePages || []) {
+    if (await injectBridgePage(dir, game, relative, relative.split('/').length - 1)) extra += 1;
+  }
+  if (extra) console.log(`  bridge: also injected into ${extra} page(s)`);
+  return injected;
 }
 
 async function gameConfig(game) {
@@ -406,6 +426,7 @@ async function packGame(game) {
     bytes,
     webpConverted: images.converted,
     storeArtRemoved: pruned,
+    bridgePages: (game.bridgePages || []).length,
     patchesApplied: patches,
     sha256: hash.digest('hex').slice(0, 16),
     builtAt: new Date().toISOString()

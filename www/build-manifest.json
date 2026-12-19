@@ -2,7 +2,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.4.0",
+    "versionName": "1.5.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -457,9 +457,32 @@
       "patchesApplied": 1,
       "sha256": "f436f054ef6756d1",
       "builtAt": "2026-12-14T21:09:01.400Z"
+    },
+    "ice-wolf": {
+      "id": "ice-wolf",
+      "title": "ICE WOLF",
+      "version": "1.3.0",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "landscape",
+      "online": true,
+      "files": 243,
+      "copied": 242,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 1,
+        "workers": 0
+      },
+      "bytes": 13504253,
+      "webpConverted": 1,
+      "storeArtRemoved": 0,
+      "bridgePages": 2,
+      "patchesApplied": 31,
+      "sha256": "d4daba140dd7355c",
+      "builtAt": "2026-12-19T05:27:19.049Z"
     }
   },
-  "generatedAt": "2026-12-14T21:25:10.468Z",
-  "totalBytes": 132378659,
-  "totalFiles": 2307
+  "generatedAt": "2026-12-19T05:27:19.134Z",
+  "totalBytes": 145882912,
+  "totalFiles": 2550
 }

@@ -75,14 +75,14 @@ const publicCatalog = await page.evaluate(() => fetch('catalog.json', { cache: '
 const windowFields = publicCatalog.games.map((game) => [game.id, game.freeDays, game.addedAt]);
 check('the lobby catalog carries the 7-day (one week) new-free window', publicCatalog.games.every((game) => game.freeDays === 7 && Object.prototype.hasOwnProperty.call(game, 'addedAt')), windowFields);
 check('the always-free titles are playable', freeGames.length === 10 && ['linezap', 'kachi', 'eleven', 'pento-atlas', 'pento-birds', 'pento-dinos', 'pazspin', 'puzdebi', 'monblo', 'stress-blast'].every((id) => freeGames.includes(id)), freeGames);
-check('twenty titles ship in 1.4.0', playableGames.length === 20, playableGames);
+check('twenty-one titles ship in 1.5.0', playableGames.length === 21, playableGames);
 check('JANKeN and CODE DUEL are playable in 1.1.0', ['janken', 'code-duel'].every((id) => lobbyState.games.find((g) => g.id === id).status === 'playable'));
 check('free titles carry no time limit', lobbyState.games.filter((g) => g.tier === 'free').every((g) => g.access.kind === 'free' && g.access.canPlay));
 check('lobby language is Japanese', lobbyState.locale === 'ja', lobbyState.locale);
 const signinNames = await page.locator('.mini-card--soon .mini-card__title').allInnerTexts();
-check('the home shows the coming-soon row', signinNames.length === 2, signinNames);
-check('the coming-soon row leads with the announced titles',
-  JSON.stringify(signinNames) === JSON.stringify(['ICE WOLF', 'DOROKEI']), signinNames);
+check('the home shows the coming-soon row', signinNames.length === 1, signinNames);
+check('the coming-soon row keeps DOROKEI as the announced title',
+  JSON.stringify(signinNames) === JSON.stringify(['DOROKEI']), signinNames);
 await page.locator('.mini-card--soon').first().click();
 await page.waitForTimeout(200);
 const soonToast = await page.locator('#toast').innerText();
@@ -90,9 +90,9 @@ check('tapping a coming-soon card says it is coming', /順次追加予定/.test(
 const portrait = await overflow(page);
 check('lobby has no horizontal overflow (portrait)', portrait.overflow <= 1, portrait);
 const heroTitle = await page.locator('.hero__title').innerText();
-check('the home headline keeps the advertised nineteen', /19本/.test(heroTitle), heroTitle);
+check('the home headline keeps the advertised twenty', /20本/.test(heroTitle), heroTitle);
 const homeCount = await page.locator('.stats .stat__value').first().innerText();
-check('the home counts nineteen titles (the quiet arrival is not advertised)', homeCount === '19', homeCount);
+check('the home counts twenty titles (the quiet arrival is not advertised)', homeCount === '20', homeCount);
 await shot(page, 'lobby-home');
 
 await page.click('[data-tab="games"]');
@@ -102,12 +102,12 @@ check('games grid lists all 22 titles', cards === 22, cards);
 const freeBadges = await page.locator('.badge--free').count();
 check('ten free badges are shown', freeBadges === 10, freeBadges);
 const updateBadges = await page.locator('#games-grid .badge--update').allInnerTexts();
-check('the renewed titles show their version', updateBadges.length === 2 && /Kachi|v1\.0\.3/.test(updateBadges.join(' ')) && /ATLAS|v1\.0\.1/.test(updateBadges.join(' ')), updateBadges);
+check('no title wears the 更新 badge in 1.5.0 (ICE WOLF arrives, nothing is renewed)', updateBadges.length === 0, updateBadges);
 const dinosCard = page.locator('.game-card', { hasText: 'PENTO DINOS' });
 check('PENTO DINOS is in the grid without a NEW badge',
   (await dinosCard.count()) === 1 && (await dinosCard.locator('.badge--new').count()) === 0);
 const soonBadges = await page.locator('#games-grid .badge--soon').count();
-check('two coming-soon badges are shown', soonBadges === 2, soonBadges);
+check('one coming-soon badge is shown (DOROKEI)', soonBadges === 1, soonBadges);
 await shot(page, 'games');
 
 await page.setViewportSize({ width: 844, height: 390 });
@@ -222,7 +222,7 @@ await page.waitForFunction(() => {
 const licenseText = (await licenseFrame.locator('body').innerText()).trim();
 check('licenses.txt opens inside the app', licenseText.length > 20);
 check('the license sheet lists the games that ship', /PENTO ATLAS/.test(licenseText) && /LINEZAP/.test(licenseText), licenseText.slice(0, 80));
-check('the license sheet drops a title that has not shipped', !/ICE WOLF/.test(licenseText));
+check('the license sheet lists ICE WOLF and drops DOROKEI (not shipped yet)', /ICE WOLF/.test(licenseText) && !/DOROKEI/.test(licenseText), licenseText.slice(-200));
 check('the license sheet credits the 1.3.0 titles', /PENTO DOGS/.test(licenseText) && /PENTO BIRDS/.test(licenseText) && /PUZZLE de BINGO/.test(licenseText) && /IAI!!/.test(licenseText));
 check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 200));
 check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
@@ -333,7 +333,9 @@ const gameExpectations = {
   'code-duel': { proKey: 'codeDuel.pro', proCheck: (v) => JSON.parse(v).entitled === true },
   // IAI!! keeps PRO only in its native StoreKit plugin; the packed copy reads
   // the box's access instead, so there is no storage flag to look for.
-  iai: { proKey: null }
+  iai: { proKey: null },
+  // ICE WOLF's launcher and 3D game read iceWolfProOwned ('1').
+  'ice-wolf': { proKey: 'iceWolfProOwned', proCheck: (v) => v === '1' }
 };
 
 for (const id of playableGames) {
@@ -422,6 +424,179 @@ for (const id of playableGames) {
   const proOff = await iaiPage.evaluate(() => window.__iaiPro());
   check('iai: the normal version keeps PRO off', proOff === false, proOff);
   await iaiContext.close();
+}
+
+/* ------------------------------------- ICE WOLF: 2D + 3D in one game -- */
+// The mode launcher is the box entry; the 2D classic (free) and the 3D
+// adventure (PRO) are bridge pages below it. The box's access travels with the
+// player into both games, the box settings reach both storage formats, and the
+// ❄ モード handle stays hidden while a match runs (the lobby tab is the way home).
+{
+  const wolfContext = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, locale: 'ja-JP' });
+  const wolfPage = await wolfContext.newPage();
+  const wolfErrors = [];
+  wolfPage.on('pageerror', (error) => wolfErrors.push(`pageerror: ${error.message}`));
+  await wolfPage.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'ja', sound: true, bgm: true, vibration: true, textSize: 'standard' }));
+  });
+  await wolfPage.goto(`${base}/games/ice-wolf/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await wolfPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  await wolfPage.waitForTimeout(1200);
+  const launcher = await wolfPage.evaluate(() => ({
+    proSeeded: localStorage.getItem('iceWolfProOwned'),
+    proV1: (() => { try { return JSON.parse(localStorage.getItem('iceWolfProV1') || 'null'); } catch (error) { return null; } })(),
+    lang: localStorage.getItem('iceWolfLanguage'),
+    chosen: localStorage.getItem('iceWolfLanguageChosen'),
+    settings: (() => { try { return JSON.parse(localStorage.getItem('iceWolfSettingsV2') || 'null'); } catch (error) { return null; } })(),
+    sound: localStorage.getItem('iceWolfSoundEnabled'),
+    cta: document.getElementById('cta3d').textContent,
+    tabs: document.querySelectorAll('#tgb-home-tab').length
+  }));
+  check('ICE WOLF: the launcher seeds both PRO flags', launcher.proSeeded === '1' && launcher.proV1 && launcher.proV1.pro === true && launcher.proV1.productId === 'jp.signlink.IceWolf.pro', launcher);
+  check('ICE WOLF: the box language reaches the launcher and both games', launcher.lang === 'ja' && launcher.chosen === '1', launcher);
+  check('ICE WOLF: the box sound / BGM / vibration / text size reach the 3D record', launcher.settings && launcher.settings.sound === true && launcher.settings.bgm === true && launcher.settings.vibration === true && launcher.settings.textSize === 'standard', launcher.settings);
+  check('ICE WOLF: the 2D sound key is written from the box setting', launcher.sound === '1', launcher.sound);
+  check('ICE WOLF: the 3D card is open with PRO', launcher.cta === 'あそぶ' && launcher.tabs === 1, launcher);
+  await shot(wolfPage, 'game-ice-wolf-launcher');
+  await wolfPage.click('#play2d');
+  await wolfPage.waitForURL((url) => url.pathname.endsWith('/games/ice-wolf/2d/index.html') && url.search.includes('access=pro'), { timeout: 30000 });
+  await wolfPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  await wolfPage.waitForFunction(() => document.querySelector('[data-action="start"]'), null, { timeout: 30000 });
+  await wolfPage.waitForTimeout(2500);
+  const twoD = await wolfPage.evaluate(() => ({
+    access: window.TGamesBox.access,
+    pro: window.TGamesBox.entitlement.pro,
+    tab: Boolean(document.getElementById('tgb-home-tab')),
+    labels: [...document.querySelectorAll('.iw-menu button')].map((node) => node.textContent.trim().replace(/\s+/g, ' ')),
+    handle: (() => { const node = document.getElementById('iwModeReturn'); return node ? getComputedStyle(node).display : null; })(),
+    proV1: (() => { try { return JSON.parse(localStorage.getItem('iceWolfProV1') || 'null'); } catch (error) { return null; } })()
+  }));
+  check('ICE WOLF 2D: the box tab and PRO follow the player into the 2D page', twoD.access === 'pro' && twoD.pro === true && twoD.tab === true, twoD);
+  check('ICE WOLF 2D: the Japanese home buttons are in Japanese', ['ゲーム開始 ›', 'ステージ', 'オンライン', '遊び方', '戦績', '設定'].every((word) => twoD.labels.some((label) => label.startsWith(word))), twoD.labels);
+  check('ICE WOLF 2D: the 2D store cache says PRO', twoD.proV1 && twoD.proV1.pro === true, twoD.proV1);
+  check('ICE WOLF 2D: the ❄ モード handle is there on the menu', twoD.handle !== 'none', twoD.handle);
+  await shot(wolfPage, 'game-ice-wolf-2d-menu');
+  await wolfPage.click('[data-action="start"]');
+  await wolfPage.waitForTimeout(1200);
+  const twoDPlay = await wolfPage.evaluate(() => ({
+    handle: getComputedStyle(document.getElementById('iwModeReturn')).display,
+    roleText: (document.querySelector('.iw-screen.iw-show') ? document.querySelector('.iw-screen.iw-show').textContent.trim().replace(/\s+/g, ' ') : '').slice(0, 24)
+  }));
+  check('ICE WOLF 2D: the ❄ モード handle is hidden once the match starts', twoDPlay.handle === 'none', twoDPlay);
+  check('ICE WOLF 2D: the role reveal speaks Japanese', /あなたの役割/.test(twoDPlay.roleText) && /人狼|人間/.test(twoDPlay.roleText), twoDPlay.roleText);
+  // The 2D page's box tab still asks first and goes to the lobby root.
+  await wolfPage.click('#tgb-home-tab');
+  await wolfPage.waitForSelector('.tgb-home-confirm__stay', { timeout: 5000 });
+  const twoDAsk = await wolfPage.locator('.tgb-home-confirm__title').innerText();
+  check('ICE WOLF 2D: the box tab asks in Japanese', /ロビーに戻りますか/.test(twoDAsk), twoDAsk);
+  await wolfPage.click('.tgb-home-confirm__leave');
+  await wolfPage.waitForURL((url) => !url.pathname.includes('/games/'), { timeout: 15000 });
+  await wolfPage.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 15000 }).catch(() => {});
+  check('ICE WOLF 2D: the box tab returns to the lobby from a bridge page', !wolfPage.url().includes('/games/'), wolfPage.url());
+
+  // 3D from the launcher: the access query goes along, PRO is on (opened as
+  // PRO), and in a match the countdown timer clears the box tab while the
+  // ❄ モード handle is hidden.
+  await wolfPage.goto(`${base}/games/ice-wolf/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await wolfPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  await wolfPage.waitForTimeout(800);
+  await wolfPage.click('#play3d');
+  await wolfPage.waitForURL((url) => url.pathname.endsWith('/games/ice-wolf/3d/index.html') && url.search.includes('access=pro'), { timeout: 30000 });
+  await wolfPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  await wolfPage.waitForTimeout(2500);
+  const threeD = await wolfPage.evaluate(() => ({
+    access: window.TGamesBox.access,
+    pro: window.TGamesBox.entitlement.pro,
+    tab: Boolean(document.getElementById('tgb-home-tab')),
+    appPro: Boolean(window.iceWolf && window.iceWolf.pro),
+    handle: (() => { const node = document.getElementById('iwModeReturn'); if (!node) return null; return { display: getComputedStyle(node).display, menu: node.dataset.menu }; })()
+  }));
+  check('ICE WOLF 3D: the box tab and PRO follow the player into the 3D page', threeD.access === 'pro' && threeD.pro === true && threeD.tab === true, threeD);
+  check('ICE WOLF 3D: the 3D game itself reads PRO as owned', threeD.appPro === true, threeD);
+  check('ICE WOLF 3D: the ❄ モード handle is on the menu', threeD.handle && threeD.handle.display !== 'none' && threeD.handle.menu === 'open', threeD.handle);
+  await shot(wolfPage, 'game-ice-wolf-3d-menu');
+  const skipButton = wolfPage.locator('#opening .skip');
+  if (await skipButton.count() && await skipButton.first().isVisible().catch(() => false)) { await skipButton.first().click().catch(() => {}); await wolfPage.waitForTimeout(400); }
+  await wolfPage.click('#startBtn');
+  await wolfPage.waitForTimeout(700);
+  const briefButton = wolfPage.locator('#briefStart');
+  if (await briefButton.isVisible().catch(() => false)) await briefButton.click().catch(() => {});
+  await wolfPage.waitForTimeout(2500);
+  const threeDPlay = await wolfPage.evaluate(() => {
+    const rectOf = (id) => { const node = document.getElementById(id); if (!node) return null; const box = node.getBoundingClientRect(); return box.width && box.height ? box : null; };
+    const tab = rectOf('tgb-home-tab');
+    const timer = rectOf('timerCard');
+    let overlap = 0;
+    if (tab && timer) {
+      const w = Math.max(0, Math.min(tab.right, timer.right) - Math.max(tab.left, timer.left));
+      const h = Math.max(0, Math.min(tab.bottom, timer.bottom) - Math.max(tab.top, timer.top));
+      overlap = w * h;
+    }
+    const handleNode = document.getElementById('iwModeReturn');
+    return {
+      tab: tab ? { y: Math.round(tab.top), h: Math.round(tab.height) } : null,
+      timer: timer ? { y: Math.round(timer.top) } : null,
+      overlap,
+      handle: handleNode ? getComputedStyle(handleNode).display : null
+    };
+  });
+  check('ICE WOLF 3D: the box tab does not cover the countdown timer', threeDPlay.tab && threeDPlay.timer && threeDPlay.overlap === 0, threeDPlay);
+  check('ICE WOLF 3D: the ❄ モード handle is hidden during play', threeDPlay.handle === 'none', threeDPlay);
+  await shot(wolfPage, 'game-ice-wolf-3d-play');
+  await wolfPage.click('#tgb-home-tab');
+  await wolfPage.waitForSelector('.tgb-home-confirm__leave', { timeout: 5000 });
+  await wolfPage.click('.tgb-home-confirm__leave');
+  await wolfPage.waitForURL((url) => !url.pathname.includes('/games/'), { timeout: 15000 });
+  check('ICE WOLF 3D: the box tab returns to the lobby from the 3D page', !wolfPage.url().includes('/games/'), wolfPage.url());
+  check('ICE WOLF: no uncaught page error', wolfErrors.filter((entry) => entry.startsWith('pageerror:')).length === 0, wolfErrors.slice(0, 4));
+  await wolfContext.close();
+}
+
+/* ------------------------------- ICE WOLF in the normal version (basic) -- */
+// The 2D classic stays free; the 3D card locks and its tap opens the box pass
+// sheet (never a standalone unlock). The box settings reach both storage formats.
+{
+  const basicContext = await browser.newContext({ viewport: { width: 844, height: 390 }, locale: 'ja-JP' });
+  const basicPage = await basicContext.newPage();
+  await basicPage.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'en', sound: false, bgm: false, vibration: false, textSize: 'xlarge' }));
+    // A finished ticket left PRO behind.
+    localStorage.setItem('iceWolfProOwned', '1');
+    localStorage.setItem('iceWolfProV1', JSON.stringify({ pro: true, productId: 'jp.signlink.IceWolf.pro' }));
+  });
+  await basicPage.goto(`${base}/games/ice-wolf/index.html?access=basic`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await basicPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  await basicPage.waitForTimeout(1200);
+  const basic = await basicPage.evaluate(() => ({
+    access: window.TGamesBox.access,
+    pro: window.TGamesBox.entitlement.pro,
+    locked: document.getElementById('play3d').classList.contains('locked'),
+    lang: localStorage.getItem('iceWolfLanguage'),
+    chosen: localStorage.getItem('iceWolfLanguageChosen'),
+    settings: (() => { try { return JSON.parse(localStorage.getItem('iceWolfSettingsV2') || 'null'); } catch (error) { return null; } })(),
+    sound: localStorage.getItem('iceWolfSoundEnabled'),
+    proV1: (() => { try { return JSON.parse(localStorage.getItem('iceWolfProV1') || 'null'); } catch (error) { return null; } })(),
+    proOwned: localStorage.getItem('iceWolfProOwned')
+  }));
+  check('ICE WOLF in the normal version: the 3D card is locked and PRO flags are off', basic.access === 'basic' && basic.pro === false && basic.locked === true && basic.proOwned === '0' && basic.proV1 && basic.proV1.pro === false, basic);
+  check('ICE WOLF: box language / sound / BGM / vibration / text size reach both formats', basic.lang === 'en' && basic.chosen === '1' && basic.settings && basic.settings.sound === false && basic.settings.bgm === false && basic.settings.vibration === false && basic.settings.textSize === 'xlarge' && basic.sound === '0', basic);
+  await basicPage.click('#play3d');
+  await basicPage.waitForTimeout(500);
+  const proSheet = await basicPage.evaluate(() => ({ open: !document.getElementById('proSheet').hidden, url: location.pathname }));
+  check('ICE WOLF in the normal version: the 3D card opens the box pass sheet, not the game', proSheet.open && proSheet.url.endsWith('/games/ice-wolf/index.html'), proSheet);
+  await basicPage.click('#closeSheet');
+  await basicPage.click('#play2d');
+  await basicPage.waitForURL((url) => url.pathname.endsWith('/games/ice-wolf/2d/index.html') && url.search.includes('access=basic'), { timeout: 30000 });
+  await basicPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  await basicPage.waitForFunction(() => document.querySelector('[data-action="start"]'), null, { timeout: 30000 });
+  await basicPage.waitForTimeout(2000);
+  const twoBasic = await basicPage.evaluate(() => ({
+    access: window.TGamesBox.access,
+    pro: window.TGamesBox.entitlement.pro,
+    canStart: Boolean(document.querySelector('[data-action="start"]'))
+  }));
+  check('ICE WOLF 2D classic is free: the 2D page opens in the normal version', twoBasic.access === 'basic' && twoBasic.pro === false && twoBasic.canStart, twoBasic);
+  await basicContext.close();
 }
 
 /* --------------------------------- JANKeN / CODE DUEL box wiring -- */
@@ -720,8 +895,11 @@ for (const id of playableGames) {
   await page.click('#open-news');
   await page.waitForSelector('#sheet-news:not([hidden])');
   const allNews = await page.locator('#news-list .news-item').count();
-  check('the news sheet lists every announcement', allNews === 5, allNews);
+  check('the news sheet lists every announcement', allNews === 6, allNews);
+  const newestTitle = await page.locator('#news-list .news-item__title').first().innerText();
+  check('the newest announcement is ICE WOLF arriving', /ICE WOLF/.test(newestTitle), newestTitle);
   const newsText = await page.locator('#news-list').innerText();
+  check('the ICE WOLF news names both modes (2D free, 3D PRO)', /2D クラシック（無料）/.test(newsText) && /3D アドベンチャー（PRO）/.test(newsText), newsText.slice(0, 260));
   check('the renewal notes name the three titles with their contents',
     /PENTO BIRDS 1\.1\.0/.test(newsText) && /Kachi Kachi Catch 1\.0\.2/.test(newsText) && /PENTO VEHICLES 1\.0\.2/.test(newsText), newsText.slice(0, 200));
   const dinosAnnouncement = await page.locator('#news-list .news-item__title', { hasText: 'PENTO DINOS' }).count();
@@ -734,7 +912,7 @@ for (const id of playableGames) {
     newsText.includes('テトリス✖️モンスターバトルの組み合わせ👾') && newsText.includes('これであなたもF気分…⁉️🪐☄️👈'), newsText.slice(0, 240));
   check('Kachi 1.0.3 and its 16 languages are announced', /Kachi Kachi Catch 1\.0\.3/.test(newsText) && /16言語/.test(newsText), newsText.slice(0, 400));
   check('the IAI!! update is announced', /IAI!!/.test(newsText));
-  check('the release plan names what is still coming', /ICE WOLF/.test(newsText) && /DOROKEI/.test(newsText));
+  check('the release plan names what is still coming', /次回：DOROKEI/.test(newsText), newsText.slice(-260));
   const mailHref = await page.locator('#request-mail').getAttribute('href');
   check('the request box opens a mail draft to the unified address', /^mailto:t\.maks\.ts@gmail\.com\?subject=/.test(mailHref || ''), mailHref);
   await shot(page, 'news-sheet');

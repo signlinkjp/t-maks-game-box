@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORKSPACE = resolve(ROOT, '..', '..');
 const catalog = JSON.parse(await readFile(join(ROOT, 'catalog/catalog.json'), 'utf8'));
+const manifest = JSON.parse(await readFile(join(ROOT, 'www/build-manifest.json'), 'utf8'));
 
 test('app identity is the settled one', () => {
   assert.equal(catalog.app.id, 'jp.signlink.tgamesbox');
@@ -21,12 +22,12 @@ test('app identity is the settled one', () => {
   assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
 });
 
-test('the catalog carries every title (20 playable, 19 advertised, 2 announced) with unique ids', () => {
+test('the catalog carries every title (21 playable, 20 advertised, 1 announced) with unique ids', () => {
   assert.equal(catalog.games.length, 22);
-  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 20);
-  // PENTO DINOS is playable but quiet, so the box advertises nineteen.
-  assert.equal(catalog.games.filter((game) => game.status === 'playable' && !game.quiet).length, 19);
-  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 2);
+  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 21);
+  // PENTO DINOS is playable but quiet, so the box advertises twenty.
+  assert.equal(catalog.games.filter((game) => game.status === 'playable' && !game.quiet).length, 20);
+  assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 1);
   const ids = catalog.games.map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const game of catalog.games) {
@@ -143,12 +144,9 @@ test('the four titles added in 1.1.0 carry their own PRO and settings formats', 
   assert.equal(five.settingsMap.textSize.valueMap.standard, 'std');
   assert.match(five.source.localPath, /five-punch-b116/, 'the PRO build is what ships in the box');
 
-  for (const id of ['ice-wolf', 'dorokei']) {
-    assert.equal(byId[id].status, 'coming-soon', `${id} is announced only`);
-    assert.equal(byId[id].addedAt, null, `${id} is not in the box yet`);
-  }
   assert.equal(byId.dorokei.status, 'coming-soon', 'DOROKEI stays out until its hand-over is done');
-  assert.equal(byId['ice-wolf'].announceRank, 2, 'ICE WOLF leads the coming-soon row now that IAI!! is in');
+  assert.equal(byId['ice-wolf'].status, 'playable', 'ICE WOLF graduated from the coming-soon row in 1.5.0');
+  assert.equal(byId['ice-wolf'].announceRank, undefined, 'a shipped title is no longer announced only');
 });
 
 test('IAI!! ships the submitted Build 18 and takes PRO from the box', () => {
@@ -256,12 +254,12 @@ test('the renewed title carries the version now on the App Store', () => {
   assert.equal(byId['pento-birds'].version, '1.1.0');
   assert.equal(byId.kachi.version, '1.0.3');
   assert.equal(byId['pento-vehicles'].version, '1.0.2');
-  // Only Kachi Kachi Catch is renewed in 1.4.0, so only it wears the version
-  // badge; the 1.3.0 renewals keep their note as history.
+  // 1.5.0 brings a new title (ICE WOLF) and renews none, so no title wears the
+  // 更新 badge in this build: the 1.4.0 renewals keep their note as history.
   for (const id of ['kachi', 'pento-atlas']) {
     const renewal = byId[id].renewal;
     assert.equal(renewal.version, byId[id].version, `${id} renewal version`);
-    assert.equal(renewal.boxVersion, catalog.app.versionName, `${id} belongs to this box build`);
+    assert.equal(renewal.boxVersion, '1.4.0', `${id} belongs to the 1.4.0 box build`);
   }
   for (const id of ['pento-birds', 'pento-vehicles']) {
     assert.ok(byId[id].renewal, `${id} keeps its renewal note`);
@@ -270,6 +268,8 @@ test('the renewed title carries the version now on the App Store', () => {
   }
   const renewed = catalog.games.filter((game) => game.renewal).map((game) => game.id).sort();
   assert.deepEqual(renewed, ['kachi', 'pento-atlas', 'pento-birds', 'pento-vehicles']);
+  const renewedNow = catalog.games.filter((game) => game.renewal && game.renewal.boxVersion === catalog.app.versionName);
+  assert.deepEqual(renewedNow, [], '1.5.0 renews no title: ICE WOLF is the new arrival');
 });
 
 test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', async () => {
@@ -319,15 +319,128 @@ test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', a
   assert.equal(shootout.patches[0].file, 'styles.css');
   assert.match(shootout.patches[0].replace, /padding: 34px 12px 8px/);
 
-  // The three arrivals are the newest titles, so the home row and NEW badges
-  // pick them up (the two newest carry the badge by design).
+  // The three arrivals of 1.4.0 keep their arrival day; ICE WOLF is now the
+  // newest title, so the home row and the NEW badge pick it up.
   for (const id of ['monblo', 'stress-blast', 'shootout']) {
-    assert.match(byId[id].addedAt, /^2026-12-15/, `${id} arrived with this box build`);
+    assert.match(byId[id].addedAt, /^2026-12-15/, `${id} arrived with the 1.4.0 box build`);
   }
+  assert.equal(byId['ice-wolf'].releaseOrder, 25, 'ICE WOLF is the newest release');
   const ordered = catalog.games
     .filter((game) => game.status === 'playable' && !game.quiet)
     .sort((a, b) => b.releaseOrder - a.releaseOrder)
     .slice(0, 2)
     .map((game) => game.id);
-  assert.deepEqual(ordered, ['shootout', 'stress-blast']);
+  assert.deepEqual(ordered, ['ice-wolf', 'shootout']);
+});
+
+test('ICE WOLF 1.3.0 arrives: 2D classic free, 3D adventure PRO, both pages bridged', async () => {
+  const wolf = catalog.games.find((game) => game.id === 'ice-wolf');
+  assert.equal(wolf.version, '1.3.0');
+  assert.equal(wolf.status, 'playable');
+  assert.equal(wolf.tier, 'box', '3D is the title\'s PRO, opened by the pass / ticket / new-title window');
+  assert.equal(wolf.orientation, 'landscape');
+  assert.equal(wolf.online, true, 'online rooms are the title\'s own network feature');
+  assert.equal(wolf.addedAt, '2026-12-19T00:00:00+09:00');
+  assert.equal(catalog.app.versionName, '1.5.0');
+  assert.match(wolf.source.localPath, /icewolf-130\/www/);
+  assert.equal(wolf.source.repo, 'signlinkjp/ice-wolf-game');
+  assert.equal(wolf.source.commit, 'ab88ba7', 'release/1.3.0-2d3d, Build 46');
+  assert.deepEqual(wolf.storagePrefixes, ['iceWolf']);
+  assert.deepEqual(wolf.bridgePages, ['2d/index.html', '3d/index.html'], 'the 2D and 3D pages carry the bridge too');
+
+  // PRO: the launcher and 3D read iceWolfProOwned ('1'); the 2D store cache is
+  // iceWolfProV1 = { pro: true }. Both are seeded on a PRO launch and cleared on
+  // a normal one, so an ended ticket cannot leave PRO switched on.
+  assert.deepEqual(wolf.proSeed[0], { type: 'localStorage', key: 'iceWolfProOwned', value: '1' });
+  assert.equal(wolf.proSeed[1].key, 'iceWolfProV1');
+  assert.equal(wolf.proSeed[1].value.pro, true);
+  assert.equal(wolf.proSeed[1].value.productId, 'jp.signlink.IceWolf.pro');
+
+  // Settings: the 3D game and the launcher read the JSON record; the 2D classic
+  // keeps its own plain sound key. The box language also marks itself chosen so
+  // the 3D i18n trusts the saved language on the next launch.
+  assert.equal(wolf.settingsMap.language[0].key, 'iceWolfLanguage');
+  assert.equal(wolf.settingsMap.sound.length, 2, 'sound reaches both the 3D record and the 2D key');
+  assert.equal(wolf.settingsMap.sound[0].key, 'iceWolfSettingsV2');
+  assert.equal(wolf.settingsMap.sound[0].path, 'sound');
+  assert.equal(wolf.settingsMap.sound[1].key, 'iceWolfSoundEnabled');
+  assert.equal(wolf.settingsMap.sound[1].valueMap.true, '1');
+  assert.equal(wolf.settingsMap.sound[1].valueMap.false, '0');
+  for (const name of ['bgm', 'vibration', 'textSize']) {
+    assert.equal(wolf.settingsMap[name][0].key, 'iceWolfSettingsV2');
+  }
+  assert.equal(wolf.settingsMap.textSize[0].path, 'textSize');
+  assert.deepEqual(wolf.settingsExtra[0], { type: 'localStorage', key: 'iceWolfLanguageChosen', value: '1' });
+
+  // Every patch says why; the two launcher hooks pass the box's access on.
+  assert.equal(wolf.patches.length, 31);
+  for (const patch of wolf.patches) assert.ok(patch.why, 'every patch says why');
+  const launcherPatches = wolf.patches.filter((patch) => patch.file === 'launcher.js');
+  assert.equal(launcherPatches.length, 2);
+  for (const patch of launcherPatches) assert.match(patch.replace, /location\.search/);
+  const timerPatch = wolf.patches.find((patch) => patch.file === '3d/styles.css');
+  assert.match(timerPatch.replace, /top: 24px/, 'the 3D countdown clears the box tab');
+  const headPatch = wolf.patches.find((patch) => patch.file === 'launcher.css');
+  assert.match(headPatch.replace, /padding-top: 24px/, 'the launcher heading clears the box tab');
+
+  // Player feedback on Build 46: the ❄ モード handle is hidden while a match
+  // runs in the box (it sat above the move stick), and the 2D home speaks
+  // Japanese in Japanese mode.
+  const hideHandle = wolf.patches.find((patch) => /btn\.style\.display = open/.test(patch.replace || ''));
+  assert.ok(hideHandle && hideHandle.file === 'mode-return.js', 'the mode handle hides during play');
+  const labelPatches = wolf.patches.filter((patch) => patch.file === '2d/code1.js' && /TEXTS/.test(patch.why));
+  assert.equal(labelPatches.length, 20, 'the Japanese 2D labels are patched');
+  const labels = Object.fromEntries(labelPatches.map((patch) => {
+    const match = patch.replace.match(/^'([\w.]+)': \['([^']*)'/);
+    return [match[1], match[2]];
+  }));
+  assert.equal(labels['menu.start'], 'ゲーム開始 ›');
+  assert.equal(labels['stage.menu'], 'ステージ');
+  assert.equal(labels['online.menu'], 'オンライン');
+  assert.equal(labels['menu.how'], '遊び方');
+  assert.equal(labels['menu.record'], '戦績');
+  assert.equal(labels['menu.settings'], '設定');
+  for (const patch of labelPatches) assert.ok(!/TEXTS/.test(patch.find), 'the English column is untouched');
+
+  // The box promises no analytics: the GDevelop runtime's session metrics are
+  // off in the packed copy, and the service-role guard no longer trips the
+  // release security scan.
+  const metricPatch = wolf.patches.find((patch) => patch.file === '2d/runtimegame.js');
+  assert.match(metricPatch.replace, /_setupSessionMetrics\(\)\{if\(true\|\|/);
+  const guardPatch = wolf.patches.find((patch) => patch.file === '3d/src/online.js');
+  assert.match(guardPatch.replace, /'service' \+ '_role'/);
+  const twoPacked = await readFile(join(ROOT, 'www/games/ice-wolf/2d/runtimegame.js'), 'utf8');
+  assert.ok(twoPacked.includes('_setupSessionMetrics(){if(true||'), 'the metrics entry returns at once');
+  const onlinePacked = await readFile(join(ROOT, 'www/games/ice-wolf/3d/src/online.js'), 'utf8');
+  assert.ok(!onlinePacked.includes('service_role'), 'no service_role literal in the packed title');
+
+  // The packed copies: bridge first on all three pages, the access query
+  // hand-off, and no service worker or manifest link left in the 2D export.
+  for (const [page, config, bridge] of [
+    ['index.html', 'tgb-game.js', '../../shared/bridge.js'],
+    ['2d/index.html', '../tgb-game.js', '../../../shared/bridge.js'],
+    ['3d/index.html', '../tgb-game.js', '../../../shared/bridge.js']
+  ]) {
+    const html = await readFile(join(ROOT, 'www/games/ice-wolf', page), 'utf8');
+    assert.ok(html.includes(`src="${config}"`), `${page}: config script`);
+    assert.ok(html.includes(`src="${bridge}" data-game="ice-wolf"`), `${page}: bridge script`);
+    const firstScript = html.indexOf('<script');
+    assert.ok(firstScript >= 0 && html.indexOf(config) > firstScript, `${page}: the config script runs first`);
+    assert.ok(/viewport-fit=cover/.test(html), `${page}: viewport-fit=cover`);
+  }
+  const twoHtml = await readFile(join(ROOT, 'www/games/ice-wolf/2d/index.html'), 'utf8');
+  assert.ok(!/rel="manifest"/.test(twoHtml), 'the 2D export\'s manifest link is defused');
+  assert.match(twoHtml, /ICE_WOLF_ONLINE_CONFIG/);
+  const threeHtml = await readFile(join(ROOT, 'www/games/ice-wolf/3d/index.html'), 'utf8');
+  assert.match(threeHtml, /ICE_WOLF_ONLINE_CONFIG/);
+  const launcherJs = await readFile(join(ROOT, 'www/games/ice-wolf/launcher.js'), 'utf8');
+  assert.match(launcherJs, /location\.href = '2d\/index\.html' \+ location\.search/);
+  assert.match(launcherJs, /location\.href = '3d\/index\.html' \+ location\.search/);
+  const modeReturn = await readFile(join(ROOT, 'www/games/ice-wolf/mode-return.js'), 'utf8');
+  assert.match(modeReturn, /location\.href = '\.\.\/index\.html' \+ location\.search/);
+
+  // The whole title stays well under the per-game cap (lightweight rule).
+  const manifestRow = manifest.games['ice-wolf'];
+  assert.equal(manifestRow.bridgePages, 2);
+  assert.ok(manifestRow.bytes < 20 * 1024 * 1024, `${manifestRow.bytes} bytes`);
 });

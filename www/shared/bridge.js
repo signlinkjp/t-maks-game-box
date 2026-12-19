@@ -52,6 +52,20 @@
   };
   var LOBBY_STORE_URL = (CONFIG.app && CONFIG.app.storeUrl) || 'https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox';
 
+  // Where the lobby is, relative to this page. A game's entry sits at
+  // games/{id}/index.html (../../index.html); a bridge page below it, like
+  // ICE WOLF's 2d/ and 3d/ pages, is one level further down for each folder
+  // (../../../index.html). Derived from the path, never hard-coded, so one
+  // bridge serves every page of a multi-screen game.
+  var LOBBY_PATH = (function () {
+    var path = String(location.pathname || '');
+    var match = path.match(/\/games\/[^/]+\/(.+)$/);
+    if (!match) return '../../index.html';
+    var parts = match[1].split('/');
+    parts.pop();
+    return '../../' + parts.map(function () { return '../'; }).join('') + 'index.html';
+  })();
+
   // ---------------------------------------------------------------- storage
 
   var rawStorage = null;
@@ -241,27 +255,38 @@
     if (!rawStorage || !boxSettings()) return; // no box settings yet: leave the game as it is
     var map = CONFIG.settingsMap || {};
     Object.keys(map).forEach(function (name) {
-      var target = map[name];
-      if (!target || !target.key) return;
-      var value = settings[name];
-      if (value === undefined || value === null) return;
-      value = mapValue(value, target.valueMap);
-      try {
-        if (target.type === 'localStorage') {
-          rawStorage.setItem(target.key, String(value));
-        } else {
-          var current = readJson(target.key) || {};
-          var next = target.path ? setByPath(current, target.path, value) : value;
-          writeJson(target.key, next);
-        }
-      } catch (error) { /* a locked storage must not stop the game */ }
+      // A setting can name one target or a list of them: ICE WOLF keeps one
+      // format for its 3D game (a JSON settings object) and another for its 2D
+      // classic (a plain on/off key), so the box writes both.
+      var targets = Array.isArray(map[name]) ? map[name] : [map[name]];
+      targets.forEach(function (target) {
+        if (!target || !target.key) return;
+        var value = settings[name];
+        if (value === undefined || value === null) return;
+        value = mapValue(value, target.valueMap);
+        try {
+          if (target.type === 'localStorage') {
+            rawStorage.setItem(target.key, String(value));
+          } else {
+            var current = readJson(target.key) || {};
+            var next = target.path ? setByPath(current, target.path, value) : value;
+            writeJson(target.key, next);
+          }
+        } catch (error) { /* a locked storage must not stop the game */ }
+      });
     });
     // A game's save format sometimes needs a value of its own before the box
     // setting is accepted (NIN×2 resets the text size unless the format
     // version is 2). These are declared per game in the catalog, never guessed.
+    // `type: 'localStorage'` writes a plain string key; otherwise the value is
+    // merged into the JSON record at `key`.
     (CONFIG.settingsExtra || []).forEach(function (extra) {
       if (!extra || !extra.key) return;
       try {
+        if (extra.type === 'localStorage') {
+          rawStorage.setItem(extra.key, String(extra.value));
+          return;
+        }
         var current = readJson(extra.key) || {};
         writeJson(extra.key, extra.path ? (setByPath(current, extra.path, extra.value), current) : extra.value);
       } catch (error) { /* a locked storage must not stop the game */ }
@@ -690,6 +715,8 @@
       closeConfirm();
       home();
     });
+    var spotForDialog = placementFor();
+    if (spotForDialog.z) overlay.style.zIndex = String(spotForDialog.z + 5);
     document.body.appendChild(overlay);
     confirmEl = overlay;
     var stay = overlay.querySelector('.tgb-home-confirm__stay');
@@ -717,11 +744,31 @@
     kachi: { side: 'left' },
     // NIN×2 keeps 遊び方 / 設定 / PRO across the top centre; the tab sits in the
     // empty space between the logo and that row instead of on its top edge.
-    tono: { left: '88px' }
+    tono: { left: '88px' },
+    // ICE WOLF's 2D classic is a GDevelop build whose menus and sheets are DOM
+    // overlays at z-index 2147483400–3600, above the box tab's usual 2147483000.
+    // Its tab (and confirm dialog) sit at the top of the stack so the player can
+    // always get back to the lobby, from the launcher and from either game.
+    'ice-wolf': { z: 2147483640 }
     // IAI!! keeps its top centre for the round number and three small buttons,
     // but its title screen has nothing there: the packed copy gives that centre
     // column 10px of headroom (catalog patch) so the tab hangs above it.
   };
+
+  /** The placement for this page: a page-specific rule ("{id}/2d") first. */
+  function placementFor() {
+    var path = String(location.pathname || '');
+    var match = path.match(/\/games\/[^/]+\/(.+)$/);
+    if (match) {
+      var parts = match[1].split('/');
+      parts.pop();
+      if (parts.length) {
+        var key = gameId + '/' + parts.join('/');
+        if (TAB_PLACEMENT[key]) return TAB_PLACEMENT[key];
+      }
+    }
+    return TAB_PLACEMENT[gameId] || {};
+  }
 
   function mountTab() {
     if (document.getElementById('tgb-home-tab')) return;
@@ -734,10 +781,11 @@
     button.setAttribute('aria-haspopup', 'dialog');
     button.innerHTML = '<span class="tgb-home-tab__box" aria-hidden="true">📦</span><span class="tgb-home-tab__label"></span>';
     button.querySelector('.tgb-home-tab__label').textContent = CHROME_TEXT.tab;
-    var spot = TAB_PLACEMENT[gameId] || {};
+    var spot = placementFor();
     if (spot.side === 'left' || spot.left) button.classList.add('is-left');
     if (spot.left) button.style.left = spot.left;
     if (spot.offset) button.style.top = 'calc(env(safe-area-inset-top,0px) + ' + (spot.offset + 2) + 'px)';
+    if (spot.z) button.style.zIndex = String(spot.z);
     button.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopPropagation();
@@ -757,7 +805,7 @@
     if (unlockPending) return;
     unlockPending = true;
     setTimeout(function () {
-      try { location.replace('../../index.html#unlock'); } catch (error) { location.href = '../../index.html#unlock'; }
+      try { location.replace(LOBBY_PATH + '#unlock'); } catch (error) { location.href = LOBBY_PATH + '#unlock'; }
     }, 80);
   }
 
@@ -767,7 +815,7 @@
     try { emit('beforeExit', {}); } catch (error) { /* ignore */ }
     flushSession();
     stopNativeAudio();
-    var target = '../../index.html';
+    var target = LOBBY_PATH;
     try {
       location.replace(target);
     } catch (error) {

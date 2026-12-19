@@ -24,6 +24,7 @@ Games in this build
   MONBLO!! — T-maks
   STRESS BLAST!! — T-maks
   SHOOTOUT 4 — T-maks
+  ICE WOLF — T-maks
 
 Each game is original work by T-maks and keeps its own notices. Further titles are added to the box as they ship.
 
@@ -37,8 +38,12 @@ Third-party software
   The web view, the native bridge and the build tooling, on both stores.
 
   Three.js (MIT License) — threejs.org
-  The 3D rendering used by FIVE PUNCH!! and SHOOTOUT 4; its licence notice
-  stays in each game's own vendor/three.module.js.
+  The 3D rendering used by FIVE PUNCH!!, SHOOTOUT 4 and ICE WOLF's 3D adventure;
+  its licence notice stays in each game's own vendor/three.module.js.
+
+  GDevelop (MIT License) — gdevelop.io
+  The 2D classic mode of ICE WOLF runs on the GDevelop runtime; its licence
+  notice stays in the game's own 2d/LICENSE.GDevelop.txt.
 
   DRACO (Apache License 2.0) — github.com/google/draco
   The compressed 3D mesh decoder used by FIVE PUNCH!!.

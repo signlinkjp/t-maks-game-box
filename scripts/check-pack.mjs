@@ -94,6 +94,26 @@ for (const id of packed) {
   }
   if (!/viewport-fit=cover/.test(entry)) problems.push(`${id}: viewport-fit=cover missing (edge-to-edge)`);
 
+  // A multi-screen game lists its other pages (ICE WOLF: 2d/, 3d/) as bridge
+  // pages. Each must carry the bridge first, with the paths for its depth.
+  for (const relative of game.bridgePages || []) {
+    const pagePath = join(dir, relative);
+    if (!existsSync(pagePath)) {
+      problems.push(`${id}: bridge page missing: ${relative}`);
+      continue;
+    }
+    const page = await readFile(pagePath, 'utf8');
+    const depth = relative.split('/').length - 1;
+    const wantConfig = `${'../'.repeat(depth)}tgb-game.js`;
+    const wantBridge = `${'../'.repeat(depth + 2)}shared/bridge.js`;
+    if (!page.includes(`src="${wantConfig}"`)) problems.push(`${id}/${relative}: ${wantConfig} not injected`);
+    if (!page.includes(`src="${wantBridge}"`)) problems.push(`${id}/${relative}: ${wantBridge} not injected`);
+    const pageFirstScript = page.indexOf('<script');
+    const pageBridge = page.indexOf('shared/bridge.js');
+    if (pageBridge < 0 || pageBridge < pageFirstScript) problems.push(`${id}/${relative}: bridge is not the first script`);
+    if (!/viewport-fit=cover/.test(page)) problems.push(`${id}/${relative}: viewport-fit=cover missing (edge-to-edge)`);
+  }
+
   let bytes = 0;
   for (const file of files) bytes += (await stat(file)).size;
   if (bytes > MAX_GAME_BYTES) problems.push(`${id}: ${(bytes / 1048576).toFixed(1)}MB exceeds the per-game cap`);
@@ -125,14 +145,20 @@ for (const id of packed) {
       if (ref.includes('${') || ref.includes('%')) continue;
       const clean = ref.split('#')[0].split('?')[0];
       if (!clean) continue;
-      if (clean.startsWith('../../shared/')) continue; // the bridge itself
+      if (/^(?:\.\.\/)+shared\/bridge\.js$/.test(clean)) continue; // the bridge itself (one level up per folder)
+      // A bare module specifier (import("module") in a Node-only branch of a
+      // shipped library) names a runtime built-in, not a file in the folder.
+      if (!/^[./]/.test(clean)) continue;
       if (clean.startsWith('/')) {
         problems.push(`${id}/${rel}: absolute path "${ref}" would escape games/${id}/`);
         continue;
       }
       // A reference inside a JS string is usually inserted into the document, so
-      // it resolves against the page (the game root), not against the module.
+      // it resolves against the page, not against the module: the game root for
+      // the entry, and the folder of each bridge page (2d/, 3d/) for a script
+      // those pages share, such as ICE WOLF's mode-return.js.
       const candidates = [resolve(dirname(file), clean), resolve(dir, clean)];
+      for (const page of game.bridgePages || []) candidates.push(resolve(dirname(join(dir, page)), clean));
       const inside = candidates.filter((candidate) => candidate.startsWith(dir));
       if (!inside.length) {
         problems.push(`${id}/${rel}: "${ref}" points outside the game folder`);

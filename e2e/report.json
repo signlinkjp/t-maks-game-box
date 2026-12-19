@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-14T21:28:40.265Z",
-  "base": "http://127.0.0.1:42265",
-  "total": 318,
-  "passed": 318,
+  "at": "2026-12-19T05:37:05.498Z",
+  "base": "http://127.0.0.1:33931",
+  "total": 355,
+  "passed": 355,
   "failed": 0,
   "results": [
     {
@@ -44,7 +44,7 @@
         [
           "ice-wolf",
           7,
-          null
+          "2026-12-19T00:00:00+09:00"
         ],
         [
           "dorokei",
@@ -145,7 +145,7 @@
       ]
     },
     {
-      "name": "twenty titles ship in 1.4.0",
+      "name": "twenty-one titles ship in 1.5.0",
       "ok": true,
       "detail": [
         "linezap",
@@ -153,6 +153,7 @@
         "janken",
         "eleven",
         "code-duel",
+        "ice-wolf",
         "shootout",
         "iai",
         "monblo",
@@ -189,22 +190,20 @@
       "name": "the home shows the coming-soon row",
       "ok": true,
       "detail": [
-        "ICE WOLF",
         "DOROKEI"
       ]
     },
     {
-      "name": "the coming-soon row leads with the announced titles",
+      "name": "the coming-soon row keeps DOROKEI as the announced title",
       "ok": true,
       "detail": [
-        "ICE WOLF",
         "DOROKEI"
       ]
     },
     {
       "name": "tapping a coming-soon card says it is coming",
       "ok": true,
-      "detail": "ICE WOLF — 順次追加予定"
+      "detail": "DOROKEI — 順次追加予定"
     },
     {
       "name": "lobby has no horizontal overflow (portrait)",
@@ -216,14 +215,14 @@
       }
     },
     {
-      "name": "the home headline keeps the advertised nineteen",
+      "name": "the home headline keeps the advertised twenty",
       "ok": true,
-      "detail": "箱をひらけば、19本。"
+      "detail": "箱をひらけば、20本。"
     },
     {
-      "name": "the home counts nineteen titles (the quiet arrival is not advertised)",
+      "name": "the home counts twenty titles (the quiet arrival is not advertised)",
       "ok": true,
-      "detail": "19"
+      "detail": "20"
     },
     {
       "name": "games grid lists all 22 titles",
@@ -236,12 +235,9 @@
       "detail": 10
     },
     {
-      "name": "the renewed titles show their version",
+      "name": "no title wears the 更新 badge in 1.5.0 (ICE WOLF arrives, nothing is renewed)",
       "ok": true,
-      "detail": [
-        "更新 v1.0.1",
-        "更新 v1.0.3"
-      ]
+      "detail": []
     },
     {
       "name": "PENTO DINOS is in the grid without a NEW badge",
@@ -249,9 +245,9 @@
       "detail": null
     },
     {
-      "name": "two coming-soon badges are shown",
+      "name": "one coming-soon badge is shown (DOROKEI)",
       "ok": true,
-      "detail": 2
+      "detail": 1
     },
     {
       "name": "lobby has no horizontal overflow (landscape)",
@@ -292,9 +288,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797283577856,
-        "expiresAt": 1797542777856,
-        "leftMs": 259199975
+        "usedAt": 1797658404672,
+        "expiresAt": 1797917604672,
+        "leftMs": 259199960
       }
     },
     {
@@ -317,7 +313,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         },
@@ -338,7 +334,28 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
+            "reason": "ticket"
+          }
+        },
+        {
+          "id": "ice-wolf",
+          "title": "ICE WOLF",
+          "status": "playable",
+          "tier": "box",
+          "icon": "icons/ice-wolf.webp",
+          "genre": [
+            "3d",
+            "versus"
+          ],
+          "announceRank": null,
+          "quiet": false,
+          "renewal": null,
+          "access": {
+            "kind": "ticket",
+            "canPlay": true,
+            "pro": true,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         },
@@ -359,7 +376,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         },
@@ -379,7 +396,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         },
@@ -399,7 +416,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         },
@@ -419,7 +436,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         },
@@ -443,7 +460,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         },
@@ -464,7 +481,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         },
@@ -484,7 +501,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         },
@@ -505,7 +522,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199975,
+            "leftMs": 259199960,
             "reason": "ticket"
           }
         }
@@ -519,16 +536,16 @@
     {
       "name": "the games grid marks the ticket PRO",
       "ok": true,
-      "detail": 11
+      "detail": 12
     },
     {
       "name": "the running ticket survives a relaunch",
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797283577856,
-        "expiresAt": 1797542777856,
-        "leftMs": 259198227
+        "usedAt": 1797658404672,
+        "expiresAt": 1797917604672,
+        "leftMs": 259198360
       }
     },
     {
@@ -563,7 +580,7 @@
     {
       "name": "the pass sheet says a title can be downloaded on its own, free",
       "ok": true,
-      "detail": "気に入ったアプリは、単体アプリとしても無料でダウンロードできます（PROは単体で買い切り・¥200〜）。いま単体で配信中の18本のうち、完全無料・広告なしが4本あります。"
+      "detail": "気に入ったアプリは、単体アプリとしても無料でダウンロードできます（PROは単体で買い切り・¥200〜）。いま単体で配信中の21本のうち、完全無料・広告なしが4本あります。"
     },
     {
       "name": "founding-member price is promised",
@@ -618,9 +635,9 @@
       "detail": "T-maks Game Box — licenses and credits\n\nThe shell (lobby, bridge, packer) is ori"
     },
     {
-      "name": "the license sheet drops a title that has not shipped",
+      "name": "the license sheet lists ICE WOLF and drops DOROKEI (not shipped yet)",
       "ok": true,
-      "detail": null
+      "detail": "rk use is the online play of the games that offer it.\n\nApple frameworks in the iOS build\n\nStoreKit 2 — Apple's in-app purchase framework, part of iOS. The box uses it for the T-maks Pass subscription."
     },
     {
       "name": "the license sheet credits the 1.3.0 titles",
@@ -655,7 +672,7 @@
     {
       "name": "switching to English re-renders the lobby",
       "ok": true,
-      "detail": "Open the box. Nineteen games."
+      "detail": "Open the box. Twenty games."
     },
     {
       "name": "the three promises follow the language",
@@ -760,7 +777,7 @@
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1797283616849}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1797658443664}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -799,7 +816,7 @@
     {
       "name": "linezap: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/linezap/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -875,7 +892,7 @@
     {
       "name": "kachi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/kachi/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/kachi/index.html?access=pro"
     },
     {
       "name": "kachi: box tab returns to the lobby",
@@ -912,7 +929,7 @@
     {
       "name": "janken: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1797283624009}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1797658451383}"
     },
     {
       "name": "janken: no horizontal overflow",
@@ -951,7 +968,7 @@
     {
       "name": "janken: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/janken/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/janken/index.html?access=pro"
     },
     {
       "name": "janken: box tab returns to the lobby",
@@ -1027,7 +1044,7 @@
     {
       "name": "eleven: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/eleven/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/eleven/index.html?access=pro"
     },
     {
       "name": "eleven: box tab returns to the lobby",
@@ -1064,7 +1081,7 @@
     {
       "name": "code-duel: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1797283630856}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1797658458882}"
     },
     {
       "name": "code-duel: no horizontal overflow",
@@ -1103,10 +1120,86 @@
     {
       "name": "code-duel: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/code-duel/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/code-duel/index.html?access=pro"
     },
     {
       "name": "code-duel: box tab returns to the lobby",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ice-wolf: bridge is live",
+      "ok": true,
+      "detail": {
+        "gameId": "ice-wolf",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "ice-wolf: box tab is present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ice-wolf: PRO is on in the box",
+      "ok": true,
+      "detail": {
+        "gameId": "ice-wolf",
+        "mode": "web",
+        "access": "pro",
+        "pro": true,
+        "hasTab": true
+      }
+    },
+    {
+      "name": "ice-wolf: PRO flag written before the game starts",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "ice-wolf: no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "ice-wolf: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "ice-wolf: the box tab is at the top of the screen",
+      "ok": true,
+      "detail": {
+        "x": 173,
+        "y": 2,
+        "width": 44,
+        "height": 28
+      }
+    },
+    {
+      "name": "ice-wolf: the box tab asks in Japanese before leaving",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "ice-wolf: the dialog offers both answers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ice-wolf: \"keep playing\" leaves the game open",
+      "ok": true,
+      "detail": "http://127.0.0.1:33931/games/ice-wolf/index.html?access=pro"
+    },
+    {
+      "name": "ice-wolf: box tab returns to the lobby",
       "ok": true,
       "detail": null
     },
@@ -1174,7 +1267,7 @@
     {
       "name": "shootout: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/shootout/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/shootout/index.html?access=pro"
     },
     {
       "name": "shootout: box tab returns to the lobby",
@@ -1245,7 +1338,7 @@
     {
       "name": "iai: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/iai/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/iai/index.html?access=pro"
     },
     {
       "name": "iai: box tab returns to the lobby",
@@ -1316,7 +1409,7 @@
     {
       "name": "monblo: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/monblo/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/monblo/index.html?access=pro"
     },
     {
       "name": "monblo: box tab returns to the lobby",
@@ -1387,7 +1480,7 @@
     {
       "name": "stress-blast: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/stress-blast/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/stress-blast/index.html?access=pro"
     },
     {
       "name": "stress-blast: box tab returns to the lobby",
@@ -1458,7 +1551,7 @@
     {
       "name": "pento-atlas: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/pento-atlas/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/pento-atlas/index.html?access=pro"
     },
     {
       "name": "pento-atlas: box tab returns to the lobby",
@@ -1529,7 +1622,7 @@
     {
       "name": "pento-dogs: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/pento-dogs/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/pento-dogs/index.html?access=pro"
     },
     {
       "name": "pento-dogs: box tab returns to the lobby",
@@ -1600,7 +1693,7 @@
     {
       "name": "pento-cats: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/pento-cats/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/pento-cats/index.html?access=pro"
     },
     {
       "name": "pento-cats: box tab returns to the lobby",
@@ -1637,7 +1730,7 @@
     {
       "name": "pento-vehicles: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"ladderfire\"}"
+      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"car\"}"
     },
     {
       "name": "pento-vehicles: no horizontal overflow",
@@ -1676,7 +1769,7 @@
     {
       "name": "pento-vehicles: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/pento-vehicles/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/pento-vehicles/index.html?access=pro"
     },
     {
       "name": "pento-vehicles: box tab returns to the lobby",
@@ -1752,7 +1845,7 @@
     {
       "name": "tono: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/tono/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/tono/index.html?access=pro"
     },
     {
       "name": "tono: box tab returns to the lobby",
@@ -1789,7 +1882,7 @@
     {
       "name": "english-puzzle: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"owned\":true,\"checked\":1797283679011}"
+      "detail": "{\"owned\":true,\"checked\":1797658513010}"
     },
     {
       "name": "english-puzzle: no horizontal overflow",
@@ -1828,7 +1921,7 @@
     {
       "name": "english-puzzle: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/english-puzzle/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/english-puzzle/index.html?access=pro"
     },
     {
       "name": "english-puzzle: box tab returns to the lobby",
@@ -1904,7 +1997,7 @@
     {
       "name": "five-punch: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/five-punch/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/five-punch/index.html?access=pro"
     },
     {
       "name": "five-punch: box tab returns to the lobby",
@@ -1975,7 +2068,7 @@
     {
       "name": "puzdebi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/puzdebi/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/puzdebi/index.html?access=pro"
     },
     {
       "name": "puzdebi: box tab returns to the lobby",
@@ -2046,7 +2139,7 @@
     {
       "name": "pazspin: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/pazspin/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/pazspin/index.html?access=pro"
     },
     {
       "name": "pazspin: box tab returns to the lobby",
@@ -2117,7 +2210,7 @@
     {
       "name": "pento-birds: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/pento-birds/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/pento-birds/index.html?access=pro"
     },
     {
       "name": "pento-birds: box tab returns to the lobby",
@@ -2188,7 +2281,7 @@
     {
       "name": "pento-dinos: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:42265/games/pento-dinos/index.html?access=pro"
+      "detail": "http://127.0.0.1:33931/games/pento-dinos/index.html?access=pro"
     },
     {
       "name": "pento-dinos: box tab returns to the lobby",
@@ -2209,6 +2302,298 @@
       "name": "iai: the normal version keeps PRO off",
       "ok": true,
       "detail": false
+    },
+    {
+      "name": "ICE WOLF: the launcher seeds both PRO flags",
+      "ok": true,
+      "detail": {
+        "proSeeded": "1",
+        "proV1": {
+          "pro": true,
+          "productId": "jp.signlink.IceWolf.pro"
+        },
+        "lang": "ja",
+        "chosen": "1",
+        "settings": {
+          "sound": true,
+          "bgm": true,
+          "vibration": true,
+          "textSize": "standard"
+        },
+        "sound": "1",
+        "cta": "あそぶ",
+        "tabs": 1
+      }
+    },
+    {
+      "name": "ICE WOLF: the box language reaches the launcher and both games",
+      "ok": true,
+      "detail": {
+        "proSeeded": "1",
+        "proV1": {
+          "pro": true,
+          "productId": "jp.signlink.IceWolf.pro"
+        },
+        "lang": "ja",
+        "chosen": "1",
+        "settings": {
+          "sound": true,
+          "bgm": true,
+          "vibration": true,
+          "textSize": "standard"
+        },
+        "sound": "1",
+        "cta": "あそぶ",
+        "tabs": 1
+      }
+    },
+    {
+      "name": "ICE WOLF: the box sound / BGM / vibration / text size reach the 3D record",
+      "ok": true,
+      "detail": {
+        "sound": true,
+        "bgm": true,
+        "vibration": true,
+        "textSize": "standard"
+      }
+    },
+    {
+      "name": "ICE WOLF: the 2D sound key is written from the box setting",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "ICE WOLF: the 3D card is open with PRO",
+      "ok": true,
+      "detail": {
+        "proSeeded": "1",
+        "proV1": {
+          "pro": true,
+          "productId": "jp.signlink.IceWolf.pro"
+        },
+        "lang": "ja",
+        "chosen": "1",
+        "settings": {
+          "sound": true,
+          "bgm": true,
+          "vibration": true,
+          "textSize": "standard"
+        },
+        "sound": "1",
+        "cta": "あそぶ",
+        "tabs": 1
+      }
+    },
+    {
+      "name": "ICE WOLF 2D: the box tab and PRO follow the player into the 2D page",
+      "ok": true,
+      "detail": {
+        "access": "pro",
+        "pro": true,
+        "tab": true,
+        "labels": [
+          "ゲーム開始 ›",
+          "ステージ❄️ クラシック・アイスアリーナ",
+          "オンライン",
+          "遊び方",
+          "戦績",
+          "設定",
+          "PRO"
+        ],
+        "handle": "flex",
+        "proV1": {
+          "pro": true,
+          "productId": "jp.signlink.IceWolf.pro"
+        }
+      }
+    },
+    {
+      "name": "ICE WOLF 2D: the Japanese home buttons are in Japanese",
+      "ok": true,
+      "detail": [
+        "ゲーム開始 ›",
+        "ステージ❄️ クラシック・アイスアリーナ",
+        "オンライン",
+        "遊び方",
+        "戦績",
+        "設定",
+        "PRO"
+      ]
+    },
+    {
+      "name": "ICE WOLF 2D: the 2D store cache says PRO",
+      "ok": true,
+      "detail": {
+        "pro": true,
+        "productId": "jp.signlink.IceWolf.pro"
+      }
+    },
+    {
+      "name": "ICE WOLF 2D: the ❄ モード handle is there on the menu",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "name": "ICE WOLF 2D: the ❄ モード handle is hidden once the match starts",
+      "ok": true,
+      "detail": {
+        "handle": "none",
+        "roleText": "あなたの役割人狼人間をすべて凍らせろ。"
+      }
+    },
+    {
+      "name": "ICE WOLF 2D: the role reveal speaks Japanese",
+      "ok": true,
+      "detail": "あなたの役割人狼人間をすべて凍らせろ。"
+    },
+    {
+      "name": "ICE WOLF 2D: the box tab asks in Japanese",
+      "ok": true,
+      "detail": "ロビーに戻りますか？"
+    },
+    {
+      "name": "ICE WOLF 2D: the box tab returns to the lobby from a bridge page",
+      "ok": true,
+      "detail": "http://127.0.0.1:33931/index.html"
+    },
+    {
+      "name": "ICE WOLF 3D: the box tab and PRO follow the player into the 3D page",
+      "ok": true,
+      "detail": {
+        "access": "pro",
+        "pro": true,
+        "tab": true,
+        "appPro": true,
+        "handle": {
+          "display": "flex",
+          "menu": "open"
+        }
+      }
+    },
+    {
+      "name": "ICE WOLF 3D: the 3D game itself reads PRO as owned",
+      "ok": true,
+      "detail": {
+        "access": "pro",
+        "pro": true,
+        "tab": true,
+        "appPro": true,
+        "handle": {
+          "display": "flex",
+          "menu": "open"
+        }
+      }
+    },
+    {
+      "name": "ICE WOLF 3D: the ❄ モード handle is on the menu",
+      "ok": true,
+      "detail": {
+        "display": "flex",
+        "menu": "open"
+      }
+    },
+    {
+      "name": "ICE WOLF 3D: the box tab does not cover the countdown timer",
+      "ok": true,
+      "detail": {
+        "tab": {
+          "y": 2,
+          "h": 28
+        },
+        "timer": {
+          "y": 33
+        },
+        "overlap": 0,
+        "handle": "none"
+      }
+    },
+    {
+      "name": "ICE WOLF 3D: the ❄ モード handle is hidden during play",
+      "ok": true,
+      "detail": {
+        "tab": {
+          "y": 2,
+          "h": 28
+        },
+        "timer": {
+          "y": 33
+        },
+        "overlap": 0,
+        "handle": "none"
+      }
+    },
+    {
+      "name": "ICE WOLF 3D: the box tab returns to the lobby from the 3D page",
+      "ok": true,
+      "detail": "http://127.0.0.1:33931/index.html"
+    },
+    {
+      "name": "ICE WOLF: no uncaught page error",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "ICE WOLF in the normal version: the 3D card is locked and PRO flags are off",
+      "ok": true,
+      "detail": {
+        "access": "basic",
+        "pro": false,
+        "locked": true,
+        "lang": "en",
+        "chosen": "1",
+        "settings": {
+          "sound": false,
+          "bgm": false,
+          "vibration": false,
+          "textSize": "xlarge"
+        },
+        "sound": "0",
+        "proV1": {
+          "pro": false,
+          "productId": "jp.signlink.IceWolf.pro"
+        },
+        "proOwned": "0"
+      }
+    },
+    {
+      "name": "ICE WOLF: box language / sound / BGM / vibration / text size reach both formats",
+      "ok": true,
+      "detail": {
+        "access": "basic",
+        "pro": false,
+        "locked": true,
+        "lang": "en",
+        "chosen": "1",
+        "settings": {
+          "sound": false,
+          "bgm": false,
+          "vibration": false,
+          "textSize": "xlarge"
+        },
+        "sound": "0",
+        "proV1": {
+          "pro": false,
+          "productId": "jp.signlink.IceWolf.pro"
+        },
+        "proOwned": "0"
+      }
+    },
+    {
+      "name": "ICE WOLF in the normal version: the 3D card opens the box pass sheet, not the game",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "url": "/games/ice-wolf/index.html"
+      }
+    },
+    {
+      "name": "ICE WOLF 2D classic is free: the 2D page opens in the normal version",
+      "ok": true,
+      "detail": {
+        "access": "basic",
+        "pro": false,
+        "canStart": true
+      }
     },
     {
       "name": "JANKeN: PRO is written to both of its storage keys",
@@ -2264,7 +2649,7 @@
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1797283713284
+          "savedAt": 1797658619027
         }
       }
     },
@@ -2274,7 +2659,7 @@
       "detail": {
         "entitled": false,
         "productId": "jp.signlink.Flip10.pro",
-        "savedAt": 1797283713284
+        "savedAt": 1797658619027
       }
     },
     {
@@ -2417,7 +2802,7 @@
         "roomLocked": false,
         "cached": {
           "owned": true,
-          "at": 1797283714025
+          "at": 1797658620215
         }
       }
     },
@@ -2429,7 +2814,7 @@
         "roomLocked": true,
         "cached": {
           "owned": false,
-          "at": 1797283715091
+          "at": 1797658621367
         }
       }
     },
@@ -2453,9 +2838,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797280117601,
-        "expiresAt": 1797539317601,
-        "leftMs": 255599910
+        "usedAt": 1797655023002,
+        "expiresAt": 1797914223002,
+        "leftMs": 255599853
       }
     },
     {
@@ -2467,9 +2852,9 @@
       "name": "all five stamps are earned",
       "ok": true,
       "detail": {
-        "played": 20,
-        "launches": 20,
-        "totalMs": 2400000,
+        "played": 21,
+        "launches": 21,
+        "totalMs": 2520000,
         "stamps": 5
       }
     },
@@ -2491,12 +2876,22 @@
     {
       "name": "the news sheet lists every announcement",
       "ok": true,
-      "detail": 5
+      "detail": 6
+    },
+    {
+      "name": "the newest announcement is ICE WOLF arriving",
+      "ok": true,
+      "detail": "🐺 ICE WOLF が箱に仲間入り！"
+    },
+    {
+      "name": "the ICE WOLF news names both modes (2D free, 3D PRO)",
+      "ok": true,
+      "detail": "2026.12.19\n🐺 ICE WOLF が箱に仲間入り！\n\n・ICE WOLF：氷の上の人狼ごっこ。マスター鬼はずっと鬼で、触れるだけで人間を凍らせます。人間は凍った仲間を救助し、スイッチでゲートを開けて脱出するか、時間まで生き残れば勝ちです。\n・2D クラシック（無料）：これまで単体で配信してきた2D版をそのまま収録。まずはここから。\n・3D アドベンチャー（PRO）：三人称カメラで氷の世界をそのまま走る3D版。T-maks パス、3日間PROチケット、追加から72時間の新作PRO期間で遊べます。\n・言語・"
     },
     {
       "name": "the renewal notes name the three titles with their contents",
       "ok": true,
-      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う"
+      "detail": "2026.12.19\n🐺 ICE WOLF が箱に仲間入り！\n\n・ICE WOLF：氷の上の人狼ごっこ。マスター鬼はずっと鬼で、触れるだけで人間を凍らせます。人間は凍った仲間を救助し、スイッチでゲートを開けて脱出するか、時間まで生き残れば勝ちです。\n・2D クラシック（無料）：これまで単体で配信してきた2D版をそのまま収録。まずはここから。\n・3D アドベンチャー（PRO）：三人称カメラで氷の世"
     },
     {
       "name": "PENTO DINOS has no announcement of its own (it is only named in the free list)",
@@ -2506,22 +2901,22 @@
     {
       "name": "the three arrivals of this build are announced",
       "ok": true,
-      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う一閃。たまったストレスを数字で吹き飛ばします。完全無料・広告なし。\n・SHOOT"
+      "detail": "2026.12.19\n🐺 ICE WOLF が箱に仲間入り！\n\n・ICE WOLF：氷の上の人狼ごっこ。マスター鬼はずっと鬼で、触れるだけで人間を凍らせます。人間は凍った仲間を救助し、スイッチでゲートを開けて脱出するか、時間まで生き残れば勝ちです。\n・2D クラシック（無料）：これまで単体で配信してきた2D版をそのまま収録。まずはここから。\n・3D アドベンチャー（PRO）：三人称カメラで氷の世界をそのまま走る3D版。T-maks パス、3日間PROチケット、追加から72時"
     },
     {
       "name": "the news names how many games are completely free",
       "ok": true,
-      "detail": "これからも続々お届けします。長く遊べるボックスにしていく予定です！\n\n2026.12.14\n📅 これからの配信予定（めやす）\n\n・今回のアップデート：MONBLO!! / STRESS BLAST!! / SHOOTOUT 4 を追加し、Kachi Kachi Catch を 1.0.3（16言語）に更新しました🎉\n・次回：ICE WOLF\n・さらに順次追加：DOROKEI ほか\n※開発の進み具合によって、予定より早くお届けしたり、順番が入れ替わったりすることがあります。"
+      "detail": "12.11\n✨ 収録ゲームも、ひとつずつ育てていきます\n\n新しい問題やステージの追加、遊びやすさのアップグレードをこれからも続々お届けします。長く遊べるボックスにしていく予定です！\n\n2026.12.14\n📅 これからの配信予定（めやす）\n\n・今回のアップデート：ICE WOLF（2Dクラシックは無料・3DアドベンチャーはPRO）が仲間入りしました🎉\n・次回：DOROKEI ほか\n※開発の進み具合によって、予定より早くお届けしたり、順番が入れ替わったりすることがあります。"
     },
     {
       "name": "the owner's two lines are in the news",
       "ok": true,
-      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う一閃。たまったストレスを数字で吹き飛ばします。完全無料・広告なし。\n・SHOOT"
+      "detail": "2026.12.19\n🐺 ICE WOLF が箱に仲間入り！\n\n・ICE WOLF：氷の上の人狼ごっこ。マスター鬼はずっと鬼で、触れるだけで人間を凍らせます。人間は凍った仲間を救助し、スイッチでゲートを開けて脱出するか、時間まで生き残れば勝ちです。\n・2D クラシック（無料）：これまで単体で配信してきた2D版をそのまま収録。まずはここから。\n・3D アドベンチャー（PRO）：三人称カメラで氷の世界をそのまま走る3D版。T-maks パス、3日間PROチケット、追加から72時"
     },
     {
       "name": "Kachi 1.0.3 and its 16 languages are announced",
       "ok": true,
-      "detail": "2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今までありそうであったけど、こんなの無かった。テトリス✖️モンスターバトルの組み合わせ👾 逆重力の盤面を剣で動かし、盾で受けて、金色のボタンで即配置。完全無料・広告なし。\n・STRESS BLAST!!：これであなたもF気分…⁉️🪐☄️👈 実写の手で星を薙ぎ払う一閃。たまったストレスを数字で吹き飛ばします。完全無料・広告なし。\n・SHOOTOUT 4：4択の読み合い、IPKSFワールドPK選手権。CPU戦と通信対戦が遊べます。\n・Kachi Kachi Catch 1.0.3：ウサギローとポコ丸の掛け合い62本をベトナム語の専用音声で収録し、タイ語・フィリピン語・マレー語の表示も追加。表示言語が12言語から16言語になりました。\n・PENTO ATLAS"
+      "detail": "2026.12.19\n🐺 ICE WOLF が箱に仲間入り！\n\n・ICE WOLF：氷の上の人狼ごっこ。マスター鬼はずっと鬼で、触れるだけで人間を凍らせます。人間は凍った仲間を救助し、スイッチでゲートを開けて脱出するか、時間まで生き残れば勝ちです。\n・2D クラシック（無料）：これまで単体で配信してきた2D版をそのまま収録。まずはここから。\n・3D アドベンチャー（PRO）：三人称カメラで氷の世界をそのまま走る3D版。T-maks パス、3日間PROチケット、追加から72時間の新作PRO期間で遊べます。\n・言語・サウンド・文字サイズは箱の設定と連動します。\n箱はこれで20本に。次は DOROKEI を予定しています。遊びかたと料金はこれまでどおりです。\n\n2026.12.15\n🎉 MONBLO!!・STRESS BLAST!!・SHOOTOUT 4 が仲間入り\n\n・MONBLO!!：今"
     },
     {
       "name": "the IAI!! update is announced",
@@ -2531,12 +2926,12 @@
     {
       "name": "the release plan names what is still coming",
       "ok": true,
-      "detail": null
+      "detail": "はPROも無料で試せます。\n\n2026.12.11\n✨ 収録ゲームも、ひとつずつ育てていきます\n\n新しい問題やステージの追加、遊びやすさのアップグレードをこれからも続々お届けします。長く遊べるボックスにしていく予定です！\n\n2026.12.14\n📅 これからの配信予定（めやす）\n\n・今回のアップデート：ICE WOLF（2Dクラシックは無料・3DアドベンチャーはPRO）が仲間入りしました🎉\n・次回：DOROKEI ほか\n※開発の進み具合によって、予定より早くお届けしたり、順番が入れ替わったりすることがあります。"
     },
     {
       "name": "the request box opens a mail draft to the unified address",
       "ok": true,
-      "detail": "mailto:t.maks.ts@gmail.com?subject=T-maks%20Game%20Box%20%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88&body=%E3%80%8C%E3%81%93%E3%82%93%E3%81%AA%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%92%E9%81%8A%E3%82%93%E3%81%A7%E3%81%BF%E3%81%9F%E3%81%84%E3%80%8D%E3%80%8C%E3%81%93%E3%81%93%E3%82%92%E3%81%93%E3%81%86%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%80%8D%E3%81%A8%E3%81%84%E3%81%A3%E3%81%9F%E3%81%8A%E5%A3%B0%E3%80%81%E3%81%9C%E3%81%B2%E8%81%9E%E3%81%8B%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%81%E3%81%BF%E3%81%AA%E3%81%95%E3%82%93%E3%81%AE%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A2%E3%81%8C%E6%AC%A1%E3%81%AE%E6%96%B0%E4%BD%9C%E3%82%84%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88%E3%81%AE%E5%8E%9F%E5%8B%95%E5%8A%9B%E3%81%AB%E3%81%AA%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%0A%0A%E2%80%94%20T-maks%20Game%20Box%201.4.0"
+      "detail": "mailto:t.maks.ts@gmail.com?subject=T-maks%20Game%20Box%20%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88&body=%E3%80%8C%E3%81%93%E3%82%93%E3%81%AA%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%92%E9%81%8A%E3%82%93%E3%81%A7%E3%81%BF%E3%81%9F%E3%81%84%E3%80%8D%E3%80%8C%E3%81%93%E3%81%93%E3%82%92%E3%81%93%E3%81%86%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%80%8D%E3%81%A8%E3%81%84%E3%81%A3%E3%81%9F%E3%81%8A%E5%A3%B0%E3%80%81%E3%81%9C%E3%81%B2%E8%81%9E%E3%81%8B%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%81%E3%81%BF%E3%81%AA%E3%81%95%E3%82%93%E3%81%AE%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A2%E3%81%8C%E6%AC%A1%E3%81%AE%E6%96%B0%E4%BD%9C%E3%82%84%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88%E3%81%AE%E5%8E%9F%E5%8B%95%E5%8A%9B%E3%81%AB%E3%81%AA%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%0A%0A%E2%80%94%20T-maks%20Game%20Box%201.5.0"
     },
     {
       "name": "the reward ticket shows as unused",
@@ -2544,13 +2939,13 @@
       "detail": "unused"
     },
     {
-      "name": "before the reward shootout rides its new-title window",
+      "name": "before the reward ice-wolf rides its new-title window",
       "ok": true,
       "detail": {
         "kind": "newpro",
         "canPlay": true,
         "pro": true,
-        "leftMs": 235881213,
+        "leftMs": 206575844,
         "reason": "new"
       }
     },
@@ -2564,9 +2959,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797283719429,
-        "expiresAt": 1797542919429,
-        "leftMs": 259199575
+        "usedAt": 1797658624702,
+        "expiresAt": 1797917824702,
+        "leftMs": 259199571
       }
     },
     {

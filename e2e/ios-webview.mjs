@@ -298,7 +298,7 @@ async function lobbyPage(options = {}) {
   check('licenses.txt opens inside the app', licenseText.trim().length > 20, licenseText.slice(0, 60));
   check('the iOS license sheet names no other mobile platform', !/Android|Google Play/i.test(licenseText), licenseText.slice(0, 160));
   check('the iOS license sheet names StoreKit 2', /StoreKit 2/.test(licenseText));
-  check('the iOS license sheet lists what ships, not the unreleased ICE WOLF', /PENTO ATLAS/.test(licenseText) && /PUZZLE de BINGO/.test(licenseText) && !/ICE WOLF/.test(licenseText));
+  check('the iOS license sheet lists what ships (ICE WOLF now, not the unreleased DOROKEI)', /PENTO ATLAS/.test(licenseText) && /PUZZLE de BINGO/.test(licenseText) && /ICE WOLF/.test(licenseText) && !/DOROKEI/.test(licenseText));
   await context.close();
 }
 
@@ -442,6 +442,51 @@ async function lobbyPage(options = {}) {
   const proOff = await page.evaluate(() => window.__iaiPro());
   check('IAI!! follows the box access, not the store, in native mode', proOff === false, proOff);
   check('no uncaught error in IAI!!', errors.length === 0, errors.slice(0, 4));
+  await context.close();
+}
+
+/* ------------------------------ ICE WOLF on the native StoreKit path --- */
+/* ICE WOLF asks IceWolfStoreKit for PRO on both its 2D and 3D pages. In the box
+   the bridge's native proxy answers from how the lobby opened the game: a
+   ticket-only PRO launch (no pass) still unlocks 3D, and a normal-version
+   launch stays locked even when the store says the pass is owned. */
+{
+  const context = await browser.newContext({
+    ...devices['iPhone 13'],
+    viewport: { width: 390, height: 844 },
+    locale: 'ja-JP',
+    serviceWorkers: 'block'
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(bridgeMock({ purchased: false }));
+  await page.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'ja', sound: true, bgm: true, vibration: true, textSize: 'standard' }));
+  });
+  await page.goto(`${base}/games/ice-wolf/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  const ticketPro = await page.evaluate(() => ({
+    mode: window.TGamesBox.mode,
+    pro: window.TGamesBox.entitlement.pro,
+    locked: document.getElementById('play3d').classList.contains('locked'),
+    cta: document.getElementById('cta3d').textContent,
+    seeded: localStorage.getItem('iceWolfProOwned')
+  }));
+  check('ICE WOLF in native mode: a PRO launch opens 3D even without the pass (ticket window)', ticketPro.mode === 'native' && ticketPro.pro === true && ticketPro.locked === false && ticketPro.seeded === '1', ticketPro);
+  await page.goto(`${base}/games/ice-wolf/3d/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  await page.waitForTimeout(2500);
+  const threePro = await page.evaluate(() => ({ mode: window.TGamesBox.mode, appPro: Boolean(window.iceWolf && window.iceWolf.pro), handle: (() => { const node = document.getElementById('iwModeReturn'); return node ? getComputedStyle(node).display : null; })() }));
+  check('ICE WOLF 3D in native mode: the 3D game reads the box\'s PRO, not the store', threePro.mode === 'native' && threePro.appPro === true, threePro);
+  check('ICE WOLF 3D in native mode: the ❄ モード handle is there on the menu', threePro.handle !== 'none', threePro);
+  await page.goto(`${base}/games/ice-wolf/3d/index.html?access=basic`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 30000 });
+  await page.waitForTimeout(2500);
+  const threeBasic = await page.evaluate(() => ({ pro: window.TGamesBox.entitlement.pro, appPro: Boolean(window.iceWolf && window.iceWolf.pro), owned: localStorage.getItem('iceWolfProOwned') }));
+  check('ICE WOLF 3D in native mode: a normal-version launch keeps PRO off', threeBasic.pro === false && threeBasic.appPro === false && threeBasic.owned !== '1', threeBasic);
+  check('no uncaught error in ICE WOLF on iOS', errors.length === 0, errors.slice(0, 4));
   await context.close();
 }
 

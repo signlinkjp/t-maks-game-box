@@ -99,35 +99,51 @@ test('every ticket sentence carries its countdown token in all 12 languages', ()
 test('the lobby copy names the settled free lineup', () => {
   // Every shipped title plays in its normal version without paying. The hero
   // counts what the box advertises, so a quiet arrival (PENTO DINOS) plays
-  // without moving the number: 1.4.0 says nineteen games, not "four free".
+  // without moving the number: 1.5.0 says twenty games once ICE WOLF is in.
   const advertised = catalog.games
     .filter((game) => game.status === 'playable' && !game.quiet).length;
-  assert.equal(advertised, 19);
-  assert.match(tables.ja['home.heroBody'], /19本/);
-  assert.match(tables.en['home.heroBody'], /nineteen games/i);
-  assert.match(tables.ja['home.heroTitle'], /19本/);
-  assert.ok(!/20本|21本/.test(tables.ja['home.heroTitle']), 'the headline keeps the advertised count');
+  assert.equal(advertised, 20);
+  assert.match(tables.ja['home.heroBody'], /20本/);
+  assert.match(tables.en['home.heroBody'], /twenty games/i);
+  assert.match(tables.ja['home.heroTitle'], /20本/);
+  assert.ok(!/19本|21本/.test(tables.ja['home.heroTitle']), 'the headline keeps the advertised count');
 });
 
 test('the standalone line names the count the App Store actually shows', () => {
-  // Checked one by one against App Store Connect on 2026-12-15: eighteen games
-  // are on sale on their own, and of those four carry no in-app purchase at all
-  // (PENTO BIRDS, PENTO DINOS, PUZZLE de BINGO!!, PAZSPIN!!).
+  // Checked one by one against App Store Connect on 2026-12-19: twenty-one
+  // games are on sale on their own, and of those four carry no in-app purchase
+  // at all (PENTO BIRDS, PENTO DINOS, PUZZLE de BINGO!!, PAZSPIN!!).
   for (const locale of catalog.locales) {
-    assert.match(tables[locale]['unlock.individualNote'], /18/, `${locale} names the eighteen`);
+    assert.match(tables[locale]['unlock.individualNote'], /21/, `${locale} names the twenty-one`);
   }
   assert.match(tables.ja['unlock.individualNote'], /完全無料・広告なしが4本/);
   assert.match(tables.en['unlock.individualNote'], /four are completely free with no ads/i);
-  // The news item for this build says the same thing in every language.
+  // The news item for 1.4.0 stays as shipped in every language.
   for (const locale of catalog.locales) {
     assert.ok(tables[locale]['news.dec15.title'].length > 8, `${locale} news title`);
     assert.ok(tables[locale]['news.dec15.body'].length > 80, `${locale} news body`);
     assert.match(tables[locale]['news.dec15.body'], /MONBLO/, `${locale} names MONBLO!!`);
     assert.match(tables[locale]['news.dec15.body'], /STRESS BLAST/, `${locale} names STRESS BLAST!!`);
   }
+});
+
+test('ICE WOLF\'s arrival is announced in all twelve languages', () => {
   for (const locale of catalog.locales) {
-    assert.match(tables[locale]['news.schedule.body'], /ICE WOLF/, `${locale} schedule keeps ICE WOLF next`);
+    assert.ok(tables[locale]['news.dec19.title'].length > 8, `${locale} ICE WOLF news title`);
+    assert.ok(tables[locale]['news.dec19.body'].length > 80, `${locale} ICE WOLF news body`);
+    assert.match(tables[locale]['news.dec19.body'], /ICE WOLF/, `${locale} names ICE WOLF`);
+    assert.match(tables[locale]['news.dec19.body'], /2D/, `${locale} names the 2D classic`);
+    assert.match(tables[locale]['news.dec19.body'], /3D/, `${locale} names the 3D adventure`);
+    assert.match(tables[locale]['news.dec19.body'], /PRO/, `${locale} names PRO`);
+    // The release plan now leads with ICE WOLF arrived and DOROKEI next.
+    assert.match(tables[locale]['news.schedule.body'], /ICE WOLF/, `${locale} schedule names ICE WOLF`);
+    assert.match(tables[locale]['news.schedule.body'], /DOROKEI/, `${locale} schedule keeps DOROKEI next`);
+    // The ICE WOLF card says both modes are there.
+    assert.match(tables[locale]['game.ice-wolf.desc'], /2D/, `${locale} card names 2D`);
+    assert.match(tables[locale]['game.ice-wolf.desc'], /3D/, `${locale} card names 3D`);
   }
+  assert.match(tables.ja['news.dec19.body'], /2D クラシック（無料）/);
+  assert.match(tables.ja['news.dec19.body'], /3D アドベンチャー（PRO）/);
 });
 
 test('the two lines the owner asked for survive in every language', async () => {
