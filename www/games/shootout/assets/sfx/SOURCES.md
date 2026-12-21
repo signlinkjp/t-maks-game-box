@@ -1,4 +1,4 @@
-# 同梱している効果音（Build 8）
+# 同梱している効果音（Build 8 / Build 19）
 
 出典: **効果音ラボ** — https://soundeffect-lab.info/
 
@@ -13,25 +13,26 @@
 | `mens-yeah1.mp3` | 男衆の「イエーイ！」 | ゴール・優勝 | 38,242 B |
 | `people-shout-oo1.mp3` | 男声の「オーッ！」 | セーブ・ミス・決着 | 12,537 B |
 | `people-performance-uwaa1.mp3` | 「わぁーーっ♪」 | セーブ（小さめ） | 85,888 B |
-| `goal-voice.mp3` | 「ゴーーール！」（トモアキさんの声・Build 19 加工） | ゴールの主役 | 19,165 B |
+| `goal-voice.mp3` | 「GOOOAAAL!!」本人の声（Build 19 で元へ戻した） | ゴールの主役 | 19,165 B |
 
-合計 363,185 B（約355KB）。すべて MP3。
+合計 363,185 B（約355KB）。すべて MP3。外部素材ではないのでクレジットは不要です
+（効果音ラボの6本はライセンス上クレジット不要、`goal-voice.mp3` は本人の録音です）。
 
-## `goal-voice.mp3` について
+## `goal-voice.mp3` について（Build 19）
 
-12/10 11:45 にトモアキさん本人から送られた「ゴーーール！」（`downloads/shootout4-goal-voice.mp3`）を、
-ffmpeg でゴール演出向けに加工したもの（外部素材ではないのでクレジットは不要）。
+Build 19 で一度、ゴールの声を低く太い男性アナウンサー風に加工した音声（`rubberband` で
+ピッチ・フォルマントを 0.58 倍に下げた 1.92秒版）へ差し替えましたが、加工した声が不自然だと
+いう判断で、**加工前の元の声（コミット `4099dc1` 時点＝Build 18 までと同じ本人の
+「ゴーーール！」録音）に戻しました**。Build 19 で入れた「ゴール声 ON/OFF」と
+初回無音の修正はそのまま残しています。
 
-- 元音声: MP3 192kbps / 44.1kHz モノラル / 1.43秒 / RMS -17.4dBFS
-- 加工: 85Hz ハイパス → コンプレッサー（threshold -20dB・ratio 3）→ +3.5dB → リミッター 0.82 → 110ms の短い残響
-- 出力: MP3 96kbps / 44.1kHz モノラル / 1.54秒 / RMS -15.6dBFS / ピーク -6.9dBFS（歓声と重ねても声が埋もれない）
-- 再生: `src/audio.js` の `goalShowcase()` が最初に鳴らし、ホーンとファンファーレは声が終わってから重ねる
+- 音声: 1.54秒 / MP3 96kbps / 44.1kHz モノラル / 19,165 B
+- 加工なし（基本周波数の中央値 290Hz。加工版は 125.3Hz でした）
+- 男性のゴール声は、トモアキさんが素材を用意してから差し替えます
+- 再生: `src/audio.js` の `goalShowcase()` が最初に鳴らします。設定「ゴール声」を OFF に
+  すると、この声だけが抜けます（歓声・ホーン・ファンファーレは鳴ります）
 
-再生成コマンド:
-
-```
-ffmpeg -i downloads/shootout4-goal-voice.mp3 -af "highpass=f=85,acompressor=threshold=-20dB:ratio=3:attack=5:release=140:makeup=4dB,volume=3.5dB,alimiter=limit=0.82:attack=3:release=60,aecho=0.9:0.9:110:0.14" -ac 1 -ar 44100 -codec:a libmp3lame -b:a 96k -map_metadata -1 assets/sfx/goal-voice.mp3
-```
+加工版は不採用のため同梱していません（`scratch/shootout-goalvoice/` に試作として残しています）。
 
 読み込みに失敗した環境（オフライン・デコード非対応など）では、`src/audio.js` が
 従来の Web Audio シンセ音へ自動で切り替わります（エラーは出しません）。

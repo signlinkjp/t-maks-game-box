@@ -42,7 +42,7 @@ const server = await serve(WWW);
 const base = `http://127.0.0.1:${server.address().port}`;
 console.log(`serving www at ${base}`);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
 
 const results = [];
 function check(name, ok, detail) {
@@ -70,12 +70,12 @@ page.on('console', (message) => { if (message.type() === 'error') errors.push(`c
 await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 20000 });
 const lobbyState = await page.evaluate(() => window.__TGB__.state());
-check('lobby boots', lobbyState.games.length === 22, { games: lobbyState.games.length });
+check('lobby boots', lobbyState.games.length === 23, { games: lobbyState.games.length });
 const publicCatalog = await page.evaluate(() => fetch('catalog.json', { cache: 'no-cache' }).then((response) => response.json()));
 const windowFields = publicCatalog.games.map((game) => [game.id, game.freeDays, game.addedAt]);
 check('the lobby catalog carries the 7-day (one week) new-free window', publicCatalog.games.every((game) => game.freeDays === 7 && Object.prototype.hasOwnProperty.call(game, 'addedAt')), windowFields);
 check('the always-free titles are playable', freeGames.length === 10 && ['linezap', 'kachi', 'eleven', 'pento-atlas', 'pento-birds', 'pento-dinos', 'pazspin', 'puzdebi', 'monblo', 'stress-blast'].every((id) => freeGames.includes(id)), freeGames);
-check('twenty-one titles ship in 1.5.0', playableGames.length === 21, playableGames);
+check('twenty-two titles ship in 1.6.0', playableGames.length === 22, playableGames);
 check('JANKeN and CODE DUEL are playable in 1.1.0', ['janken', 'code-duel'].every((id) => lobbyState.games.find((g) => g.id === id).status === 'playable'));
 check('free titles carry no time limit', lobbyState.games.filter((g) => g.tier === 'free').every((g) => g.access.kind === 'free' && g.access.canPlay));
 check('lobby language is Japanese', lobbyState.locale === 'ja', lobbyState.locale);
@@ -90,19 +90,19 @@ check('tapping a coming-soon card says it is coming', /順次追加予定/.test(
 const portrait = await overflow(page);
 check('lobby has no horizontal overflow (portrait)', portrait.overflow <= 1, portrait);
 const heroTitle = await page.locator('.hero__title').innerText();
-check('the home headline keeps the advertised twenty', /20本/.test(heroTitle), heroTitle);
+check('the home headline keeps the advertised twenty-one', /21本/.test(heroTitle), heroTitle);
 const homeCount = await page.locator('.stats .stat__value').first().innerText();
-check('the home counts twenty titles (the quiet arrival is not advertised)', homeCount === '20', homeCount);
+check('the home counts twenty-one titles (the quiet arrival is not advertised)', homeCount === '21', homeCount);
 await shot(page, 'lobby-home');
 
 await page.click('[data-tab="games"]');
 await page.waitForTimeout(250);
 const cards = await page.locator('.game-card').count();
-check('games grid lists all 22 titles', cards === 22, cards);
+check('games grid lists all 23 titles', cards === 23, cards);
 const freeBadges = await page.locator('.badge--free').count();
 check('ten free badges are shown', freeBadges === 10, freeBadges);
 const updateBadges = await page.locator('#games-grid .badge--update').allInnerTexts();
-check('no title wears the 更新 badge in 1.5.0 (ICE WOLF arrives, nothing is renewed)', updateBadges.length === 0, updateBadges);
+check('the four titles renewed in 1.6.0 wear the 更新 badge', updateBadges.length === 4 && updateBadges.every((text) => /更新 v(1\.0\.4|0\.3\.0|1\.0\.1|1\.0\.3)/.test(text)), updateBadges);
 const dinosCard = page.locator('.game-card', { hasText: 'PENTO DINOS' });
 check('PENTO DINOS is in the grid without a NEW badge',
   (await dinosCard.count()) === 1 && (await dinosCard.locator('.badge--new').count()) === 0);
@@ -335,7 +335,9 @@ const gameExpectations = {
   // the box's access instead, so there is no storage flag to look for.
   iai: { proKey: null },
   // ICE WOLF's launcher and 3D game read iceWolfProOwned ('1').
-  'ice-wolf': { proKey: 'iceWolfProOwned', proCheck: (v) => v === '1' }
+  'ice-wolf': { proKey: 'iceWolfProOwned', proCheck: (v) => v === '1' },
+  // TILTOTIL!! reads PRO from the box entitlement at boot (no storage seed).
+  tiltotil: { proKey: null }
 };
 
 for (const id of playableGames) {
@@ -367,6 +369,12 @@ for (const id of playableGames) {
   }
 
   await gamePage.waitForTimeout(id === 'pento-atlas' ? 3500 : 2600);
+  if (id === 'tiltotil') {
+    // The Godot engine takes a few seconds to boot in the WebView; wait for the
+    // game to report that it has read the box state before taking the shot.
+    await gamePage.waitForFunction(() => Boolean(window.__TILTOTIL_BOX__), null, { timeout: 60000 });
+    await gamePage.waitForTimeout(350);
+  }
   // Some games open with their own first-run sheet; dismiss it so the shot shows
   // the real screen rather than a dimmed modal.
   const dismissButtons = gamePage.getByRole('button', { name: /完了|閉じる|OK|Got it|Start/i });
@@ -597,6 +605,113 @@ for (const id of playableGames) {
   }));
   check('ICE WOLF 2D classic is free: the 2D page opens in the normal version', twoBasic.access === 'basic' && twoBasic.pro === false && twoBasic.canStart, twoBasic);
   await basicContext.close();
+}
+
+/* ------------------------------------------- TILTOTIL!! in the box (Web export) -- */
+// TILTOTIL!! is a Godot 4.8 Web export (single-threaded): the bridge exposes
+// window.TGamesBox before the engine boots, and scripts/box_bridge.gd reads PRO
+// and the box settings from it. Played by tilting: the bridge also reads the Web
+// DeviceOrientation events (CONFIG.motion) and the game feeds them into the same
+// motion filter the native app uses. The browser here has no real sensor, so the
+// test sends deviceorientation events (neutral pose → calibration → tilt).
+{
+  const tkContext = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'ja-JP' });
+  const tkPage = await tkContext.newPage();
+  const tkErrors = [];
+  tkPage.on('pageerror', (error) => tkErrors.push(`pageerror: ${error.message}`));
+  tkPage.on('console', (message) => { if (message.type() === 'error') tkErrors.push(`console: ${message.text()}`); });
+  await tkPage.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'ja', sound: true, bgm: true, vibration: true, textSize: 'standard' }));
+  });
+  await tkPage.goto(`${base}/games/tiltotil/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await tkPage.waitForFunction(() => Boolean(window.__TILTOTIL_BOX__), null, { timeout: 60000 });
+  const tkPro = await tkPage.evaluate(() => ({ applied: window.__TILTOTIL_BOX__, bridge: window.TGamesBox.access, motion: Boolean(window.__TGB_TILT__), tab: Boolean(document.getElementById('tgb-home-tab')) }));
+  check('TILTOTIL: the Web export boots inside the box with the bridge tab', tkPro.bridge === 'pro' && tkPro.tab && tkPro.motion, tkPro);
+  check('TILTOTIL: the box PRO answer opens Room Mode in the game', tkPro.applied.pro === true && tkPro.applied.access === 'pro', tkPro.applied);
+  check('TILTOTIL: box settings reach the game (ja, sound/BGM/vibration on, standard text)', tkPro.applied.language === 'ja' && tkPro.applied.sfx === true && tkPro.applied.bgm === true && tkPro.applied.vibration === true && tkPro.applied.text_size === 'standard', tkPro.applied);
+  await tkPage.waitForTimeout(250);
+  await tkPage.mouse.click(195, 844 - 52); // opening: tap to start
+  await tkPage.waitForFunction(() => window.__TILTOTIL_STATE__ && window.__TILTOTIL_STATE__.screen === 'home', null, { timeout: 15000 });
+  await tkPage.waitForTimeout(200);
+  await shot(tkPage, 'game-tiltotil-home');
+  // Feed deviceorientation events: neutral pose first (beta 70°, gamma 0°).
+  await tkPage.evaluate(() => {
+    window.__tiltFeed = (beta, gamma) => {
+      const fire = () => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta, gamma }));
+      fire(); fire();
+      if (window.__tiltTimer) clearInterval(window.__tiltTimer);
+      window.__tiltTimer = setInterval(fire, 16);
+    };
+    window.__tiltFeed(70, 0);
+  });
+  await tkPage.waitForFunction(() => window.__TGB_TILT__ && window.__TGB_TILT__.active === true, null, { timeout: 5000 });
+  const tiltLive = await tkPage.evaluate(() => window.__TGB_TILT__);
+  check('TILTOTIL: the bridge turns DeviceOrientation events into gravity for the game', Boolean(tiltLive) && tiltLive.active === true && Math.abs(tiltLive.y) > 8 && Math.abs(tiltLive.z) > 1, tiltLive);
+  await tkPage.mouse.click(195, 360); // first game card: グラス運び (Glass Carry)
+  // The intro screen calibrates the neutral pose for 0.75 s of steady samples,
+  // then enables タップして開始 (state.ready).
+  await tkPage.waitForFunction(() => window.__TILTOTIL_STATE__ && window.__TILTOTIL_STATE__.screen === 'calibrate' && window.__TILTOTIL_STATE__.ready === true, null, { timeout: 20000 });
+  const tkCal = await tkPage.evaluate(() => window.__TILTOTIL_STATE__);
+  check('TILTOTIL: the tilt stream calibrates the neutral pose and enables Start', tkCal.calibrated === true && tkCal.healthy === true && tkCal.ready === true, tkCal);
+  await tkPage.waitForTimeout(150);
+  await shot(tkPage, 'game-tiltotil-intro');
+  await tkPage.mouse.click(195, 580); // タップして開始
+  await tkPage.waitForFunction(() => window.__TILTOTIL_STATE__ && window.__TILTOTIL_STATE__.screen === 'play', null, { timeout: 10000 });
+  const tkPlay = await tkPage.evaluate(() => window.__TILTOTIL_STATE__);
+  check('TILTOTIL: the stage starts and is playing', tkPlay.screen === 'play' && tkPlay.healthy === true && tkPlay.calibrated === true, tkPlay);
+  await tkPage.waitForTimeout(450);
+  await shot(tkPage, 'game-tiltotil-play');
+  await tkPage.evaluate(() => window.__tiltFeed(55, 22)); // tilt right + forward
+  await tkPage.waitForFunction(() => window.__TILTOTIL_STATE__ && (Math.abs(window.__TILTOTIL_STATE__.x) + Math.abs(window.__TILTOTIL_STATE__.y)) > 0.25, null, { timeout: 10000 });
+  const tkTilted = await tkPage.evaluate(() => window.__TILTOTIL_STATE__);
+  check('TILTOTIL: tilting the phone drives the stage (tilt input reaches the game)', tkTilted.x !== 0 || tkTilted.y !== 0, tkTilted);
+  await tkPage.waitForTimeout(200);
+  await shot(tkPage, 'game-tiltotil-play-tilt');
+  check('TILTOTIL: no uncaught page or console error while playing', tkErrors.length === 0, tkErrors.slice(0, 4));
+  const tkOverflow = await overflow(tkPage);
+  check('TILTOTIL: the game page has no horizontal overflow', tkOverflow.overflow <= 1, tkOverflow);
+  await tkContext.close();
+
+  // Normal version: PRO stays off, and the game's PRO button leads to the box
+  // pass sheet instead of a standalone unlock.
+  const tkBasicContext = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'ja-JP' });
+  const tkBasicPage = await tkBasicContext.newPage();
+  const tkBasicErrors = [];
+  tkBasicPage.on('pageerror', (error) => tkBasicErrors.push(error.message));
+  await tkBasicPage.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'ja', sound: true, bgm: true, vibration: true, textSize: 'standard' }));
+  });
+  await tkBasicPage.goto(`${base}/games/tiltotil/index.html?access=basic`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await tkBasicPage.waitForFunction(() => Boolean(window.__TILTOTIL_BOX__), null, { timeout: 60000 });
+  const tkBasic = await tkBasicPage.evaluate(() => window.__TILTOTIL_BOX__);
+  check('TILTOTIL: a normal-version launch keeps Room Mode closed', tkBasic.pro === false && tkBasic.access === 'basic', tkBasic);
+  await tkBasicPage.waitForTimeout(250);
+  await tkBasicPage.mouse.click(195, 844 - 52); // opening
+  await tkBasicPage.waitForFunction(() => window.__TILTOTIL_STATE__ && window.__TILTOTIL_STATE__.screen === 'home', null, { timeout: 15000 });
+  await tkBasicPage.waitForTimeout(200);
+  await shot(tkBasicPage, 'game-tiltotil-basic-home');
+  await tkBasicPage.mouse.click(195, 192); // Room Mode (PRO) → the PRO sheet, in box copy
+  await tkBasicPage.waitForTimeout(700);
+  await shot(tkBasicPage, 'game-tiltotil-basic-pro-sheet');
+  await tkBasicPage.mouse.click(195, 560); // "T-maksパスを見る" → lobby pass sheet
+  await tkBasicPage.waitForURL((url) => !url.pathname.includes('/games/'), { timeout: 15000 });
+  await tkBasicPage.waitForFunction(() => document.documentElement.dataset.ready === 'true' && document.getElementById('sheet-unlock') && !document.getElementById('sheet-unlock').hidden, null, { timeout: 15000 });
+  const passOpen = await tkBasicPage.evaluate(() => { const sheet = document.getElementById('sheet-unlock'); return Boolean(sheet) && !sheet.hidden; });
+  check('TILTOTIL: the game\'s PRO button opens the box pass sheet', passOpen, passOpen);
+  check('TILTOTIL: no uncaught error on the normal-version path', tkBasicErrors.length === 0, tkBasicErrors.slice(0, 3));
+  await tkBasicContext.close();
+
+  // Box settings → game: English, extra-large text, all sound/haptics off.
+  const tkSetContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const tkSetPage = await tkSetContext.newPage();
+  await tkSetPage.addInitScript(() => {
+    localStorage.setItem('tgb.settings.v1', JSON.stringify({ language: 'en', sound: false, bgm: false, vibration: false, textSize: 'xlarge' }));
+  });
+  await tkSetPage.goto(`${base}/games/tiltotil/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await tkSetPage.waitForFunction(() => Boolean(window.__TILTOTIL_BOX__), null, { timeout: 60000 });
+  const tkApplied = await tkSetPage.evaluate(() => window.__TILTOTIL_BOX__);
+  check('TILTOTIL: box language / sound / BGM / vibration / text size reach the game', tkApplied.language === 'en' && tkApplied.sfx === false && tkApplied.bgm === false && tkApplied.vibration === false && tkApplied.text_size === 'xlarge', tkApplied);
+  await tkSetContext.close();
 }
 
 /* --------------------------------- JANKeN / CODE DUEL box wiring -- */
@@ -895,9 +1010,9 @@ for (const id of playableGames) {
   await page.click('#open-news');
   await page.waitForSelector('#sheet-news:not([hidden])');
   const allNews = await page.locator('#news-list .news-item').count();
-  check('the news sheet lists every announcement', allNews === 6, allNews);
+  check('the news sheet lists every announcement', allNews === 7, allNews);
   const newestTitle = await page.locator('#news-list .news-item__title').first().innerText();
-  check('the newest announcement is ICE WOLF arriving', /ICE WOLF/.test(newestTitle), newestTitle);
+  check('the newest announcement is TILTOTIL!! arriving with the 1.6.0 syncs', /TILTOTIL/.test(newestTitle), newestTitle);
   const newsText = await page.locator('#news-list').innerText();
   check('the ICE WOLF news names both modes (2D free, 3D PRO)', /2D クラシック（無料）/.test(newsText) && /3D アドベンチャー（PRO）/.test(newsText), newsText.slice(0, 260));
   check('the renewal notes name the three titles with their contents',
@@ -906,8 +1021,10 @@ for (const id of playableGames) {
   check('PENTO DINOS has no announcement of its own (it is only named in the free list)', dinosAnnouncement === 0, dinosAnnouncement);
   check('the three arrivals of this build are announced',
     /MONBLO!!/.test(newsText) && /STRESS BLAST!!/.test(newsText) && /SHOOTOUT 4/.test(newsText), newsText.slice(0, 240));
-  check('the news names how many games are completely free',
-    /完全無料・広告なしが4本/.test(newsText) && /PENTO BIRDS/.test(newsText) && /PAZSPIN!!/.test(newsText), newsText.slice(-240));
+  check('the 1.6.0 news names the six completely free games',
+    /完全無料・広告なしは6本/.test(newsText) && /PENTO BIRDS/.test(newsText) && /PAZSPIN!!/.test(newsText) && /MONBLO!!/.test(newsText) && /STRESS BLAST!!/.test(newsText), newsText.slice(-320));
+  check('the 1.6.0 news spells out the synced builds',
+    /PAZSPIN!! 0\.3\.0/.test(newsText) && /MONBLO!! 1\.0\.1/.test(newsText) && /SHOOTOUT 4 1\.0\.3/.test(newsText) && /Kachi Kachi Catch 1\.0\.4/.test(newsText), newsText.slice(0, 400));
   check('the owner\'s two lines are in the news',
     newsText.includes('テトリス✖️モンスターバトルの組み合わせ👾') && newsText.includes('これであなたもF気分…⁉️🪐☄️👈'), newsText.slice(0, 240));
   check('Kachi 1.0.3 and its 16 languages are announced', /Kachi Kachi Catch 1\.0\.3/.test(newsText) && /16言語/.test(newsText), newsText.slice(0, 400));

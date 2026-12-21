@@ -22,11 +22,11 @@ test('app identity is the settled one', () => {
   assert.match(catalog.app.storeUrl, /id=jp\.signlink\.tgamesbox/);
 });
 
-test('the catalog carries every title (21 playable, 20 advertised, 1 announced) with unique ids', () => {
-  assert.equal(catalog.games.length, 22);
-  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 21);
-  // PENTO DINOS is playable but quiet, so the box advertises twenty.
-  assert.equal(catalog.games.filter((game) => game.status === 'playable' && !game.quiet).length, 20);
+test('the catalog carries every title (22 playable, 21 advertised, 1 announced) with unique ids', () => {
+  assert.equal(catalog.games.length, 23);
+  assert.equal(catalog.games.filter((game) => game.status === 'playable').length, 22);
+  // PENTO DINOS is playable but quiet, so the box advertises twenty-one.
+  assert.equal(catalog.games.filter((game) => game.status === 'playable' && !game.quiet).length, 21);
   assert.equal(catalog.games.filter((game) => game.status === 'coming-soon').length, 1);
   const ids = catalog.games.map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length);
@@ -193,14 +193,14 @@ test('every packed copy with patches says why it needs one', () => {
 test('1.3.0 syncs each title to the build that shipped', () => {
   const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
   const expected = {
-    kachi: { version: '1.0.3', status: 'playable' },
+    kachi: { version: '1.0.4', status: 'playable' },
     'pento-dogs': { version: '1.0.2', status: 'playable' },
     'pento-cats': { version: '1.0.2', status: 'playable' },
     'pento-birds': { version: '1.1.0', status: 'playable' },
     'pento-vehicles': { version: '1.0.2', status: 'playable' },
     'english-puzzle': { version: '1.0.1', status: 'playable' },
     iai: { version: '1.0.0', status: 'playable' },
-    pazspin: { version: '1.0', status: 'playable' },
+    pazspin: { version: '0.3.0', status: 'playable' },
     puzdebi: { version: '1.0', status: 'playable' }
   };
   for (const [id, want] of Object.entries(expected)) {
@@ -249,27 +249,28 @@ test('PENTO DINOS joins the box quietly, playable but never announced', () => {
   assert.ok(!ordered.slice(0, 4).some((game) => game.id === 'pento-dinos'));
 });
 
-test('the renewed title carries the version now on the App Store', () => {
+test('the renewed titles carry the versions now shipping', () => {
   const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
   assert.equal(byId['pento-birds'].version, '1.1.0');
-  assert.equal(byId.kachi.version, '1.0.3');
+  assert.equal(byId.kachi.version, '1.0.4');
   assert.equal(byId['pento-vehicles'].version, '1.0.2');
-  // 1.5.0 brings a new title (ICE WOLF) and renews none, so no title wears the
-  // 更新 badge in this build: the 1.4.0 renewals keep their note as history.
-  for (const id of ['kachi', 'pento-atlas']) {
-    const renewal = byId[id].renewal;
-    assert.equal(renewal.version, byId[id].version, `${id} renewal version`);
-    assert.equal(renewal.boxVersion, '1.4.0', `${id} belongs to the 1.4.0 box build`);
-  }
+  // 1.6.0 renews Kachi (1.0.4), PAZSPIN!! (0.3.0), MONBLO!! (1.0.1) and
+  // SHOOTOUT 4 (1.0.3); the 1.4.0 / 1.3.0 renewals keep their note as history.
+  assert.equal(byId['pento-atlas'].renewal.boxVersion, '1.4.0', 'PENTO ATLAS keeps its 1.4.0 note');
+  assert.equal(byId['pento-atlas'].renewal.version, byId['pento-atlas'].version);
   for (const id of ['pento-birds', 'pento-vehicles']) {
     assert.ok(byId[id].renewal, `${id} keeps its renewal note`);
     assert.equal(byId[id].renewal.version, byId[id].version, `${id} renewal version`);
     assert.equal(byId[id].renewal.boxVersion, '1.3.0', `${id} belongs to the previous box build`);
   }
   const renewed = catalog.games.filter((game) => game.renewal).map((game) => game.id).sort();
-  assert.deepEqual(renewed, ['kachi', 'pento-atlas', 'pento-birds', 'pento-vehicles']);
-  const renewedNow = catalog.games.filter((game) => game.renewal && game.renewal.boxVersion === catalog.app.versionName);
-  assert.deepEqual(renewedNow, [], '1.5.0 renews no title: ICE WOLF is the new arrival');
+  assert.deepEqual(renewed, ['kachi', 'monblo', 'pazspin', 'pento-atlas', 'pento-birds', 'pento-vehicles', 'shootout']);
+  const renewedNow = catalog.games.filter((game) => game.renewal && game.renewal.boxVersion === catalog.app.versionName).map((game) => game.id).sort();
+  assert.deepEqual(renewedNow, ['kachi', 'monblo', 'pazspin', 'shootout'], '1.6.0 renews these four titles');
+  for (const id of renewedNow) {
+    assert.equal(byId[id].renewal.version, byId[id].version, `${id} renewal names the version that ships`);
+    assert.equal(byId[id].renewal.date, '2026-12-22');
+  }
 });
 
 test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', async () => {
@@ -279,7 +280,10 @@ test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', a
   assert.equal(monblo.title, 'MONBLO!!');
   assert.equal(monblo.status, 'playable');
   assert.equal(monblo.tier, 'free', 'D10 removed every purchase, so the box holds nothing back');
+  assert.equal(monblo.version, '1.0.1', 'No.001-D11 bright audio');
   assert.equal(monblo.source.file, 'dist/MONBLO.html', 'the single-file build is what ships');
+  assert.match(monblo.source.localPath, /monblo-d11\/box-build/);
+  assert.equal(monblo.source.commit, 'e804afa');
   assert.match(monblo.source.note, /se-map\.json/, 'the catalog says why the MP3s are left out');
   assert.equal(monblo.proSeed, undefined, 'there is no PRO to seed');
   // The only touch is the box tab's clearance over MONBLO's brand mark; the
@@ -309,7 +313,9 @@ test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', a
   assert.equal(shootout.tier, 'box', 'IPKSF membership is the title\'s PRO');
   assert.equal(shootout.orientation, 'landscape');
   assert.equal(shootout.online, true);
-  assert.equal(shootout.version, '1.0.2', 'the build now on the App Store');
+  assert.equal(shootout.version, '1.0.3', 'the build now on the App Store');
+  assert.equal(shootout.source.commit, 'b3cf461');
+  assert.match(shootout.source.localPath, /shootout4-v103\/www/);
   assert.equal(shootout.proSeed[0].key, 'shootout4.pro.v1');
   assert.equal(shootout.proSeed[0].value.productId, 'jp.signlink.Shootout4.pro');
   assert.equal(shootout.settingsMap.textSize.valueMap.xlarge, 'extra');
@@ -324,13 +330,13 @@ test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', a
   for (const id of ['monblo', 'stress-blast', 'shootout']) {
     assert.match(byId[id].addedAt, /^2026-12-15/, `${id} arrived with the 1.4.0 box build`);
   }
-  assert.equal(byId['ice-wolf'].releaseOrder, 25, 'ICE WOLF is the newest release');
+  assert.equal(byId['ice-wolf'].releaseOrder, 25, 'ICE WOLF is the newest release of 1.5.0');
   const ordered = catalog.games
     .filter((game) => game.status === 'playable' && !game.quiet)
     .sort((a, b) => b.releaseOrder - a.releaseOrder)
     .slice(0, 2)
     .map((game) => game.id);
-  assert.deepEqual(ordered, ['ice-wolf', 'shootout']);
+  assert.deepEqual(ordered, ['tiltotil', 'ice-wolf'], '1.6.0 brings TILTOTIL!! as the newest title');
 });
 
 test('ICE WOLF 1.3.0 arrives: 2D classic free, 3D adventure PRO, both pages bridged', async () => {
@@ -341,7 +347,7 @@ test('ICE WOLF 1.3.0 arrives: 2D classic free, 3D adventure PRO, both pages brid
   assert.equal(wolf.orientation, 'landscape');
   assert.equal(wolf.online, true, 'online rooms are the title\'s own network feature');
   assert.equal(wolf.addedAt, '2026-12-19T00:00:00+09:00');
-  assert.equal(catalog.app.versionName, '1.5.0');
+  assert.equal(catalog.app.versionName, '1.6.0');
   assert.match(wolf.source.localPath, /icewolf-130\/www/);
   assert.equal(wolf.source.repo, 'signlinkjp/ice-wolf-game');
   assert.equal(wolf.source.commit, 'ab88ba7', 'release/1.3.0-2d3d, Build 46');
@@ -443,4 +449,101 @@ test('ICE WOLF 1.3.0 arrives: 2D classic free, 3D adventure PRO, both pages brid
   const manifestRow = manifest.games['ice-wolf'];
   assert.equal(manifestRow.bridgePages, 2);
   assert.ok(manifestRow.bytes < 20 * 1024 * 1024, `${manifestRow.bytes} bytes`);
+});
+
+test('1.6.0 brings TILTOTIL!! and syncs four titles to their chosen builds', async () => {
+  const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
+  assert.equal(catalog.app.versionName, '1.6.0');
+
+  // TILTOTIL!! — Godot 4.8 Web export (single-threaded) of v10 main d8b924d:
+  // all 10 single-player stages free, PRO = Room Mode (QR 2-player versus).
+  const tilt = byId.tiltotil;
+  assert.ok(tilt, 'TILTOTIL!! is in the catalog');
+  assert.equal(tilt.title, 'TILTOTIL!!');
+  assert.equal(tilt.version, '1.0.0');
+  assert.equal(tilt.tier, 'box', 'free stages, PRO Room Mode through the box pass / ticket');
+  assert.equal(tilt.status, 'playable');
+  assert.equal(tilt.orientation, 'auto', 'portrait and landscape mini-games in one title');
+  assert.equal(tilt.online, true, 'Room Mode uses Supabase Realtime');
+  assert.equal(tilt.motion, true, 'played by tilting: asks the bridge for the Web motion sensor');
+  assert.equal(tilt.addedAt, '2026-12-22T00:00:00+09:00');
+  assert.equal(tilt.releaseOrder, 26);
+  assert.equal(tilt.freeDays, 7);
+  assert.equal(tilt.proSeed, undefined, 'PRO comes from the box entitlement (window.TGamesBox), not a storage seed');
+  assert.equal(tilt.source.repo, 'signlinkjp/tiltotil-game');
+  assert.equal(tilt.source.commit, 'd8b924d');
+  assert.match(tilt.source.localPath, /tiltotil-box-web/);
+  assert.match(tilt.source.note, /Godot 4\.8/, 'the catalog says how the Web build was made');
+  assert.match(tilt.source.note, /single-threaded/i);
+  assert.equal(tilt.patches.length, 1, 'one audited patch: the viewport meta');
+  assert.match(tilt.patches[0].replace, /viewport-fit=cover/);
+  assert.ok(tilt.patches[0].why);
+
+  // The packed Web export: bridge first, viewport-fit=cover applied, the
+  // engine's own files present, and the motion flag in the per-game config.
+  const tiltHtml = await readFile(join(ROOT, 'www/games/tiltotil/index.html'), 'utf8');
+  assert.match(tiltHtml, /src="tgb-game\.js"/);
+  assert.match(tiltHtml, /src="\.\.\/\.\.\/shared\/bridge\.js" data-game="tiltotil"/);
+  assert.match(tiltHtml, /viewport-fit=cover/);
+  assert.match(tiltHtml, /src="index\.js"/);
+  const tiltConfig = await readFile(join(ROOT, 'www/games/tiltotil/tgb-game.js'), 'utf8');
+  assert.match(tiltConfig, /"motion": true/);
+  assert.match(tiltConfig, /"orientation": "auto"/);
+  for (const file of ['index.wasm', 'index.pck', 'index.js']) {
+    const info = await stat(join(ROOT, 'www/games/tiltotil', file)).catch(() => null);
+    assert.ok(info && info.size > 1024, `www/games/tiltotil/${file} is packed`);
+  }
+  const tiltManifest = manifest.games.tiltotil;
+  assert.ok(tiltManifest, 'TILTOTIL!! has a manifest row');
+  assert.ok(tiltManifest.bytes < 60 * 1024 * 1024, `${tiltManifest.bytes} bytes stays under the per-game cap`);
+
+  // The bridge carries the Web tilt-sensor reader only for titles that ask.
+  const bridge = await readFile(join(ROOT, 'www/shared/bridge.js'), 'utf8');
+  assert.match(bridge, /if \(CONFIG\.motion\)/);
+  assert.match(bridge, /window\.__TGB_TILT__/);
+  assert.match(bridge, /DeviceOrientationEvent\.requestPermission/);
+
+  // PAZSPIN!! 0.3.0 — smooth chain animation with colour-run glow lines.
+  const paz = byId.pazspin;
+  assert.equal(paz.version, '0.3.0');
+  assert.equal(paz.source.commit, '4104357');
+  assert.match(paz.source.localPath, /pazspin-v030\/web/);
+  assert.equal(paz.renewal.boxVersion, '1.6.0');
+  assert.equal(paz.renewal.version, '0.3.0');
+  const pazApp = await readFile(join(ROOT, 'www/games/pazspin/app.js'), 'utf8');
+  assert.match(pazApp, /v0\.2\.9 rev5: the matched color line lights up/, 'the glow-line animation is in the packed copy');
+
+  // MONBLO!! 1.0.1 — bright audio (major-key BGM, crystal combo chime).
+  const mon = byId.monblo;
+  assert.equal(mon.version, '1.0.1');
+  assert.equal(mon.source.commit, 'e804afa');
+  assert.match(mon.source.localPath, /monblo-d11\/box-build/);
+  assert.equal(mon.renewal.boxVersion, '1.6.0');
+  assert.equal(mon.renewal.version, '1.0.1');
+  const monHtml = await readFile(join(ROOT, 'www/games/monblo/index.html'), 'utf8');
+  assert.match(monHtml, /BGM_PROG/, 'the bright C-major BGM is in the packed copy');
+  assert.ok(!/\.mp3/.test(monHtml), 'still no unlicensed MP3 in the packed copy');
+
+  // SHOOTOUT 4 1.0.3 — Goal Voice toggle, original voice, first-goal silence fix.
+  const shoot = byId.shootout;
+  assert.equal(shoot.version, '1.0.3');
+  assert.equal(shoot.source.commit, 'b3cf461');
+  assert.match(shoot.source.localPath, /shootout4-v103\/www/);
+  assert.equal(shoot.renewal.boxVersion, '1.6.0');
+  assert.equal(shoot.renewal.version, '1.0.3');
+  const shootConfig = await readFile(join(ROOT, 'www/games/shootout/src/config.js'), 'utf8');
+  assert.match(shootConfig, /1\.0\.3/);
+
+  // Kachi Kachi Catch follows the 1.0.4 that is on the App Store now.
+  const kachi = byId.kachi;
+  assert.equal(kachi.version, '1.0.4');
+  assert.equal(kachi.renewal.boxVersion, '1.6.0');
+  assert.equal(kachi.renewal.version, '1.0.4');
+  const kachiHtml = await readFile(join(ROOT, 'www/games/kachi/index.html'), 'utf8');
+  assert.match(kachiHtml, /Kachi Kachi Catch 1\.0\.4 \(13\)/);
+
+  // IAI!! stays on the chosen 2D Build 18 — the 3D work in progress is not in the box.
+  assert.equal(byId.iai.version, '1.0.0');
+  assert.equal(byId.iai.source.commit, '2e7d9fc');
+  assert.ok(!byId.iai.source.localPath.includes('3d'), 'IAI!! is still the 2D Build 18 snapshot');
 });

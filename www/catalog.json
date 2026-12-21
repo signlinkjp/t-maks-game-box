@@ -2,7 +2,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.5.0",
+    "versionName": "1.6.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -68,7 +68,7 @@
       ],
       "orientation": "portrait",
       "icon": "icons/kachi.webp",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -78,9 +78,9 @@
       "announceRank": null,
       "quiet": false,
       "renewal": {
-        "boxVersion": "1.4.0",
-        "version": "1.0.3",
-        "date": "2026-12-15"
+        "boxVersion": "1.6.0",
+        "version": "1.0.4",
+        "date": "2026-12-22"
       },
       "addedAt": "2026-12-02T00:00:00+09:00",
       "freeDays": 7
@@ -202,7 +202,7 @@
       ],
       "orientation": "landscape",
       "icon": "icons/shootout.webp",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tier": "box",
       "status": "playable",
       "online": true,
@@ -211,7 +211,11 @@
       "accent": "#20c997",
       "announceRank": null,
       "quiet": false,
-      "renewal": null,
+      "renewal": {
+        "boxVersion": "1.6.0",
+        "version": "1.0.3",
+        "date": "2026-12-22"
+      },
       "addedAt": "2026-12-15T00:00:00+09:00",
       "freeDays": 7
     },
@@ -244,7 +248,7 @@
       ],
       "orientation": "portrait",
       "icon": "icons/monblo.webp",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -253,7 +257,11 @@
       "accent": "#155a8a",
       "announceRank": null,
       "quiet": false,
-      "renewal": null,
+      "renewal": {
+        "boxVersion": "1.6.0",
+        "version": "1.0.1",
+        "date": "2026-12-22"
+      },
       "addedAt": "2026-12-15T00:00:00+09:00",
       "freeDays": 7
     },
@@ -464,7 +472,7 @@
       ],
       "orientation": "portrait",
       "icon": "icons/pazspin.webp",
-      "version": "1.0",
+      "version": "0.3.0",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -473,7 +481,11 @@
       "accent": "#1fb6c9",
       "announceRank": null,
       "quiet": false,
-      "renewal": null,
+      "renewal": {
+        "boxVersion": "1.6.0",
+        "version": "0.3.0",
+        "date": "2026-12-22"
+      },
       "addedAt": "2026-12-11T00:00:00+09:00",
       "freeDays": 7
     },
@@ -521,6 +533,28 @@
       "quiet": true,
       "renewal": null,
       "addedAt": "2026-12-13T00:00:00+09:00",
+      "freeDays": 7
+    },
+    {
+      "id": "tiltotil",
+      "title": "TILTOTIL!!",
+      "genre": [
+        "reflex",
+        "versus"
+      ],
+      "orientation": "auto",
+      "icon": "icons/tiltotil.webp",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "releaseOrder": 26,
+      "popularity": 78,
+      "accent": "#35e0c4",
+      "announceRank": null,
+      "quiet": false,
+      "renewal": null,
+      "addedAt": "2026-12-22T00:00:00+09:00",
       "freeDays": 7
     }
   ]

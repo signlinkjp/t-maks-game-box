@@ -25,6 +25,7 @@ Games in this build
   STRESS BLAST!! — T-maks
   SHOOTOUT 4 — T-maks
   ICE WOLF — T-maks
+  TILTOTIL!! — T-maks
 
 Each game is original work by T-maks and keeps its own notices. Further titles are added to the box as they ship.
 
@@ -48,6 +49,10 @@ Third-party software
   DRACO (Apache License 2.0) — github.com/google/draco
   The compressed 3D mesh decoder used by FIVE PUNCH!!.
 
+  Godot Engine (MIT License) — godotengine.org
+  Copyright © 2014-present Godot Engine contributors; © 2007-2014 Juan Linietsky, Ariel Manzur.
+  TILTOTIL!! runs on the Godot Engine (Web export); the engine's MIT licence text is at godotengine.org/license.
+
 Artwork and sound used by single titles
 
   STRESS BLAST!! uses Sci-fi Sounds by Kenney (CC0 1.0, kenney.nl) and the
@@ -58,5 +63,6 @@ Fonts
 
   Each game ships the fonts it needs, under the fonts' own licenses in the game folders.
   IAI!! uses Yuji Boku (SIL Open Font License 1.1).
+  TILTOTIL!! ships Noto Sans JP and Noto Sans CJK KR (SIL Open Font License 1.1) and TLWG Loma (GPL v2 with font embedding exception); its assets/fonts folder carries the notices.
 
 The whole app works offline. There is no advertising SDK and no analytics SDK. The only network use is the online play of the games that offer it.

@@ -344,6 +344,7 @@ function ticketCard() {
  */
 
 const NEWS = [
+  { id: 'dec22', date: '2026.12.22' },
   { id: 'dec19', date: '2026.12.19' },
   { id: 'dec15', date: '2026.12.15' },
   { id: 'renewals', date: '2026.12.14' },

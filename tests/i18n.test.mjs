@@ -99,25 +99,32 @@ test('every ticket sentence carries its countdown token in all 12 languages', ()
 test('the lobby copy names the settled free lineup', () => {
   // Every shipped title plays in its normal version without paying. The hero
   // counts what the box advertises, so a quiet arrival (PENTO DINOS) plays
-  // without moving the number: 1.5.0 says twenty games once ICE WOLF is in.
+  // without moving the number: 1.6.0 says twenty-one games with TILTOTIL!! in.
   const advertised = catalog.games
     .filter((game) => game.status === 'playable' && !game.quiet).length;
-  assert.equal(advertised, 20);
-  assert.match(tables.ja['home.heroBody'], /20本/);
-  assert.match(tables.en['home.heroBody'], /twenty games/i);
-  assert.match(tables.ja['home.heroTitle'], /20本/);
-  assert.ok(!/19本|21本/.test(tables.ja['home.heroTitle']), 'the headline keeps the advertised count');
+  assert.equal(advertised, 21);
+  assert.match(tables.ja['home.heroBody'], /21本/);
+  assert.match(tables.en['home.heroBody'], /twenty-one games/i);
+  assert.match(tables.ja['home.heroTitle'], /21本/);
+  assert.match(tables.en['home.heroTitle'], /Twenty-one games/);
+  assert.ok(!/20本|22本/.test(tables.ja['home.heroTitle']), 'the headline keeps the advertised count');
+  for (const locale of catalog.locales) {
+    // Every locale moved off the old twenty (digits or a spelled-out word).
+    assert.ok(!/20本|20 juegos|20 jeux|20 Spiele|20 jogos|20 giochi|20 game|20款|20개|20 खेल/.test(tables[locale]['home.heroTitle']), `${locale} headline left twenty behind`);
+  }
 });
 
 test('the standalone line names the count the App Store actually shows', () => {
-  // Checked one by one against App Store Connect on 2026-12-19: twenty-one
-  // games are on sale on their own, and of those four carry no in-app purchase
-  // at all (PENTO BIRDS, PENTO DINOS, PUZZLE de BINGO!!, PAZSPIN!!).
+  // Checked against App Store Connect: twenty-one games are on sale on their
+  // own, and of those six carry no in-app purchase at all (PENTO BIRDS,
+  // PENTO DINOS, PUZZLE de BINGO!!, PAZSPIN!!, MONBLO!!, STRESS BLAST!!).
+  // 1.5.0 still said four; 1.6.0 corrects it.
   for (const locale of catalog.locales) {
     assert.match(tables[locale]['unlock.individualNote'], /21/, `${locale} names the twenty-one`);
   }
-  assert.match(tables.ja['unlock.individualNote'], /完全無料・広告なしが4本/);
-  assert.match(tables.en['unlock.individualNote'], /four are completely free with no ads/i);
+  assert.match(tables.ja['unlock.individualNote'], /完全無料・広告なしが6本/);
+  assert.match(tables.en['unlock.individualNote'], /six are completely free with no ads/i);
+  assert.ok(!/4本/.test(tables.ja['unlock.individualNote']), 'the old four count is gone');
   // The news item for 1.4.0 stays as shipped in every language.
   for (const locale of catalog.locales) {
     assert.ok(tables[locale]['news.dec15.title'].length > 8, `${locale} news title`);
@@ -135,8 +142,8 @@ test('ICE WOLF\'s arrival is announced in all twelve languages', () => {
     assert.match(tables[locale]['news.dec19.body'], /2D/, `${locale} names the 2D classic`);
     assert.match(tables[locale]['news.dec19.body'], /3D/, `${locale} names the 3D adventure`);
     assert.match(tables[locale]['news.dec19.body'], /PRO/, `${locale} names PRO`);
-    // The release plan now leads with ICE WOLF arrived and DOROKEI next.
-    assert.match(tables[locale]['news.schedule.body'], /ICE WOLF/, `${locale} schedule names ICE WOLF`);
+    // The release plan now leads with TILTOTIL!! arrived and DOROKEI next.
+    assert.match(tables[locale]['news.schedule.body'], /TILTOTIL/, `${locale} schedule names TILTOTIL!!`);
     assert.match(tables[locale]['news.schedule.body'], /DOROKEI/, `${locale} schedule keeps DOROKEI next`);
     // The ICE WOLF card says both modes are there.
     assert.match(tables[locale]['game.ice-wolf.desc'], /2D/, `${locale} card names 2D`);
@@ -169,4 +176,24 @@ test('Kachi 1.0.3 upgrade is spelled out', async () => {
   assert.ok(tables.ja['news.dec15.body'].includes('ベトナム語'), 'Vietnamese is named');
   assert.ok(tables.ja['news.dec15.body'].includes('62'), 'the 62 lines are named');
   assert.match(tables.ja['news.dec15.body'], /16言語/, 'the language count is named');
+});
+
+
+test('TILTOTIL!! arrival and the 1.6.0 syncs are announced in all twelve languages', () => {
+  for (const locale of catalog.locales) {
+    assert.ok(tables[locale]['news.dec22.title'].length > 8, `${locale} TILTOTIL news title`);
+    assert.ok(tables[locale]['news.dec22.body'].length > 80, `${locale} TILTOTIL news body`);
+    const body = tables[locale]['news.dec22.body'];
+    assert.match(body, /TILTOTIL!!/, `${locale} names TILTOTIL!!`);
+    assert.match(body, /PAZSPIN!! 0\.3\.0/, `${locale} names the PAZSPIN!! sync`);
+    assert.match(body, /MONBLO!! 1\.0\.1/, `${locale} names the MONBLO!! sync`);
+    assert.match(body, /SHOOTOUT 4 1\.0\.3/, `${locale} names the SHOOTOUT 4 sync`);
+    assert.match(body, /Kachi Kachi Catch 1\.0\.4/, `${locale} names the Kachi sync`);
+    assert.match(tables[locale]['game.tiltotil.desc'], /TILTOTIL|10|PRO/, `${locale} TILTOTIL card`);
+    const advertised = catalog.games.filter((game) => game.status === 'playable' && !game.quiet).length;
+    assert.ok(body.includes(String(advertised)), `${locale} news names the ${advertised} titles`);
+  }
+  assert.match(tables.ja['news.dec22.body'], /全10ステージは無料/);
+  assert.match(tables.ja['news.dec22.body'], /完全無料・広告なしは6本/);
+  assert.match(tables.ja['game.tiltotil.desc'], /全10ステージ無料/);
 });

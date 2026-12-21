@@ -2,7 +2,7 @@
 window.__TGB_GAME__ = {
   "id": "shootout",
   "title": "SHOOTOUT 4",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "orientation": "landscape",
   "tier": "box",
   "online": true,

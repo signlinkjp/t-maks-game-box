@@ -14,8 +14,28 @@ lobby, the games themselves, one monthly pass, and a thin native shell
 - targetSdk 36, minSdk 24, Java/Kotlin 21 (Capacitor 8 requirement); iOS 15+,
   Capacitor 8.6.2 via Swift Package Manager
 - Always free: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS /
-  PENTO BIRDS / PENTO DINOS / PAZSPIN!! / PUZZLE de BINGO!!** (full PRO
-  behaviour, no time limit; the last four have no in-app purchase at all)
+  PENTO BIRDS / PENTO DINOS / PAZSPIN!! / PUZZLE de BINGO!! / MONBLO!! /
+  STRESS BLAST!!** (full PRO behaviour, no time limit; PENTO BIRDS / PENTO
+  DINOS / PUZZLE de BINGO!! / PAZSPIN!! / MONBLO!! / STRESS BLAST!! have no
+  in-app purchase at all — the six named in the unlock note since 1.6.0)
+- 1.6.0 adds **TILTOTIL!! (1.0.0)** — v10 (`signlinkjp/tiltotil-game`
+  `d8b924d`): 10 tilt-controlled mini-games, all 10 single-player stages free
+  and PRO = Room Mode (QR 2-player versus). It is a **Godot 4.8 Web export**
+  (single-threaded, no SharedArrayBuffer: `index.html` + `index.js` +
+  `index.wasm` + `index.pck`, ~39 MB packed) with `scripts/box_bridge.gd`:
+  PRO comes from `window.TGamesBox.entitlement.pro`, the box settings
+  (language, sound, BGM, vibration, text size) are applied at boot, and the
+  game's Buy PRO button opens the lobby pass sheet instead of the standalone
+  ¥200 unlock. Godot's Web export has no accelerometer of its own, so for
+  titles with `"motion": true` the bridge reads the Web `DeviceOrientation`
+  events (`window.__TGB_TILT__`, iOS asks `DeviceOrientationEvent.requestPermission`
+  on the first tap — `NSMotionUsageDescription` is in Info.plist) and the game
+  feeds them into its usual motion filter. 1.6.0 also syncs **PAZSPIN!! 0.3.0**
+  (smooth chain / glow line), **MONBLO!! 1.0.1** (bright audio), **SHOOTOUT 4
+  1.0.3** and **Kachi Kachi Catch 1.0.4**; IAI!! stays on the chosen 2D Build
+  18. The box now advertises **21 games** (23 catalog entries incl. the quiet
+  PENTO DINOS and coming-soon DOROKEI) and the unlock note corrects the
+  completely free standalone count to six (adding MONBLO!! and STRESS BLAST!!)
 - 1.3.0 brings **IAI!!** into the box: the 2D room-battle build submitted as
   IAI!! 1.0 (`signlinkjp/iai-game` `2e7d9fc`, iOS Build 18), packed from a clean
   snapshot of that commit. It keeps PRO only in its native StoreKit plugin, so
@@ -47,7 +67,10 @@ lobby, the games themselves, one monthly pass, and a thin native shell
   a **request box**
   that opens a mail draft to `t.maks.ts@gmail.com`; the player decides whether
   to send it. Nothing is sent by the app.
-- Coming-soon row on the lobby: **ICE WOLF / DOROKEI**, then SHOOTOUT 4
+- Coming-soon row on the lobby: DOROKEI (next)
+- A title played by tilting (TILTOTIL!!) sets `"motion": true` in its catalog
+  entry; the packer writes it into `tgb-game.js` and the bridge then reads the
+  phone's `DeviceOrientation` events for the game (see `www/shared/bridge.js`).
 - The pass sheet and the settings' "about" note say a favourite title can also
   be downloaded on its own, free, with its PRO as a one-time purchase (from
   ¥200); the store description memo lives at

@@ -3,7 +3,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.5.0",
+    "versionName": "1.6.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -117,7 +117,7 @@
       "entry": "index.html",
       "icon": "icons/kachi.webp",
       "iconSource": "work/kachi-kachi-catch/www/assets/kachi-appicon-1024.png",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -175,9 +175,9 @@
         "path": "www"
       },
       "renewal": {
-        "boxVersion": "1.4.0",
-        "version": "1.0.3",
-        "date": "2026-12-15"
+        "boxVersion": "1.6.0",
+        "version": "1.0.4",
+        "date": "2026-12-22"
       }
     },
     {
@@ -720,7 +720,7 @@
       "entry": "index.html",
       "icon": "icons/shootout.webp",
       "iconSource": "work/shootout4/assets/icon-1024.png",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tier": "box",
       "status": "playable",
       "online": true,
@@ -733,11 +733,11 @@
         "shootout4."
       ],
       "source": {
-        "localPath": "work/shootout4/www",
+        "localPath": "work/shootout4-v103/www",
         "repo": "signlinkjp/shootout4-game",
         "path": "www",
-        "commit": "4099dc1",
-        "note": "The 1.0.2 / Build 18 tree, made into www by tools/make-www.mjs. PRO is read from the StoreKit plugin, which the box answers with its own access."
+        "commit": "b3cf461",
+        "note": "The 1.0.3 / Build 19 tree (main b3cf461), made into www by tools/make-www.mjs: a Goal Voice on/off toggle, the original goal voice restored, and the iOS first-goal silence fix. PRO is read from the StoreKit plugin, which the box answers with its own access."
       },
       "proSeed": [
         {
@@ -791,7 +791,12 @@
           "replace": "  padding: 34px 12px 8px;\n  min-height: 52px;",
           "why": "Every SHOOTOUT screen (settings, locker, IPKSF membership) puts its title at the top next to the back button, and the box tab hangs from the top centre right over that title. 24px more top padding keeps the title clear of the tab; the screens are scrollable, so nothing is pushed off."
         }
-      ]
+      ],
+      "renewal": {
+        "boxVersion": "1.6.0",
+        "version": "1.0.3",
+        "date": "2026-12-22"
+      }
     },
     {
       "id": "iai",
@@ -886,7 +891,7 @@
       "entry": "index.html",
       "icon": "icons/monblo.webp",
       "iconSource": "work/monblo-d10/MONBLO-No001-D10/official-source/assets/icon/icon-1024.png",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -943,12 +948,12 @@
         }
       },
       "source": {
-        "localPath": "work/monblo-d10/box-build",
+        "localPath": "work/monblo-d11/box-build",
         "file": "dist/MONBLO.html",
         "repo": "signlinkjp/monblo-game-",
         "path": ".",
-        "commit": "feb8ade",
-        "note": "No.001-D10 (free single mode, the Pro screen and every purchase path removed). Rebuilt here with build.js from the same source minus assets/se and assets/se-map.json — those 33 MP3s are not licensed for release yet, so the box carries the generated (synthesised) SE only, exactly like the D10 TestFlight build."
+        "commit": "e804afa",
+        "note": "No.001-D11 (1.0.1, feat/monblo-no001-d11-bright-audio): bright audio refresh — major-key BGM (C major, bass 131-220 Hz, no sub-bass), crystal combo clear chime, brighter SE set. Rebuilt here with build.js from the same source minus assets/se and assets/se-map.json — those 33 MP3s are not licensed for release yet, so the box carries the generated (synthesised) SE and BGM only."
       },
       "patches": [
         {
@@ -956,7 +961,12 @@
           "replace": ".gameScreen .topbar{min-height:38px;padding-top:28px}",
           "why": "The box tab (the way back to the lobby) hangs from the top centre of every game screen, and MONBLO keeps its brand mark exactly there in battle. 28px of headroom puts the tab above the mark instead of on it; the board keeps its full width and only the header row gets taller."
         }
-      ]
+      ],
+      "renewal": {
+        "boxVersion": "1.6.0",
+        "version": "1.0.1",
+        "date": "2026-12-22"
+      }
     },
     {
       "id": "stress-blast",
@@ -1603,7 +1613,7 @@
       "entry": "index.html",
       "icon": "icons/pazspin.webp",
       "iconSource": "work/pazspin/repo/Pazspin/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
-      "version": "1.0",
+      "version": "0.3.0",
       "tier": "free",
       "status": "playable",
       "online": false,
@@ -1617,9 +1627,11 @@
         "ps-"
       ],
       "source": {
-        "localPath": "work/pazspin/repo/web",
+        "localPath": "work/pazspin-v030/web",
         "repo": "signlinkjp/pazspin-game",
-        "path": "web"
+        "path": "web",
+        "commit": "4104357",
+        "note": "0.3.0 / Build 4 (feat/smooth-chain-and-glow-line, 4104357): smooth chain animation with colour-run glow lines and gravity drop. Same web/ tree the iOS build wraps; six model pairs renamed for case-insensitive checkouts as before."
       },
       "settingsMap": {},
       "renames": {
@@ -1637,7 +1649,12 @@
           "replace": "fetch(`./assets/world/models/${c.id===c.id.toUpperCase()?c.id:'py-'+c.id}.json`)",
           "why": "The 3D character models are A.json and a.json (six pairs that differ only by case), which cannot coexist on a case-insensitive checkout — the macOS CI runner silently drops one of each pair and world.js fetches all fourteen with Promise.all, so the world would not open. The packed copy keeps the upper-case names and gives the lower-case ones a 'py-' prefix (see renames), and this line points the fetch at them."
         }
-      ]
+      ],
+      "renewal": {
+        "boxVersion": "1.6.0",
+        "version": "0.3.0",
+        "date": "2026-12-22"
+      }
     },
     {
       "id": "pento-birds",
@@ -1780,6 +1797,45 @@
           "regex": "background-image:url\\('assets/photos/(?:new-vehicles-sheet|opening-cutouts|air-sea-space-sheet|opening-nine|remaining-[1-5])\\.webp'\\);?",
           "replace": "",
           "why": "Nine leftover background images from the vehicles design are not in the dinos build (404s in the WebView); the packed copy drops the dead url() declarations. Nothing visible changes."
+        }
+      ]
+    },
+    {
+      "id": "tiltotil",
+      "title": "TILTOTIL!!",
+      "genre": [
+        "reflex",
+        "versus"
+      ],
+      "orientation": "auto",
+      "entry": "index.html",
+      "icon": "icons/tiltotil.webp",
+      "iconSource": "work/tiltotil-box-src/assets/branding/TILTOTIL-icon-1024.png",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "online": true,
+      "motion": true,
+      "releaseOrder": 26,
+      "popularity": 78,
+      "accent": "#35e0c4",
+      "addedAt": "2026-12-22T00:00:00+09:00",
+      "freeDays": 7,
+      "storagePrefixes": [
+        "tiltotil"
+      ],
+      "source": {
+        "localPath": "work/tiltotil-box-web",
+        "repo": "signlinkjp/tiltotil-game",
+        "path": ".",
+        "commit": "d8b924d",
+        "note": "v10 main d8b924d (10 tilt mini-games, all 10 single-player stages free, PRO = Room Mode QR 2-player versus). Exported for the Web with Godot 4.8 in single-threaded mode (no SharedArrayBuffer): index.html + index.js + index.wasm + index.pck. The source carries scripts/box_bridge.gd: PRO comes from window.TGamesBox.entitlement.pro (T-maks Pass / 3-day PRO ticket / new-title window), the box settings (language, sound, BGM, vibration, text size) are applied at boot, and the game's Buy PRO button opens the lobby's pass sheet instead of the standalone ¥200 unlock."
+      },
+      "patches": [
+        {
+          "find": "<meta name=\"viewport\" content=\"width=device-width, user-scalable=no, initial-scale=1.0\">",
+          "replace": "<meta name=\"viewport\" content=\"width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover\">",
+          "why": "The box fills the screen on both stores; every packed page opts into the safe-area insets (viewport-fit=cover) so env(safe-area-inset-*) is real. Godot's Web template leaves it out."
         }
       ]
     }

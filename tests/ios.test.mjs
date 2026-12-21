@@ -43,6 +43,9 @@ test('bundle id, display name and orientation are the box ones', () => {
   assert.match(plist, /<key>UIRequiresFullScreen<\/key>\s*<true\/>/);
   assert.match(plist, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/);
   assert.match(plist, /<key>UIRequiredDeviceCapabilities<\/key>[\s\S]*<string>arm64<\/string>/);
+  // TILTOTIL!! is played by tilting: the WebView only delivers deviceorientation
+  // events to the app when the motion usage string is present (iOS 13+).
+  assert.match(plist, /<key>NSMotionUsageDescription<\/key>\s*<string>[^<]*TILTOTIL!![^<]*<\/string>/);
 });
 
 test('the iOS WebView uses https://localhost and the box safe-area setup', () => {

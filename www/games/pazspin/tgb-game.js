@@ -2,7 +2,7 @@
 window.__TGB_GAME__ = {
   "id": "pazspin",
   "title": "PAZSPIN!!",
-  "version": "1.0",
+  "version": "0.3.0",
   "orientation": "portrait",
   "tier": "free",
   "online": false,

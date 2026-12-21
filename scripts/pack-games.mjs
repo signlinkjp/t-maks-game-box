@@ -295,6 +295,8 @@ async function gameConfig(game) {
     orientation: game.orientation || 'portrait',
     tier: game.tier,
     online: Boolean(game.online),
+    // Titles played by tilting ask the bridge for the Web motion sensor.
+    motion: Boolean(game.motion),
     storagePrefixes: game.storagePrefixes || [],
     proSeed: game.proSeed || [],
     settingsMap: game.settingsMap || {},

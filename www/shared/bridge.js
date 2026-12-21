@@ -1037,5 +1037,103 @@
     return nativeOpen.call(window, url, target, features);
   };
 
+  // ------------------------------------------------- tilt sensors (Web)
+  // TILTOTIL!! is played by tilting the phone. Godot's Web export has no
+  // accelerometer/gyro of its own, so for titles that ask for it
+  // (CONFIG.motion) the bridge reads the Web DeviceOrientation events and
+  // keeps one gravity vector in window.__TGB_TILT__, in the same shape as
+  // Godot's Input.get_gravity() on iOS/Android: m/s², x = screen right,
+  // y = screen up, z = out of the screen, already rotated into the current
+  // screen orientation. iOS 13+ only delivers these events after
+  // DeviceOrientationEvent.requestPermission(), which must be called from a
+  // user gesture, so the first tap on the page asks once.
+  if (CONFIG.motion) {
+    var tilt = { x: 0, y: 0, z: 0, rate: 0, active: false, permission: 'none', events: 0, angle: 0 };
+    window.__TGB_TILT__ = tilt;
+    var TILT_G = 9.80665;
+    var tiltPrev = null;
+    var tiltPrevAt = 0;
+    var tiltListening = false;
+    var tiltAsked = false;
+    function screenAngle() {
+      try {
+        if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
+          return ((window.screen.orientation.angle % 360) + 360) % 360;
+        }
+      } catch (error) { /* fall back to window.orientation */ }
+      var o = typeof window.orientation === 'number' ? window.orientation : 0;
+      return ((o % 360) + 360) % 360;
+    }
+    function onDeviceOrientation(event) {
+      if (!event || typeof event.beta !== 'number' || typeof event.gamma !== 'number') return;
+      if (!isFinite(event.beta) || !isFinite(event.gamma)) return;
+      var b = event.beta * Math.PI / 180;
+      var g = event.gamma * Math.PI / 180;
+      // Earth "down" in the device's own axes (x right, y up, z out of screen).
+      var dx = Math.sin(g) * Math.cos(b);
+      var dy = -Math.sin(b);
+      var dz = -Math.cos(g) * Math.cos(b);
+      // Rotate into the current screen orientation (the rotation Godot's
+      // native sensor path applies: 90 -> (-y, x, z), 270 -> (y, -x, z)).
+      var angle = screenAngle();
+      var x = dx, y = dy, z = dz;
+      if (angle === 90) { x = -dy; y = dx; }
+      else if (angle === 180) { x = -dx; y = -dy; }
+      else if (angle === 270) { x = dy; y = -dx; }
+      tilt.x = x * TILT_G;
+      tilt.y = y * TILT_G;
+      tilt.z = z * TILT_G;
+      var now = (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+      if (tiltPrevAt > 0) {
+        var dt = Math.max(0.004, (now - tiltPrevAt) / 1000);
+        var dot = dx * tiltPrev.x + dy * tiltPrev.y + dz * tiltPrev.z;
+        dot = Math.max(-1, Math.min(1, dot));
+        var rate = Math.acos(dot) / dt;
+        if (!isFinite(rate)) rate = 0;
+        rate = Math.min(rate, 30);
+        tilt.rate = tilt.rate * 0.55 + rate * 0.45;
+      }
+      tiltPrev = { x: dx, y: dy, z: dz };
+      tiltPrevAt = now;
+      tilt.angle = angle;
+      tilt.events += 1;
+      if (tilt.events >= 2) tilt.active = true;
+    }
+    function listenTilt() {
+      if (tiltListening) return;
+      tiltListening = true;
+      window.addEventListener('deviceorientation', onDeviceOrientation, true);
+    }
+    function askMotionPermission() {
+      if (tiltAsked) return;
+      tiltAsked = true;
+      var DOE = window.DeviceOrientationEvent;
+      if (DOE && typeof DOE.requestPermission === 'function') {
+        try {
+          DOE.requestPermission().then(function (state) {
+            tilt.permission = String(state || 'unknown');
+            if (state === 'granted') listenTilt();
+          }).catch(function () {
+            tilt.permission = 'error';
+            listenTilt();
+          });
+          return;
+        } catch (error) { tilt.permission = 'error'; }
+      } else {
+        tilt.permission = 'granted';
+      }
+      listenTilt();
+    }
+    var TiltDOE = window.DeviceOrientationEvent;
+    // Listen at once: a browser that does not gate the events (Android, desktop)
+    // starts delivering them right away; one that gates them (iOS) only starts
+    // after the first tap grants permission.
+    listenTilt();
+    if (!TiltDOE || typeof TiltDOE.requestPermission !== 'function') tilt.permission = 'granted';
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (name) {
+      window.addEventListener(name, askMotionPermission, true);
+    });
+  }
+
   log('gameOpened', { mode: MODE });
 })();

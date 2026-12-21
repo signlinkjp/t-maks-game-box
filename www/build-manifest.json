@@ -2,7 +2,7 @@
   "app": {
     "id": "jp.signlink.tgamesbox",
     "name": "T-maks Game Box",
-    "versionName": "1.5.0",
+    "versionName": "1.6.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "passProductId": "jp.signlink.tgamesbox.pass",
@@ -43,7 +43,7 @@
     "kachi": {
       "id": "kachi",
       "title": "Kachi Kachi Catch",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "tier": "free",
       "status": "playable",
       "orientation": "portrait",
@@ -58,9 +58,10 @@
       "bytes": 1525606,
       "webpConverted": 7,
       "storeArtRemoved": 1,
+      "bridgePages": 0,
       "patchesApplied": 0,
-      "sha256": "cd75b9e9f2fd3e44",
-      "builtAt": "2026-12-14T20:55:33.039Z"
+      "sha256": "0b22bf28843a169e",
+      "builtAt": "2026-12-21T15:06:46.949Z"
     },
     "eleven": {
       "id": "eleven",
@@ -241,7 +242,7 @@
     "pazspin": {
       "id": "pazspin",
       "title": "PAZSPIN!!",
-      "version": "1.0",
+      "version": "0.3.0",
       "tier": "free",
       "status": "playable",
       "orientation": "portrait",
@@ -253,12 +254,13 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 13666701,
+      "bytes": 13674986,
       "webpConverted": 2,
       "storeArtRemoved": 0,
+      "bridgePages": 0,
       "patchesApplied": 1,
-      "sha256": "915360e86b3fe9ef",
-      "builtAt": "2026-12-11T02:05:00.000Z"
+      "sha256": "990e563076123b12",
+      "builtAt": "2026-12-21T15:06:52.147Z"
     },
     "puzdebi": {
       "id": "puzdebi",
@@ -395,7 +397,7 @@
     "monblo": {
       "id": "monblo",
       "title": "MONBLO!!",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "free",
       "status": "playable",
       "orientation": "portrait",
@@ -407,12 +409,13 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 1272222,
+      "bytes": 1275241,
       "webpConverted": 0,
       "storeArtRemoved": 0,
+      "bridgePages": 0,
       "patchesApplied": 1,
-      "sha256": "01ae232a9a576a53",
-      "builtAt": "2026-12-14T21:08:59.021Z"
+      "sha256": "ab569d13fa0ff531",
+      "builtAt": "2026-12-21T15:06:52.258Z"
     },
     "stress-blast": {
       "id": "stress-blast",
@@ -439,7 +442,7 @@
     "shootout": {
       "id": "shootout",
       "title": "SHOOTOUT 4",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tier": "box",
       "status": "playable",
       "orientation": "landscape",
@@ -451,12 +454,13 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 6236651,
+      "bytes": 6245647,
       "webpConverted": 3,
       "storeArtRemoved": 12,
+      "bridgePages": 0,
       "patchesApplied": 1,
-      "sha256": "f436f054ef6756d1",
-      "builtAt": "2026-12-14T21:09:01.400Z"
+      "sha256": "3783b647bf971d63",
+      "builtAt": "2026-12-21T15:06:54.333Z"
     },
     "ice-wolf": {
       "id": "ice-wolf",
@@ -480,9 +484,32 @@
       "patchesApplied": 31,
       "sha256": "d4daba140dd7355c",
       "builtAt": "2026-12-19T05:27:19.049Z"
+    },
+    "tiltotil": {
+      "id": "tiltotil",
+      "title": "TILTOTIL!!",
+      "version": "1.0.0",
+      "tier": "box",
+      "status": "playable",
+      "orientation": "auto",
+      "online": true,
+      "files": 10,
+      "copied": 9,
+      "bridgeInserted": true,
+      "pwaDefused": {
+        "manifests": 0,
+        "workers": 1
+      },
+      "bytes": 40966798,
+      "webpConverted": 1,
+      "storeArtRemoved": 0,
+      "bridgePages": 0,
+      "patchesApplied": 1,
+      "sha256": "3a53cb4c22aad2f8",
+      "builtAt": "2026-12-21T15:52:24.629Z"
     }
   },
-  "generatedAt": "2026-12-19T05:27:19.134Z",
-  "totalBytes": 145882912,
-  "totalFiles": 2550
+  "generatedAt": "2026-12-21T15:52:24.651Z",
+  "totalBytes": 186870010,
+  "totalFiles": 2560
 }
