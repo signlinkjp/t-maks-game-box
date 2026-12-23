@@ -36,18 +36,20 @@
   // The box tab and its confirm dialog, in the box's twelve languages. The tab
   // sits at the top of the screen (clear of the games' corner controls) and
   // never leaves in one tap: a game's unsaved progress is worth one question.
+  // Its short "back" word sits next to a house icon, so the way home reads at
+  // a glance and the pill stays narrow enough not to cover the games' headers.
   var CHROME = {
-    ja: { tab: 'ロビー', ask: 'ロビーに戻りますか？', note: 'いまのゲームの進行は保存されません。', stay: 'ゲームを続ける', leave: 'ロビーに戻る' },
-    en: { tab: 'Lobby', ask: 'Back to the lobby?', note: 'Your progress in this game is not saved.', stay: 'Keep playing', leave: 'Back to lobby' },
-    ko: { tab: '로비', ask: '로비로 돌아갈까요?', note: '지금 게임의 진행 상황은 저장되지 않습니다.', stay: '계속 플레이', leave: '로비로 돌아가기' },
-    'zh-Hans': { tab: '大厅', ask: '返回大厅吗？', note: '当前游戏的进度不会被保存。', stay: '继续游戏', leave: '返回大厅' },
-    'zh-Hant': { tab: '大廳', ask: '返回大廳嗎？', note: '目前遊戲的進度不會被儲存。', stay: '繼續遊戲', leave: '返回大廳' },
-    es: { tab: 'Lobby', ask: '¿Volver al vestíbulo?', note: 'El progreso de esta partida no se guarda.', stay: 'Seguir jugando', leave: 'Volver al vestíbulo' },
-    fr: { tab: 'Hall', ask: 'Retourner au hall ?', note: 'La progression de cette partie n’est pas enregistrée.', stay: 'Continuer à jouer', leave: 'Retour au hall' },
-    de: { tab: 'Lobby', ask: 'Zurück zur Lobby?', note: 'Der Fortschritt dieses Spiels wird nicht gespeichert.', stay: 'Weiterspielen', leave: 'Zurück zur Lobby' },
-    pt: { tab: 'Lobby', ask: 'Voltar ao saguão?', note: 'O progresso desta partida não é salvo.', stay: 'Continuar jogando', leave: 'Voltar ao saguão' },
-    it: { tab: 'Lobby', ask: 'Tornare alla lobby?', note: 'I progressi di questa partita non vengono salvati.', stay: 'Continua a giocare', leave: 'Torna alla lobby' },
-    hi: { tab: 'लॉबी', ask: 'लॉबी पर वापस जाएँ?', note: 'इस खेल की प्रगति सहेजी नहीं जाएगी।', stay: 'खेलना जारी रखें', leave: 'लॉबी पर लौटें' },
+    ja: { tab: '戻る', ask: 'ロビーに戻りますか？', note: 'いまのゲームの進行は保存されません。', stay: 'ゲームを続ける', leave: 'ロビーに戻る' },
+    en: { tab: 'Back', ask: 'Back to the lobby?', note: 'Your progress in this game is not saved.', stay: 'Keep playing', leave: 'Back to lobby' },
+    ko: { tab: '뒤로', ask: '로비로 돌아갈까요?', note: '지금 게임의 진행 상황은 저장되지 않습니다.', stay: '계속 플레이', leave: '로비로 돌아가기' },
+    'zh-Hans': { tab: '返回', ask: '返回大厅吗？', note: '当前游戏的进度不会被保存。', stay: '继续游戏', leave: '返回大厅' },
+    'zh-Hant': { tab: '返回', ask: '返回大廳嗎？', note: '目前遊戲的進度不會被儲存。', stay: '繼續遊戲', leave: '返回大廳' },
+    es: { tab: 'Atrás', ask: '¿Volver al vestíbulo?', note: 'El progreso de esta partida no se guarda.', stay: 'Seguir jugando', leave: 'Volver al vestíbulo' },
+    fr: { tab: 'Retour', ask: 'Retourner au hall ?', note: 'La progression de cette partie n’est pas enregistrée.', stay: 'Continuer à jouer', leave: 'Retour au hall' },
+    de: { tab: 'Zurück', ask: 'Zurück zur Lobby?', note: 'Der Fortschritt dieses Spiels wird nicht gespeichert.', stay: 'Weiterspielen', leave: 'Zurück zur Lobby' },
+    pt: { tab: 'Voltar', ask: 'Voltar ao saguão?', note: 'O progresso desta partida não é salvo.', stay: 'Continuar jogando', leave: 'Voltar ao saguão' },
+    it: { tab: 'Indietro', ask: 'Tornare alla lobby?', note: 'I progressi di questa partita non vengono salvati.', stay: 'Continua a giocare', leave: 'Torna alla lobby' },
+    hi: { tab: 'वापस', ask: 'लॉबी पर वापस जाएँ?', note: 'इस खेल की प्रगति सहेजी नहीं जाएगी।', stay: 'खेलना जारी रखें', leave: 'लॉबी पर लौटें' },
     id: { tab: 'Lobi', ask: 'Kembali ke lobi?', note: 'Kemajuan permainan ini tidak disimpan.', stay: 'Lanjut bermain', leave: 'Kembali ke lobi' }
   };
   var LOBBY_STORE_URL = (CONFIG.app && CONFIG.app.storeUrl) || 'https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox';
@@ -645,16 +647,21 @@
       '[hidden]{display:none !important}',
       // The box tab hangs from the top edge, centred in the safe area: the games
       // keep their titles on the left and their controls on the right of a top
-      // bar, so a narrow tab in the middle covers neither. It stays a small tab
-      // of the box's own glyph, dims to half once the game is under way, and
-      // always asks before it leaves.
-      '.tgb-home-tab{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);z-index:2147483000;display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;padding:0;border:2px solid rgba(122,61,18,.4);border-top:0;border-radius:0 0 13px 13px;background:rgba(255,248,232,.92);color:#40260f;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:11px;font-weight:800;line-height:1;letter-spacing:.02em;white-space:nowrap;box-shadow:0 3px 8px rgba(60,25,0,.16);opacity:.95;transition:opacity .4s ease,transform .12s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}',
-      '.tgb-home-tab.is-dim{opacity:.5}',
-      '.tgb-home-tab:active{opacity:.95;transform:translateX(-50%) scale(.95)}',
-      '.tgb-home-tab__box{font-size:16px;line-height:1}',
-      '.tgb-home-tab__label{display:none}',
-      '.tgb-home-tab.is-left{left:8px;transform:none}',
-      '.tgb-home-tab.is-left:active{transform:scale(.95)}',
+      // bar, so a narrow tab in the middle covers neither. It is a solid dark
+      // pill with a gold rim, a house icon and a short "Back" word so the way
+      // home reads at a glance over bright, dark and colourful games alike.
+      // It never fades out while a game is under way and always asks before it
+      // leaves. Each declaration is !important because a game's own button
+      // rules (min-height:44px and the like) also match this element.
+      '.tgb-home-tab{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);z-index:2147483000;display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:.38em !important;box-sizing:border-box !important;width:auto !important;min-width:0 !important;height:auto !important;min-height:28px !important;max-width:calc(100vw - 16px) !important;margin:0 !important;padding:0 .62em 0 .45em !important;border:2px solid #ffd45e !important;border-radius:14px !important;background:linear-gradient(180deg,#6a3d15 0%,#3a1f0a 100%) !important;background-color:#3a1f0a !important;color:#fff8e8 !important;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif !important;font-size:11.5px !important;font-weight:900 !important;line-height:1 !important;letter-spacing:.02em !important;white-space:nowrap !important;box-shadow:0 0 0 1.5px rgba(28,13,2,.92),0 4px 10px rgba(0,0,0,.45) !important;opacity:1 !important;text-shadow:0 1px 0 rgba(0,0,0,.5) !important;transition:transform .12s ease !important;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}',
+      '.tgb-home-tab.tgb-text-large{font-size:13px !important}',
+      '.tgb-home-tab.tgb-text-xlarge{font-size:15px !important}',
+      '.tgb-home-tab:active{transform:translateX(-50%) scale(.95) !important}',
+      '.tgb-home-tab__home{display:block !important;width:1.3em !important;height:1.3em !important;flex:0 0 auto !important;fill:currentColor !important;color:#ffd45e !important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}',
+      '.tgb-home-tab__label{display:inline-block !important;font:inherit !important;font-size:inherit !important;line-height:1 !important;color:inherit !important;letter-spacing:inherit !important}',
+      '.tgb-home-tab.is-left{transform:none !important}',
+      '.tgb-home-tab.is-right{left:auto !important;transform:none !important}',
+      '.tgb-home-tab.is-left:active,.tgb-home-tab.is-right:active{transform:scale(.95) !important}',
       '.tgb-home-confirm{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(32,15,0,.52);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}',
       '.tgb-home-confirm__card{width:min(100%,340px);padding:20px 18px 14px;border:3px solid #7a3d12;border-radius:20px;background:linear-gradient(180deg,#fffdf6,#fff3d8);color:#40260f;text-align:center;box-shadow:0 18px 44px rgba(40,15,0,.42)}',
       '.tgb-home-confirm__seal{display:block;margin:0 0 8px;font-size:26px;line-height:1}',
@@ -745,6 +752,24 @@
     // NIN×2 keeps 遊び方 / 設定 / PRO across the top centre; the tab sits in the
     // empty space between the logo and that row instead of on its top edge.
     tono: { left: '88px' },
+    // LINEZAP and JANKeN print their brand across the top-left; the pill sits
+    // in the gap between that brand and the top-right controls.
+    linezap: { left: '172px' },
+    // JANKeN's home keeps its brand top-left, 5 / 3 ROUNDS just below the top
+    // bar and the play screen its controls across the top: the pill sits in the
+    // clear row between them, to the right of the brand.
+    janken: { offset: 40, left: '190px' },
+    // The PENTO titles keep their wordmark on the left and buttons on the right;
+    // each of those three puts the pill in the space its header leaves.
+    'pento-cats': { left: '170px' },
+    'pento-dogs': { left: '178px' },
+    'pento-atlas': { right: '112px' },
+    // CODE DUEL centres its title on onboarding and settings; the top-right is
+    // empty on both, so the pill sits there.
+    'code-duel': { right: '8px' },
+    // TILTOTIL's top row fills the centre with シェア / 設定; the pill tucks into
+    // the top-left corner above its logo, clear of both buttons.
+    tiltotil: { side: 'left' },
     // ICE WOLF's 2D classic is a GDevelop build whose menus and sheets are DOM
     // overlays at z-index 2147483400–3600, above the box tab's usual 2147483000.
     // Its tab (and confirm dialog) sit at the top of the stack so the player can
@@ -775,15 +800,23 @@
     injectStyle();
     var button = document.createElement('button');
     button.id = 'tgb-home-tab';
-    button.className = 'tgb-home-tab';
+    var textSize = settings && settings.textSize;
+    button.className = 'tgb-home-tab' + (textSize === 'xlarge' ? ' tgb-text-xlarge' : textSize === 'large' ? ' tgb-text-large' : '');
     button.type = 'button';
     button.setAttribute('aria-label', RETURN_LABEL);
     button.setAttribute('aria-haspopup', 'dialog');
-    button.innerHTML = '<span class="tgb-home-tab__box" aria-hidden="true">📦</span><span class="tgb-home-tab__label"></span>';
+    button.innerHTML = '<svg class="tgb-home-tab__home" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.1 2.5 11h2.6v9.4h5.4v-6h3v6h5.4V11h2.6L12 3.1z"/></svg><span class="tgb-home-tab__label"></span>';
     button.querySelector('.tgb-home-tab__label').textContent = CHROME_TEXT.tab;
     var spot = placementFor();
-    if (spot.side === 'left' || spot.left) button.classList.add('is-left');
-    if (spot.left) button.style.left = spot.left;
+    if (spot.side === 'left' || spot.left) {
+      button.classList.add('is-left');
+      button.style.left = spot.left || '8px';
+    }
+    if (spot.side === 'right' || spot.right) {
+      button.classList.add('is-right');
+      button.style.right = spot.right || '8px';
+      button.style.left = 'auto';
+    }
     if (spot.offset) button.style.top = 'calc(env(safe-area-inset-top,0px) + ' + (spot.offset + 2) + 'px)';
     if (spot.z) button.style.zIndex = String(spot.z);
     button.addEventListener('click', function (event) {
@@ -792,7 +825,6 @@
       openConfirm();
     });
     document.body.appendChild(button);
-    setTimeout(function () { button.classList.add('is-dim'); }, 3000);
   }
 
   // --------------------------------------------------------------- navigate
