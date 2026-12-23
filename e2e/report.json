@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-21T16:02:25.172Z",
-  "base": "http://127.0.0.1:33029",
-  "total": 379,
-  "passed": 379,
+  "at": "2026-12-23T20:22:09.034Z",
+  "base": "http://127.0.0.1:41331",
+  "total": 386,
+  "passed": 386,
   "failed": 0,
   "results": [
     {
@@ -299,9 +299,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797868678694,
-        "expiresAt": 1798127878694,
-        "leftMs": 259199967
+        "usedAt": 1798057072375,
+        "expiresAt": 1798316272375,
+        "leftMs": 259199978
       }
     },
     {
@@ -324,7 +324,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -345,7 +345,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -366,7 +366,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -391,7 +391,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -411,7 +411,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -431,7 +431,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -451,7 +451,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -475,7 +475,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -496,7 +496,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -516,7 +516,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -537,7 +537,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         },
@@ -558,7 +558,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199967,
+            "leftMs": 259199978,
             "reason": "ticket"
           }
         }
@@ -567,7 +567,7 @@
     {
       "name": "the card counts the remaining time",
       "ok": true,
-      "detail": "あと2日23時間"
+      "detail": "あと3日"
     },
     {
       "name": "the games grid marks the ticket PRO",
@@ -579,9 +579,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797868678694,
-        "expiresAt": 1798127878694,
-        "leftMs": 259198387
+        "usedAt": 1798057072375,
+        "expiresAt": 1798316272375,
+        "leftMs": 259199055
       }
     },
     {
@@ -813,7 +813,7 @@
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1797868717879}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1798057109596}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -833,9 +833,9 @@
       "name": "linezap: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 172,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -852,7 +852,7 @@
     {
       "name": "linezap: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/linezap/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -911,7 +911,7 @@
       "detail": {
         "x": 8,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -928,7 +928,7 @@
     {
       "name": "kachi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/kachi/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/kachi/index.html?access=pro"
     },
     {
       "name": "kachi: box tab returns to the lobby",
@@ -965,7 +965,7 @@
     {
       "name": "janken: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1797868725584}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1798057116709}"
     },
     {
       "name": "janken: no horizontal overflow",
@@ -985,9 +985,9 @@
       "name": "janken: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
-        "y": 2,
-        "width": 44,
+        "x": 190,
+        "y": 42,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1004,7 +1004,7 @@
     {
       "name": "janken: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/janken/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/janken/index.html?access=pro"
     },
     {
       "name": "janken: box tab returns to the lobby",
@@ -1061,9 +1061,9 @@
       "name": "eleven: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 46,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1080,7 +1080,7 @@
     {
       "name": "eleven: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/eleven/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/eleven/index.html?access=pro"
     },
     {
       "name": "eleven: box tab returns to the lobby",
@@ -1117,7 +1117,7 @@
     {
       "name": "code-duel: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1797868732947}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1798057123426}"
     },
     {
       "name": "code-duel: no horizontal overflow",
@@ -1137,9 +1137,9 @@
       "name": "code-duel: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 321.9375,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1156,7 +1156,7 @@
     {
       "name": "code-duel: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/code-duel/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/code-duel/index.html?access=pro"
     },
     {
       "name": "code-duel: box tab returns to the lobby",
@@ -1213,9 +1213,9 @@
       "name": "ice-wolf: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1232,7 +1232,7 @@
     {
       "name": "ice-wolf: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/ice-wolf/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/ice-wolf/index.html?access=pro"
     },
     {
       "name": "ice-wolf: box tab returns to the lobby",
@@ -1284,9 +1284,9 @@
       "name": "shootout: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1303,7 +1303,7 @@
     {
       "name": "shootout: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/shootout/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/shootout/index.html?access=pro"
     },
     {
       "name": "shootout: box tab returns to the lobby",
@@ -1355,9 +1355,9 @@
       "name": "iai: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1374,7 +1374,7 @@
     {
       "name": "iai: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/iai/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/iai/index.html?access=pro"
     },
     {
       "name": "iai: box tab returns to the lobby",
@@ -1426,9 +1426,9 @@
       "name": "monblo: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1445,7 +1445,7 @@
     {
       "name": "monblo: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/monblo/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/monblo/index.html?access=pro"
     },
     {
       "name": "monblo: box tab returns to the lobby",
@@ -1497,9 +1497,9 @@
       "name": "stress-blast: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1516,7 +1516,7 @@
     {
       "name": "stress-blast: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/stress-blast/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/stress-blast/index.html?access=pro"
     },
     {
       "name": "stress-blast: box tab returns to the lobby",
@@ -1568,9 +1568,9 @@
       "name": "pento-atlas: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 217.9375,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1587,7 +1587,7 @@
     {
       "name": "pento-atlas: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/pento-atlas/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/pento-atlas/index.html?access=pro"
     },
     {
       "name": "pento-atlas: box tab returns to the lobby",
@@ -1639,10 +1639,10 @@
       "name": "pento-dogs: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 178,
         "y": 2,
-        "width": 44,
-        "height": 44
+        "width": 60.0625,
+        "height": 28
       }
     },
     {
@@ -1658,7 +1658,7 @@
     {
       "name": "pento-dogs: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/pento-dogs/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/pento-dogs/index.html?access=pro"
     },
     {
       "name": "pento-dogs: box tab returns to the lobby",
@@ -1710,9 +1710,9 @@
       "name": "pento-cats: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 170,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1729,7 +1729,7 @@
     {
       "name": "pento-cats: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/pento-cats/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/pento-cats/index.html?access=pro"
     },
     {
       "name": "pento-cats: box tab returns to the lobby",
@@ -1766,7 +1766,7 @@
     {
       "name": "pento-vehicles: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"schoolbus\"}"
+      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"ladderfire\"}"
     },
     {
       "name": "pento-vehicles: no horizontal overflow",
@@ -1786,9 +1786,9 @@
       "name": "pento-vehicles: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1805,7 +1805,7 @@
     {
       "name": "pento-vehicles: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/pento-vehicles/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/pento-vehicles/index.html?access=pro"
     },
     {
       "name": "pento-vehicles: box tab returns to the lobby",
@@ -1864,7 +1864,7 @@
       "detail": {
         "x": 88,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1881,7 +1881,7 @@
     {
       "name": "tono: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/tono/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/tono/index.html?access=pro"
     },
     {
       "name": "tono: box tab returns to the lobby",
@@ -1918,7 +1918,7 @@
     {
       "name": "english-puzzle: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"owned\":true,\"checked\":1797868788001}"
+      "detail": "{\"owned\":true,\"checked\":1798057173660}"
     },
     {
       "name": "english-puzzle: no horizontal overflow",
@@ -1938,9 +1938,9 @@
       "name": "english-puzzle: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -1957,7 +1957,7 @@
     {
       "name": "english-puzzle: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/english-puzzle/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/english-puzzle/index.html?access=pro"
     },
     {
       "name": "english-puzzle: box tab returns to the lobby",
@@ -2014,9 +2014,9 @@
       "name": "five-punch: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -2033,7 +2033,7 @@
     {
       "name": "five-punch: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/five-punch/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/five-punch/index.html?access=pro"
     },
     {
       "name": "five-punch: box tab returns to the lobby",
@@ -2085,10 +2085,10 @@
       "name": "puzdebi: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
-        "height": 44
+        "width": 60.0625,
+        "height": 28
       }
     },
     {
@@ -2104,7 +2104,7 @@
     {
       "name": "puzdebi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/puzdebi/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/puzdebi/index.html?access=pro"
     },
     {
       "name": "puzdebi: box tab returns to the lobby",
@@ -2156,9 +2156,9 @@
       "name": "pazspin: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -2175,7 +2175,7 @@
     {
       "name": "pazspin: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/pazspin/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/pazspin/index.html?access=pro"
     },
     {
       "name": "pazspin: box tab returns to the lobby",
@@ -2227,9 +2227,9 @@
       "name": "pento-birds: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -2246,7 +2246,7 @@
     {
       "name": "pento-birds: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/pento-birds/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/pento-birds/index.html?access=pro"
     },
     {
       "name": "pento-birds: box tab returns to the lobby",
@@ -2298,9 +2298,9 @@
       "name": "pento-dinos: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 164.96875,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -2317,7 +2317,7 @@
     {
       "name": "pento-dinos: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/pento-dinos/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/pento-dinos/index.html?access=pro"
     },
     {
       "name": "pento-dinos: box tab returns to the lobby",
@@ -2369,9 +2369,9 @@
       "name": "tiltotil: the box tab is at the top of the screen",
       "ok": true,
       "detail": {
-        "x": 173,
+        "x": 8,
         "y": 2,
-        "width": 44,
+        "width": 60.0625,
         "height": 28
       }
     },
@@ -2388,7 +2388,7 @@
     {
       "name": "tiltotil: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/games/tiltotil/index.html?access=pro"
+      "detail": "http://127.0.0.1:41331/games/tiltotil/index.html?access=pro"
     },
     {
       "name": "tiltotil: box tab returns to the lobby",
@@ -2406,9 +2406,87 @@
       "detail": false
     },
     {
+      "name": "iai: the title screen offers 2D / 3D with 3D unlocked for PRO",
+      "ok": true,
+      "detail": [
+        {
+          "view": "2d",
+          "locked": false,
+          "active": true
+        },
+        {
+          "view": "3d",
+          "locked": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "name": "iai: PRO switches the stage to 3D and the 3D title loads",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "stage": true,
+        "mode": "title",
+        "title3d": true,
+        "canvas": "block"
+      }
+    },
+    {
+      "name": "iai: the box tab covers none of the title controls (3D toggle, mode buttons, top icons)",
+      "ok": true,
+      "detail": {
+        "tab": {
+          "x": 165,
+          "y": 2,
+          "w": 60,
+          "h": 28
+        },
+        "hits": []
+      }
+    },
+    {
+      "name": "iai: choosing 2D again puts the 2D stage back",
+      "ok": true,
+      "detail": {
+        "active2d": true,
+        "title3d": false,
+        "canvas": "none"
+      }
+    },
+    {
+      "name": "iai: no uncaught page error in the 2D / 3D toggle path",
+      "ok": true,
+      "detail": []
+    },
+    {
       "name": "iai: the normal version keeps PRO off",
       "ok": true,
       "detail": false
+    },
+    {
+      "name": "iai: the normal version locks 3D and keeps 2D open",
+      "ok": true,
+      "detail": [
+        {
+          "view": "2d",
+          "locked": false,
+          "active": true
+        },
+        {
+          "view": "3d",
+          "locked": true,
+          "active": false
+        }
+      ]
+    },
+    {
+      "name": "iai: tapping the locked 3D opens the PRO sheet without loading 3D",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "title3d": false
+      }
     },
     {
       "name": "ICE WOLF: the launcher seeds both PRO flags",
@@ -2561,7 +2639,7 @@
     {
       "name": "ICE WOLF 2D: the box tab returns to the lobby from a bridge page",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/index.html"
+      "detail": "http://127.0.0.1:41331/index.html"
     },
     {
       "name": "ICE WOLF 3D: the box tab and PRO follow the player into the 3D page",
@@ -2632,7 +2710,7 @@
     {
       "name": "ICE WOLF 3D: the box tab returns to the lobby from the 3D page",
       "ok": true,
-      "detail": "http://127.0.0.1:33029/index.html"
+      "detail": "http://127.0.0.1:41331/index.html"
     },
     {
       "name": "ICE WOLF: no uncaught page error",
@@ -2753,7 +2831,7 @@
         "x": 0,
         "y": -9.215236639630128,
         "z": -3.35407183854467,
-        "rate": 9.378056328203991e-7,
+        "rate": 9.444433486594372e-7,
         "active": true,
         "permission": "prompt",
         "events": 3,
@@ -2792,8 +2870,8 @@
         "healthy": true,
         "ready": true,
         "screen": "play",
-        "x": 0.596356451511383,
-        "y": -0.609074950218201
+        "x": 0.699657738208771,
+        "y": -0.714470326900482
       }
     },
     {
@@ -2900,7 +2978,7 @@
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1797868937919
+          "savedAt": 1798057321289
         }
       }
     },
@@ -2910,7 +2988,7 @@
       "detail": {
         "entitled": false,
         "productId": "jp.signlink.Flip10.pro",
-        "savedAt": 1797868937919
+        "savedAt": 1798057321289
       }
     },
     {
@@ -3053,7 +3131,7 @@
         "roomLocked": false,
         "cached": {
           "owned": true,
-          "at": 1797868939014
+          "at": 1798057322531
         }
       }
     },
@@ -3065,7 +3143,7 @@
         "roomLocked": true,
         "cached": {
           "owned": false,
-          "at": 1797868940577
+          "at": 1798057323657
         }
       }
     },
@@ -3089,9 +3167,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797865342073,
-        "expiresAt": 1798124542073,
-        "leftMs": 255599870
+        "usedAt": 1798053724838,
+        "expiresAt": 1798312924838,
+        "leftMs": 255599908
       }
     },
     {
@@ -3201,7 +3279,7 @@
         "kind": "newpro",
         "canPlay": true,
         "pro": true,
-        "leftMs": 255456434,
+        "leftMs": 67074555,
         "reason": "new"
       }
     },
@@ -3215,9 +3293,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1797868944362,
-        "expiresAt": 1798128144362,
-        "leftMs": 259199575
+        "usedAt": 1798057328447,
+        "expiresAt": 1798316528447,
+        "leftMs": 259199580
       }
     },
     {

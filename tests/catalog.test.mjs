@@ -149,13 +149,14 @@ test('the four titles added in 1.1.0 carry their own PRO and settings formats', 
   assert.equal(byId['ice-wolf'].announceRank, undefined, 'a shipped title is no longer announced only');
 });
 
-test('IAI!! ships the submitted Build 18 and takes PRO from the box', () => {
+test('IAI!! ships the hybrid 2D/3D PRO Build 22 and takes PRO from the box', async () => {
   const iai = catalog.games.find((game) => game.id === 'iai');
   assert.equal(iai.status, 'playable');
   assert.equal(iai.tier, 'box');
   assert.equal(iai.online, true, 'room battles are a network feature');
-  assert.match(iai.source.localPath, /iai-game-build18/);
-  assert.equal(iai.source.commit, '2e7d9fc', 'the 2D room battle build submitted as 1.0, not the 3D work in progress');
+  assert.equal(iai.version, '1.0.3');
+  assert.match(iai.source.localPath, /iai-game-hybrid\/www/);
+  assert.equal(iai.source.commit, 'e4f572e', 'feat/iai-hybrid-2d3d-pro: the hybrid 1.0.3 / Build 22 submitted for review');
   assert.deepEqual(iai.storagePrefixes, ['setsuna_']);
   assert.equal(iai.settingsMap.textSize.valueMap.xlarge, 'lg');
   assert.equal(iai.settingsMap.language.valueMap.hi, 'en');
@@ -169,9 +170,32 @@ test('IAI!! ships the submitted Build 18 and takes PRO from the box', () => {
   const proPatches = iai.patches.filter((patch) => /proEntitled/.test(patch.find));
   assert.equal(proPatches.length, 2);
   for (const patch of proPatches) assert.match(patch.replace, /TGamesBox/);
+  // The hybrid declares proChecked on the same line; the patch must keep it.
+  const initPatch = proPatches.find((patch) => patch.find.startsWith('let proEntitled'));
+  assert.ok(initPatch && initPatch.replace.endsWith('proBusy = false, proChecked = false;'), 'the whole declaration survives the patch');
+  const refreshPatch = proPatches.find((patch) => patch.find.startsWith('const sk=storeKit()'));
+  assert.match(refreshPatch.replace, /proChecked=true;renderCpuAccess\(\);return;\}/);
   const hud = iai.patches.find((patch) => /\.hud-center/.test(patch.find));
   assert.match(hud.replace, /padding-top/, 'the round number clears the box tab');
   assert.match(iai.addedAt, /^2026-12-13/, 'IAI!! arrived with this update');
+
+  // The packed hybrid: the bridge runs first, the box's PRO answer is patched
+  // in, and the 3D stage's files sit beside the entry.
+  const packedIai = await readFile(join(ROOT, 'www/games/iai/index.html'), 'utf8');
+  assert.match(packedIai, /<head>\n<script src="tgb-game\.js"><\/script>\n<script src="\.\.\/\.\.\/shared\/bridge\.js" data-game="iai"><\/script>/);
+  assert.ok(packedIai.includes(initPatch.replace), 'the box PRO answer is in the packed copy');
+  assert.ok(packedIai.includes(refreshPatch.replace), 'refreshPro follows the box in the packed copy');
+  assert.ok(packedIai.includes(hud.replace), 'the battle HUD clears the box tab in the packed copy');
+  for (const rel of [
+    'js/stage3d.js', 'js/scene.js', 'js/character.js',
+    'vendor/three.module.js', 'vendor/addons/loaders/GLTFLoader.js', 'vendor/draco/draco_decoder.wasm',
+    'assets/samurai.glb', 'assets/ninja.glb', 'assets/kunoichi.glb', 'assets/mixamo/clips.json',
+    'assets/fx/koukanifx/iai_cut_color.webp'
+  ]) {
+    const info = await stat(join(ROOT, 'www/games/iai', rel)).catch(() => null);
+    assert.ok(info && info.size > 1024, `www/games/iai/${rel} is packed`);
+  }
+  assert.equal(manifest.games.iai.version, '1.0.3');
 });
 
 test('the 12 locales are the ones the games already speak', () => {
@@ -199,7 +223,7 @@ test('1.3.0 syncs each title to the build that shipped', () => {
     'pento-birds': { version: '1.1.0', status: 'playable' },
     'pento-vehicles': { version: '1.0.2', status: 'playable' },
     'english-puzzle': { version: '1.0.1', status: 'playable' },
-    iai: { version: '1.0.0', status: 'playable' },
+    iai: { version: '1.0.3', status: 'playable' },
     pazspin: { version: '0.3.0', status: 'playable' },
     puzdebi: { version: '1.0', status: 'playable' }
   };
@@ -339,18 +363,18 @@ test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', a
   assert.deepEqual(ordered, ['tiltotil', 'ice-wolf'], '1.6.0 brings TILTOTIL!! as the newest title');
 });
 
-test('ICE WOLF 1.3.0 arrives: 2D classic free, 3D adventure PRO, both pages bridged', async () => {
+test('ICE WOLF 1.3.1 arrives: 2D classic free, 3D adventure PRO, both pages bridged', async () => {
   const wolf = catalog.games.find((game) => game.id === 'ice-wolf');
-  assert.equal(wolf.version, '1.3.0');
+  assert.equal(wolf.version, '1.3.1');
   assert.equal(wolf.status, 'playable');
   assert.equal(wolf.tier, 'box', '3D is the title\'s PRO, opened by the pass / ticket / new-title window');
   assert.equal(wolf.orientation, 'landscape');
   assert.equal(wolf.online, true, 'online rooms are the title\'s own network feature');
   assert.equal(wolf.addedAt, '2026-12-19T00:00:00+09:00');
   assert.equal(catalog.app.versionName, '1.6.0');
-  assert.match(wolf.source.localPath, /icewolf-130\/www/);
+  assert.match(wolf.source.localPath, /icewolf-131-www\/x/);
   assert.equal(wolf.source.repo, 'signlinkjp/ice-wolf-game');
-  assert.equal(wolf.source.commit, 'ab88ba7', 'release/1.3.0-2d3d, Build 46');
+  assert.equal(wolf.source.commit, '4568bc1', 'fix/v131-mode-btn-and-2d-ja, Build 47');
   assert.deepEqual(wolf.storagePrefixes, ['iceWolf']);
   assert.deepEqual(wolf.bridgePages, ['2d/index.html', '3d/index.html'], 'the 2D and 3D pages carry the bridge too');
 
@@ -379,7 +403,7 @@ test('ICE WOLF 1.3.0 arrives: 2D classic free, 3D adventure PRO, both pages brid
   assert.deepEqual(wolf.settingsExtra[0], { type: 'localStorage', key: 'iceWolfLanguageChosen', value: '1' });
 
   // Every patch says why; the two launcher hooks pass the box's access on.
-  assert.equal(wolf.patches.length, 31);
+  assert.equal(wolf.patches.length, 10);
   for (const patch of wolf.patches) assert.ok(patch.why, 'every patch says why');
   const launcherPatches = wolf.patches.filter((patch) => patch.file === 'launcher.js');
   assert.equal(launcherPatches.length, 2);
@@ -389,24 +413,12 @@ test('ICE WOLF 1.3.0 arrives: 2D classic free, 3D adventure PRO, both pages brid
   const headPatch = wolf.patches.find((patch) => patch.file === 'launcher.css');
   assert.match(headPatch.replace, /padding-top: 24px/, 'the launcher heading clears the box tab');
 
-  // Player feedback on Build 46: the ❄ モード handle is hidden while a match
-  // runs in the box (it sat above the move stick), and the 2D home speaks
-  // Japanese in Japanese mode.
-  const hideHandle = wolf.patches.find((patch) => /btn\.style\.display = open/.test(patch.replace || ''));
-  assert.ok(hideHandle && hideHandle.file === 'mode-return.js', 'the mode handle hides during play');
-  const labelPatches = wolf.patches.filter((patch) => patch.file === '2d/code1.js' && /TEXTS/.test(patch.why));
-  assert.equal(labelPatches.length, 20, 'the Japanese 2D labels are patched');
-  const labels = Object.fromEntries(labelPatches.map((patch) => {
-    const match = patch.replace.match(/^'([\w.]+)': \['([^']*)'/);
-    return [match[1], match[2]];
-  }));
-  assert.equal(labels['menu.start'], 'ゲーム開始 ›');
-  assert.equal(labels['stage.menu'], 'ステージ');
-  assert.equal(labels['online.menu'], 'オンライン');
-  assert.equal(labels['menu.how'], '遊び方');
-  assert.equal(labels['menu.record'], '戦績');
-  assert.equal(labels['menu.settings'], '設定');
-  for (const patch of labelPatches) assert.ok(!/TEXTS/.test(patch.find), 'the English column is untouched');
+  // 1.3.1 (Build 47) moved the player-feedback fixes from Build 46 into the
+  // source itself: the mode handle is hidden during a match and the 2D classic
+  // speaks Japanese in Japanese mode. The 21 box patches that used to add them
+  // to 1.3.0 (20 labels + the hide rule) are gone.
+  assert.equal(wolf.patches.some((patch) => patch.file === '2d/code1.js'), false, 'the Japanese 2D labels come from the export now');
+  assert.equal(wolf.patches.some((patch) => /btn\.style\.display = open/.test(patch.replace || '')), false, 'the hide rule lives in mode-return.js');
 
   // The box promises no analytics: the GDevelop runtime's session metrics are
   // off in the packed copy, and the service-role guard no longer trips the
@@ -444,6 +456,14 @@ test('ICE WOLF 1.3.0 arrives: 2D classic free, 3D adventure PRO, both pages brid
   assert.match(launcherJs, /location\.href = '3d\/index\.html' \+ location\.search/);
   const modeReturn = await readFile(join(ROOT, 'www/games/ice-wolf/mode-return.js'), 'utf8');
   assert.match(modeReturn, /location\.href = '\.\.\/index\.html' \+ location\.search/);
+  assert.match(modeReturn, /btn\.style\.display = open \? '' : 'none'/, 'the mode handle hides during a match');
+  const packedTwoCode = await readFile(join(ROOT, 'www/games/ice-wolf/2d/code1.js'), 'utf8');
+  for (const label of ['ゲーム開始 ›', '遊び方', '戦績', 'ステージ', 'オンライン', '人狼の勝ち', 'あなたの役割', 'メインメニュー']) {
+    assert.ok(packedTwoCode.includes(`'${label}'`), `the 2D Japanese label ${label} is packed`);
+  }
+  const wolfInfo = JSON.parse(await readFile(join(ROOT, 'www/games/ice-wolf/build-info.json'), 'utf8'));
+  assert.equal(wolfInfo.version, '1.3.1', 'the packed ICE WOLF is the 1.3.1 assembly');
+  assert.equal(wolfInfo.files, 242, 'the 1.3.1 assembly keeps its 242 files before the bridge and patches');
 
   // The whole title stays well under the per-game cap (lightweight rule).
   const manifestRow = manifest.games['ice-wolf'];
@@ -542,8 +562,11 @@ test('1.6.0 brings TILTOTIL!! and syncs four titles to their chosen builds', asy
   const kachiHtml = await readFile(join(ROOT, 'www/games/kachi/index.html'), 'utf8');
   assert.match(kachiHtml, /Kachi Kachi Catch 1\.0\.4 \(13\)/);
 
-  // IAI!! stays on the chosen 2D Build 18 — the 3D work in progress is not in the box.
-  assert.equal(byId.iai.version, '1.0.0');
-  assert.equal(byId.iai.source.commit, '2e7d9fc');
-  assert.ok(!byId.iai.source.localPath.includes('3d'), 'IAI!! is still the 2D Build 18 snapshot');
+  // IAI!! carries the hybrid 2D/3D PRO build (1.0.3, Build 22) and ICE WOLF
+  // follows its 1.3.1 (Build 47) release.
+  assert.equal(byId.iai.version, '1.0.3');
+  assert.equal(byId.iai.source.commit, 'e4f572e');
+  assert.match(byId.iai.source.localPath, /iai-game-hybrid\/www/);
+  assert.equal(byId['ice-wolf'].version, '1.3.1');
+  assert.equal(byId['ice-wolf'].source.commit, '4568bc1');
 });

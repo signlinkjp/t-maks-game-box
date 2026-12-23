@@ -401,7 +401,7 @@
       "entry": "index.html",
       "icon": "icons/ice-wolf.webp",
       "iconSource": "work/icewolf-130/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "tier": "box",
       "status": "playable",
       "online": true,
@@ -484,11 +484,11 @@
         "3d/index.html"
       ],
       "source": {
-        "localPath": "work/icewolf-130/www",
+        "localPath": "work/icewolf-131-www/x",
         "repo": "signlinkjp/ice-wolf-game",
         "path": "www",
-        "commit": "ab88ba7",
-        "note": "release/1.3.0-2d3d (Build 46), the assembled www/: the mode launcher at the root, the 2D classic (GDevelop export) under 2d/ and the 3D adventure (Three.js) under 3d/. 2D is free; 3D is the title's PRO. 2d/ and 3d/ are bridge pages, so the box tab, the box settings and the box's PRO answer follow the player into both games."
+        "commit": "4568bc1",
+        "note": "fix/v131-mode-btn-and-2d-ja 4568bc1 (1.3.1, Build 47): the assembled www/ from the iOS CI run 51231663279 (artifact icewolf-www) — the mode launcher at the root, the 2D classic (GDevelop export) under 2d/ and the 3D adventure (Three.js) under 3d/. 1.3.1 brings the player-feedback fixes that were patched onto 1.3.0 before: the mode handle is hidden during a match and the 2D classic speaks Japanese in Japanese mode (20 labels). Both now live in the source, so those 21 box patches are gone."
       },
       "patches": [
         {
@@ -538,132 +538,6 @@
           "find": ".hud-card.timer {\n  position: absolute;\n  left: 50%;\n  top: 0;",
           "replace": ".hud-card.timer {\n  position: absolute;\n  left: 50%;\n  top: 24px;",
           "why": "In a 3D match the countdown timer sits top-centre, exactly where the box tab hangs (the tab covers the digits). 24px below the HUD bar's own 9px top puts the timer from 33px down, just under the 28px tab; nothing else moves."
-        },
-        {
-          "file": "mode-return.js",
-          "find": "    var open = menuIsOpen();\n    var list = open ? CANDIDATES.menu : CANDIDATES.play;",
-          "replace": "    var open = menuIsOpen();\n    /* Inside the box the lobby tab is always at the top: the mode handle is\n       hidden while a match is running (on 3D it sat right above the move stick)\n       and only comes back on a menu, where it still leads to the mode select. */\n    btn.style.display = open ? '' : 'none';\n    if (!open) { btn.dataset.menu = 'closed'; clearTimeout(place.fadeTimer); return; }\n    var list = open ? CANDIDATES.menu : CANDIDATES.play;",
-          "why": "Player feedback on Build 46: the «❄ モード» handle sits right above the move stick during 3D play and gets in the way. In the box the lobby tab already leads home from every screen, so the handle is hidden while a match runs (3D and 2D) and stays on the menus."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'menu.start': ['START GAME ›', 'START GAME ›',",
-          "replace": "'menu.start': ['ゲーム開始 ›', 'START GAME ›',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: menu.start -> ゲーム開始 ›; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'menu.how': ['HOW TO PLAY', 'HOW TO PLAY',",
-          "replace": "'menu.how': ['遊び方', 'HOW TO PLAY',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: menu.how -> 遊び方; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'menu.record': ['RECORD', 'RECORD',",
-          "replace": "'menu.record': ['戦績', 'RECORD',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: menu.record -> 戦績; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'menu.settings': ['SETTINGS', 'SETTINGS',",
-          "replace": "'menu.settings': ['設定', 'SETTINGS',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: menu.settings -> 設定; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'stage.menu': ['STAGE', 'STAGE',",
-          "replace": "'stage.menu': ['ステージ', 'STAGE',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: stage.menu -> ステージ; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'online.menu': ['ONLINE', 'ONLINE',",
-          "replace": "'online.menu': ['オンライン', 'ONLINE',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: online.menu -> オンライン; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'back': ['BACK', 'BACK',",
-          "replace": "'back': ['戻る', 'BACK',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: back -> 戻る; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'how.title': ['HOW TO PLAY', 'HOW TO PLAY',",
-          "replace": "'how.title': ['遊び方', 'HOW TO PLAY',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: how.title -> 遊び方; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'record.title': ['RECORD', 'RECORD',",
-          "replace": "'record.title': ['戦績', 'RECORD',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: record.title -> 戦績; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'record.games': ['GAMES', 'GAMES',",
-          "replace": "'record.games': ['試合数', 'GAMES',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: record.games -> 試合数; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'record.wolfWins': ['WOLF WINS', 'WOLF WINS',",
-          "replace": "'record.wolfWins': ['人狼の勝ち', 'WOLF WINS',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: record.wolfWins -> 人狼の勝ち; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'record.humanWins': ['HUMAN WINS', 'HUMAN WINS',",
-          "replace": "'record.humanWins': ['人間の勝ち', 'HUMAN WINS',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: record.humanWins -> 人間の勝ち; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'settings.title': ['SETTINGS', 'SETTINGS',",
-          "replace": "'settings.title': ['設定', 'SETTINGS',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: settings.title -> 設定; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'reveal.title': ['YOUR ROLE', 'YOUR ROLE',",
-          "replace": "'reveal.title': ['あなたの役割', 'YOUR ROLE',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: reveal.title -> あなたの役割; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'reveal.wolf': ['WOLF', 'WOLF',",
-          "replace": "'reveal.wolf': ['人狼', 'WOLF',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: reveal.wolf -> 人狼; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'reveal.human': ['HUMAN', 'HUMAN',",
-          "replace": "'reveal.human': ['人間', 'HUMAN',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: reveal.human -> 人間; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'countdown.start': ['START', 'START',",
-          "replace": "'countdown.start': ['スタート', 'START',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: countdown.start -> スタート; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'result.title': ['RESULT', 'RESULT',",
-          "replace": "'result.title': ['結果', 'RESULT',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: result.title -> 結果; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'result.newRound': ['NEW ROUND', 'NEW ROUND',",
-          "replace": "'result.newRound': ['もう一度', 'NEW ROUND',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: result.newRound -> もう一度; the other eleven languages are untouched."
-        },
-        {
-          "file": "2d/code1.js",
-          "find": "'result.mainMenu': ['MAIN MENU', 'MAIN MENU',",
-          "replace": "'result.mainMenu': ['メインメニュー', 'MAIN MENU',",
-          "why": "Player feedback on Build 46: in Japanese mode the 2D classic's own labels stayed English. Only the Japanese (first) column of TEXTS changes: result.mainMenu -> メインメニュー; the other eleven languages are untouched."
         },
         {
           "file": "3d/src/online.js",
@@ -808,7 +682,7 @@
       "entry": "index.html",
       "icon": "icons/iai.webp",
       "iconSource": "work/iai-game/www/assets/icon-1024.png",
-      "version": "1.0.0",
+      "version": "1.0.3",
       "tier": "box",
       "status": "playable",
       "online": true,
@@ -821,11 +695,11 @@
         "setsuna_"
       ],
       "source": {
-        "localPath": "work/iai-game-build18",
+        "localPath": "work/iai-game-hybrid/www",
         "repo": "signlinkjp/iai-game",
-        "path": ".",
-        "commit": "2e7d9fc",
-        "note": "iOS Build 18 on main: the 2D room battle (PRO) build submitted as IAI!! 1.0 on 12-08. The feature branches in that repository carry the 3D work in progress; this snapshot is only index.html + assets from that commit."
+        "path": "www",
+        "commit": "e4f572e",
+        "note": "feat/iai-hybrid-2d3d-pro e4f572e (1.0.3, Build 22, the TestFlight build submitted for 1.0.3): the 2D/3D hybrid PRO build — free 2D with every CPU level, PRO 2D/3D stage toggle, 4-player room draws with host 2D/3D sync and per-player characters, one-round result (winner, reason, every reaction time, 'next round' / 10s ready countdown), and the +1.5s zanshin pause before the result (PR #2). www/ is what tools/make-www.mjs copies for the app: index.html + assets/ + js/ + vendor/."
       },
       "settingsMap": {
         "language": {
@@ -865,14 +739,14 @@
       },
       "patches": [
         {
-          "find": "let proEntitled = SAFARI_TRIAL, proBusy = false;",
-          "replace": "let proEntitled = SAFARI_TRIAL || !!(window.TGamesBox && window.TGamesBox.access === 'pro'), proBusy = false;",
-          "why": "IAI!! keeps PRO only in its native StoreKit plugin, which the box page (a plain WebView page) does not have; the packed copy starts from the box's access instead, so the pass, the 3-day ticket and a new title's window all open the same PRO the stand-alone app unlocks."
+          "find": "let proEntitled = SAFARI_TRIAL, proBusy = false, proChecked = false;",
+          "replace": "let proEntitled = SAFARI_TRIAL || !!(window.TGamesBox && window.TGamesBox.access === 'pro'), proBusy = false, proChecked = false;",
+          "why": "IAI!! keeps PRO only in its native StoreKit plugin, which the box page answers through its own bridge; the packed copy also starts from the box's access, so the pass, the 3-day ticket and a new title's window open the same PRO (2D/3D toggle, 4-player draws, room battle) the stand-alone app unlocks."
         },
         {
-          "find": "const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL;renderCpuAccess();return;}",
-          "replace": "const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL || !!(window.TGamesBox && window.TGamesBox.access === 'pro');renderCpuAccess();return;}",
-          "why": "Without this, refreshPro() at launch would overwrite the box's PRO with the no-store answer and lock the room battle again in a browser/WebView."
+          "find": "const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL;proChecked=true;renderCpuAccess();return;}",
+          "replace": "const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL || !!(window.TGamesBox && window.TGamesBox.access === 'pro');proChecked=true;renderCpuAccess();return;}",
+          "why": "Without this, refreshPro() at launch (and after returning to the page) would overwrite the box's PRO with the no-store answer and lock the 3D stage and the PRO modes again in a browser/WebView that has no StoreKit plugin."
         },
         {
           "find": ".hud-center{text-align:center;flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;}",

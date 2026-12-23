@@ -2,10 +2,11 @@
 window.__TGB_GAME__ = {
   "id": "iai",
   "title": "IAI!!",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "orientation": "portrait",
   "tier": "box",
   "online": true,
+  "motion": false,
   "storagePrefixes": [
     "setsuna_"
   ],

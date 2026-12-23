@@ -416,10 +416,22 @@ for (const id of playableGames) {
 /* --------------------------------------------------- IAI!! box PRO wiring -- */
 // IAI!! never reads PRO from storage; it asks its native StoreKit plugin. In
 // the box the answer has to follow the box's access (pass, ticket, new-title
-// window), or the room battle and the 2–4 player draws stay locked.
+// window), or the room battle, the 4-player draw and the 3D stage stay locked.
+// The hybrid build (1.0.3, Build 22) adds a 2D / 3D stage toggle: PRO opens the
+// WebGL stage, the normal version locks the 3D button and sends it to the pass.
 {
   const iaiContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
   const iaiPage = await iaiContext.newPage();
+  const iaiErrors = [];
+  iaiPage.on('pageerror', (error) => iaiErrors.push(`pageerror: ${error.message}`));
+  const skipIaiOpening = async () => {
+    const skip = iaiPage.locator('#opSkip');
+    if (await skip.count() && await skip.isVisible().catch(() => false)) await skip.click().catch(() => {});
+    await iaiPage.waitForFunction(() => {
+      const opening = document.getElementById('opening');
+      return !opening || opening.classList.contains('gone') || getComputedStyle(opening).display === 'none';
+    }, null, { timeout: 20000 }).catch(() => {});
+  };
   await iaiPage.goto(`${base}/games/iai/index.html?access=pro`, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await iaiPage.waitForFunction(() => window.TGamesBox && window.TGamesBox.gameId, null, { timeout: 90000 });
   await iaiPage.waitForFunction(() => typeof window.__iaiPro === 'function', null, { timeout: 60000 });
@@ -427,10 +439,65 @@ for (const id of playableGames) {
   check('iai: the box opens PRO in the stand-alone game\'s own flag', proOn === true, proOn);
   const roomLocked = await iaiPage.evaluate(() => document.getElementById('onlineRealPro').classList.contains('locked'));
   check('iai: the room battle badge shows PRO unlocked', roomLocked === false, roomLocked);
+
+  // 2D / 3D toggle: PRO offers 3D without a lock, and picking it brings up the
+  // WebGL stage on the title screen. 2D takes the stage away again.
+  await skipIaiOpening();
+  const proToggle = await iaiPage.evaluate(() => [...document.querySelectorAll('#viewToggle [data-view]')].map((node) => ({
+    view: node.dataset.view, locked: node.dataset.locked === 'true', active: node.classList.contains('active')
+  })));
+  check('iai: the title screen offers 2D / 3D with 3D unlocked for PRO',
+    proToggle.length === 2 && proToggle[0].view === '2d' && proToggle[0].active && proToggle[1].view === '3d' && proToggle[1].locked === false, proToggle);
+  await iaiPage.click('#viewToggle [data-view="3d"]');
+  await iaiPage.waitForFunction(() => Boolean(window.IAI_STAGE && window.IAI_STAGE.ready), null, { timeout: 60000 });
+  await iaiPage.waitForFunction(() => document.body.classList.contains('iai3d-title'), null, { timeout: 15000 }).catch(() => {});
+  const iai3d = await iaiPage.evaluate(() => ({
+    active: document.querySelector('#viewToggle [data-view="3d"]').classList.contains('active'),
+    stage: Boolean(window.IAI_STAGE && window.IAI_STAGE.ready && window.IAI_STAGE.active),
+    mode: window.IAI_STAGE && window.IAI_STAGE.mode,
+    title3d: document.body.classList.contains('iai3d-title'),
+    canvas: getComputedStyle(document.getElementById('stage3d')).display
+  }));
+  check('iai: PRO switches the stage to 3D and the 3D title loads',
+    iai3d.active && iai3d.stage && iai3d.mode === 'title' && iai3d.title3d && iai3d.canvas === 'block', iai3d);
+  const iaiTab = await iaiPage.evaluate(() => {
+    const rect = (node) => (node ? node.getBoundingClientRect() : null);
+    const area = (a, b) => {
+      if (!a || !b) return 0;
+      return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    };
+    const tab = rect(document.getElementById('tgb-home-tab'));
+    const controls = [...document.querySelectorAll('#titleScreen .topbar .icon-btn, #titleScreen #viewToggle button, #titleScreen .mode-btn')];
+    const hits = controls.filter((node) => area(tab, rect(node)) > 0).map((node) => node.id || node.textContent.trim().slice(0, 12));
+    return { tab: tab ? { x: Math.round(tab.left), y: Math.round(tab.top), w: Math.round(tab.width), h: Math.round(tab.height) } : null, hits };
+  });
+  check('iai: the box tab covers none of the title controls (3D toggle, mode buttons, top icons)',
+    Boolean(iaiTab.tab) && iaiTab.hits.length === 0, iaiTab);
+  await shot(iaiPage, 'game-iai-3d-title');
+  await iaiPage.click('#viewToggle [data-view="2d"]');
+  await iaiPage.waitForFunction(() => !document.body.classList.contains('iai3d-title') || getComputedStyle(document.getElementById('stage3d')).display === 'none', null, { timeout: 15000 }).catch(() => {});
+  const iai2d = await iaiPage.evaluate(() => ({
+    active2d: document.querySelector('#viewToggle [data-view="2d"]').classList.contains('active'),
+    title3d: document.body.classList.contains('iai3d-title'),
+    canvas: getComputedStyle(document.getElementById('stage3d')).display
+  }));
+  check('iai: choosing 2D again puts the 2D stage back', iai2d.active2d && !iai2d.title3d && iai2d.canvas === 'none', iai2d);
+  check('iai: no uncaught page error in the 2D / 3D toggle path', iaiErrors.length === 0, iaiErrors.slice(0, 4));
+
   await iaiPage.goto(`${base}/games/iai/index.html?access=basic`, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await iaiPage.waitForFunction(() => typeof window.__iaiPro === 'function', null, { timeout: 60000 });
   const proOff = await iaiPage.evaluate(() => window.__iaiPro());
   check('iai: the normal version keeps PRO off', proOff === false, proOff);
+  await skipIaiOpening();
+  const basicToggle = await iaiPage.evaluate(() => [...document.querySelectorAll('#viewToggle [data-view]')].map((node) => ({
+    view: node.dataset.view, locked: node.dataset.locked === 'true', active: node.classList.contains('active')
+  })));
+  check('iai: the normal version locks 3D and keeps 2D open',
+    basicToggle.length === 2 && basicToggle[0].active && basicToggle[0].locked === false && basicToggle[1].locked === true && basicToggle[1].active === false, basicToggle);
+  await iaiPage.click('#viewToggle [data-view="3d"]');
+  await iaiPage.waitForTimeout(300);
+  const iaiProModal = await iaiPage.evaluate(() => ({ open: document.getElementById('proModal').classList.contains('show'), title3d: document.body.classList.contains('iai3d-title') }));
+  check('iai: tapping the locked 3D opens the PRO sheet without loading 3D', iaiProModal.open && !iaiProModal.title3d, iaiProModal);
   await iaiContext.close();
 }
 
@@ -655,8 +722,13 @@ for (const id of playableGames) {
   check('TILTOTIL: the tilt stream calibrates the neutral pose and enables Start', tkCal.calibrated === true && tkCal.healthy === true && tkCal.ready === true, tkCal);
   await tkPage.waitForTimeout(150);
   await shot(tkPage, 'game-tiltotil-intro');
-  await tkPage.mouse.click(195, 580); // タップして開始
-  await tkPage.waitForFunction(() => window.__TILTOTIL_STATE__ && window.__TILTOTIL_STATE__.screen === 'play', null, { timeout: 10000 });
+  await tkPage.mouse.click(195, 560); // タップして開始 (button centre; font metrics can move it a few px)
+  const tkStarted = await tkPage.waitForFunction(() => window.__TILTOTIL_STATE__ && window.__TILTOTIL_STATE__.screen === 'play', null, { timeout: 5000 }).then(() => true).catch(() => false);
+  if (!tkStarted) {
+    // Some font metrics wrap the how-to text differently and push the button down.
+    await tkPage.mouse.click(195, 580);
+    await tkPage.waitForFunction(() => window.__TILTOTIL_STATE__ && window.__TILTOTIL_STATE__.screen === 'play', null, { timeout: 10000 });
+  }
   const tkPlay = await tkPage.evaluate(() => window.__TILTOTIL_STATE__);
   check('TILTOTIL: the stage starts and is playing', tkPlay.screen === 'play' && tkPlay.healthy === true && tkPlay.calibrated === true, tkPlay);
   await tkPage.waitForTimeout(450);

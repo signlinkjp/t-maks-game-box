@@ -249,7 +249,7 @@ gdjs.FROST_32LABCode.GDFloorTextObjects5= [];
 gdjs.FROST_32LABCode.GDFloorTextObjects6= [];
 
 
-gdjs.FROST_32LABCode.userFunc0xaa8948 = function GDJSInlineCode(runtimeScene) {
+gdjs.FROST_32LABCode.userFunc0x15785c8 = function GDJSInlineCode(runtimeScene) {
 /* ICE WOLF v1.0.0 — the 12-language text layer.
  *
  * One table (`TEXTS`) holds every user-facing string in the twelve shipping
@@ -930,12 +930,12 @@ gdjs.FROST_32LABCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0xaa8948(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x15785c8(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0xb7be60 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1200978 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 // v1.0.0: this overlay speaks the chosen language (see the i18n group).
@@ -1068,12 +1068,12 @@ gdjs.FROST_32LABCode.eventsList1 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0xb7be60(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1200978(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x128b920 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1288bc0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 
 const vars = runtimeScene.getVariables();
@@ -1203,12 +1203,12 @@ gdjs.FROST_32LABCode.eventsList2 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x128b920(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1288bc0(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x98b3a8 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x13a2488 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 if (vars.get('JoystickActive').getAsBoolean()) {
@@ -1712,7 +1712,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x98b3a8(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x13a2488(runtimeScene);
 
 }
 
@@ -1822,7 +1822,7 @@ gdjs.copyArray(runtimeScene.getObjects("Wall"), gdjs.FROST_32LABCode.GDWallObjec
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x956298 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1236728 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 // v1.0.0: this overlay speaks the chosen language (see the i18n group).
@@ -1898,7 +1898,7 @@ gdjs.FROST_32LABCode.eventsList6 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x956298(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1236728(runtimeScene);
 
 }
 
@@ -1949,7 +1949,7 @@ gdjs.copyArray(runtimeScene.getObjects("Player"), gdjs.FROST_32LABCode.GDPlayerO
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x95f828 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1293b40 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 /* ICE WOLF v0.7.0 — zone-aware playable bounds and failsafe.
  *
@@ -2019,7 +2019,7 @@ gdjs.copyArray(runtimeScene.getObjects("Player"), gdjs.FROST_32LABCode.GDPlayerO
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x95f828(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1293b40(runtimeScene);
 
 }
 
@@ -2414,7 +2414,7 @@ gdjs.FROST_32LABCode.localVariables.pop();
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x97d4d8 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x16a69e0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 const phase = vars.get('RoundPhase').getAsString();
@@ -2456,7 +2456,7 @@ for (const obj of runtimeScene.getObjects('CountText')) {
   if (typeof obj.hide === 'function') obj.hide(!playing);
 }
 };
-gdjs.FROST_32LABCode.userFunc0x97d5c0 = function GDJSInlineCode(runtimeScene) {
+gdjs.FROST_32LABCode.userFunc0x16a6ac8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 const phase = vars.get('RoundPhase').getAsString();
@@ -2483,7 +2483,7 @@ if (playing && !vars.get('GameOver').getAsBoolean() && !vars.get('OnlineGuestMod
   vars.get('WolfRolePickOpen').setBoolean(false);
 }
 };
-gdjs.FROST_32LABCode.userFunc0x97d6b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.FROST_32LABCode.userFunc0x13d3a10 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 const pickedId = vars.get('WolfRolePickTarget').getAsString();
@@ -2536,7 +2536,7 @@ if (pickedId) {
   }
 }
 };
-gdjs.FROST_32LABCode.userFunc0x97d778 = function GDJSInlineCode(runtimeScene) {
+gdjs.FROST_32LABCode.userFunc0x13d3ad8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 // v1.0.0: the wolf-role picker speaks the chosen language.
@@ -2711,7 +2711,7 @@ gdjs.FROST_32LABCode.eventsList15 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x97d4d8(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x16a69e0(runtimeScene);
 
 }
 
@@ -2719,7 +2719,7 @@ gdjs.FROST_32LABCode.userFunc0x97d4d8(runtimeScene);
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x97d5c0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x16a6ac8(runtimeScene);
 
 }
 
@@ -2727,7 +2727,7 @@ gdjs.FROST_32LABCode.userFunc0x97d5c0(runtimeScene);
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x97d6b0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x13d3a10(runtimeScene);
 
 }
 
@@ -2735,12 +2735,12 @@ gdjs.FROST_32LABCode.userFunc0x97d6b0(runtimeScene);
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x97d778(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x13d3ad8(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x97f6c0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x13d3cc8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 const players = runtimeScene.getObjects('Player');
@@ -2826,14 +2826,14 @@ gdjs.FROST_32LABCode.eventsList16 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x97f6c0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x13d3cc8(runtimeScene);
 
 }
 
 
 };gdjs.FROST_32LABCode.mapOfGDgdjs_9546FROST_959532LABCode_9546GDPlayerObjects2Objects = Hashtable.newFrom({"Player": gdjs.FROST_32LABCode.GDPlayerObjects2});
 gdjs.FROST_32LABCode.mapOfGDgdjs_9546FROST_959532LABCode_9546GDActorObjects2Objects = Hashtable.newFrom({"Actor": gdjs.FROST_32LABCode.GDActorObjects2});
-gdjs.FROST_32LABCode.userFunc0x98e178 = function GDJSInlineCode(runtimeScene) {
+gdjs.FROST_32LABCode.userFunc0x16ad6c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 // v1.0.0: this overlay speaks the chosen language (see the i18n group).
@@ -3139,7 +3139,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x98e178(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x16ad6c8(runtimeScene);
 
 }
 
@@ -3357,7 +3357,7 @@ gdjs.FROST_32LABCode.mapOfGDgdjs_9546FROST_959532LABCode_9546GDPlayerObjects2Obj
 gdjs.FROST_32LABCode.mapOfGDgdjs_9546FROST_959532LABCode_9546GDActorObjects2Objects = Hashtable.newFrom({"Actor": gdjs.FROST_32LABCode.GDActorObjects2});
 gdjs.FROST_32LABCode.mapOfGDgdjs_9546FROST_959532LABCode_9546GDPlayerObjects2Objects = Hashtable.newFrom({"Player": gdjs.FROST_32LABCode.GDPlayerObjects2});
 gdjs.FROST_32LABCode.mapOfGDgdjs_9546FROST_959532LABCode_9546GDActorObjects2Objects = Hashtable.newFrom({"Actor": gdjs.FROST_32LABCode.GDActorObjects2});
-gdjs.FROST_32LABCode.userFunc0x997a60 = function GDJSInlineCode(runtimeScene) {
+gdjs.FROST_32LABCode.userFunc0x1278278 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 runtimeScene.getVariables().get('CpuWolfDiagPhase').setNumber(0);
 for (const actor of runtimeScene.getObjects('Actor')) {
@@ -3478,7 +3478,7 @@ gdjs.copyArray(runtimeScene.getObjects("Player"), gdjs.FROST_32LABCode.GDPlayerO
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x997a60(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1278278(runtimeScene);
 
 }
 
@@ -3486,7 +3486,7 @@ gdjs.FROST_32LABCode.userFunc0x997a60(runtimeScene);
 
 };gdjs.FROST_32LABCode.eventsList22 = function(runtimeScene) {
 
-};gdjs.FROST_32LABCode.userFunc0x9e1d20 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1405430 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 runtimeScene.getVariables().get('CpuWolfDiagPhase').setNumber(0);
 for (const actor of runtimeScene.getObjects('Actor')) {
@@ -3530,7 +3530,7 @@ if (true) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x9e1d20(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1405430(runtimeScene);
 
 }
 
@@ -5002,7 +5002,7 @@ if (isConditionTrue_0) {
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0xe9c8d0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1294f20 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const sceneVars = runtimeScene.getVariables();
 const wolfModeLeft = sceneVars.get('WolfModeLeft').getAsNumber();
@@ -5088,12 +5088,12 @@ gdjs.FROST_32LABCode.eventsList28 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0xe9c8d0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1294f20(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x950a78 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1273018 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 /* ICE WOLF v0.7.4 — how the CPUs walk around the FROST LAB.
  *
@@ -5612,12 +5612,12 @@ gdjs.FROST_32LABCode.eventsList29 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x950a78(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1273018(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0xb26e00 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x14375c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 /* ICE WOLF Build 25 — the CPU's hands.
  *
@@ -6507,7 +6507,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0xb26e00(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x14375c0(runtimeScene);
 
 }
 
@@ -6557,7 +6557,7 @@ gdjs.FROST_32LABCode.eventsList30(runtimeScene);} //Subevents end.
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x97c918 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1438680 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 const players = runtimeScene.getObjects('Player');
@@ -6606,7 +6606,7 @@ gdjs.FROST_32LABCode.eventsList32 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x97c918(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1438680(runtimeScene);
 
 }
 
@@ -6667,7 +6667,7 @@ gdjs.copyArray(runtimeScene.getObjects("StatusText"), gdjs.FROST_32LABCode.GDSta
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x9804d0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1387400 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 const players = runtimeScene.getObjects('Player');
@@ -6794,12 +6794,12 @@ gdjs.FROST_32LABCode.eventsList34 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x9804d0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1387400(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x980da0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1387580 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 const dt = gdjs.evtTools.runtimeScene.getElapsedTimeInSeconds(runtimeScene);
@@ -7030,7 +7030,7 @@ if (typeof document !== 'undefined' && !runtimeScene.__iceWolfV065ProductionUi) 
         <div class="iw-hero"><img class="iw-hero-img" data-menu-hero="1" alt="ICE WOLF" src="${MENU_HERO_PATHS[0]}"></div>
         <div class="iw-title">ICE WOLF</div><div class="iw-rule"></div><p class="iw-tag" data-i18n="menu.tagline"></p>
       </div>
-      <div class="iw-menu"><button class="iw-btn iw-primary" data-action="start" data-i18n="menu.start"></button><button class="iw-btn" data-action="stage"><span data-i18n="stage.menu"></span><span class="iw-stage-now" data-stage-now style="display:block;font-size:.46em;font-weight:700;letter-spacing:.2px;opacity:.82;margin-top:2px"></span></button><button class="iw-btn" data-action="online" data-i18n="online.menu"></button><button class="iw-btn" data-action="how" data-i18n="menu.how"></button><button class="iw-btn" data-action="record" data-i18n="menu.record"></button><button class="iw-btn" data-action="settings" data-i18n="menu.settings"></button><button class="iw-btn" data-action="pro" data-i18n="pro.menu"></button><div class="iw-version">ICE WOLF v1.1.0</div></div>
+      <div class="iw-menu"><button class="iw-btn iw-primary" data-action="start" data-i18n="menu.start"></button><button class="iw-btn" data-action="stage"><span data-i18n="stage.menu"></span><span class="iw-stage-now" data-stage-now style="display:block;font-size:.46em;font-weight:700;letter-spacing:.2px;opacity:.82;margin-top:2px"></span></button><button class="iw-btn" data-action="online" data-i18n="online.menu"></button><button class="iw-btn" data-action="how" data-i18n="menu.how"></button><button class="iw-btn" data-action="record" data-i18n="menu.record"></button><button class="iw-btn" data-action="settings" data-i18n="menu.settings"></button><button class="iw-btn" data-action="pro" data-i18n="pro.menu"></button><div class="iw-version">ICE WOLF v1.1.1</div></div>
     </div></div>
     <div class="iw-screen" data-screen="how"><div class="iw-modal"><h2 data-i18n="how.title"></h2><ul data-i18n-list="how.items"></ul><button class="iw-btn iw-back" data-action="back" data-i18n="back"></button></div></div>
     <div class="iw-screen" data-screen="record"><div class="iw-modal"><h2 data-i18n="record.title"></h2><div class="iw-kpi"><div><b data-record="games">0</b><span data-i18n="record.games"></span></div><div><b data-record="wolf">0</b><span data-i18n="record.wolfWins"></span></div><div><b data-record="human">0</b><span data-i18n="record.humanWins"></span></div></div><p style="text-align:center"><span data-i18n="record.rateLabel"></span> <strong data-record="rate">0%</strong></p><button class="iw-btn iw-back" data-action="back" data-i18n="back"></button></div></div>
@@ -7383,19 +7383,19 @@ if (ui && currentPhase === 'Countdown') {
   const count = ui.root.querySelector('[data-count]');
   if (count) count.textContent = left > 2.1 ? '3' : left > 1.1 ? '2' : left > 0.1 ? '1' : tr('countdown.start');
 }
-for (const obj of runtimeScene.getObjects('BuildText')) if (typeof obj.setString === 'function') obj.setString('ICE WOLF v1.1.0');
+for (const obj of runtimeScene.getObjects('BuildText')) if (typeof obj.setString === 'function') obj.setString('ICE WOLF v1.1.1');
 };
 gdjs.FROST_32LABCode.eventsList35 = function(runtimeScene) {
 
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x980da0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1387580(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x980fb0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1387790 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 const phase = vars.get('RoundPhase').getAsString();
@@ -7426,12 +7426,12 @@ gdjs.FROST_32LABCode.eventsList36 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x980fb0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1387790(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x9823e0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x13879a0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 // v1.0.0: the restart panel speaks the chosen language.
@@ -7621,12 +7621,12 @@ gdjs.FROST_32LABCode.eventsList37 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x9823e0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x13879a0(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x9825a0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1387bc0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 /* ICE WOLF v0.7.3 — the block-toy 3D characters (案3), v1.1.0 stage outfits.
  *
@@ -8173,12 +8173,12 @@ gdjs.FROST_32LABCode.eventsList38 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x9825a0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1387bc0(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0xa2b0a8 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1564b18 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const vars = runtimeScene.getVariables();
 // v1.0.0: this overlay speaks the chosen language (see the i18n group).
@@ -8471,12 +8471,12 @@ gdjs.FROST_32LABCode.eventsList39 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0xa2b0a8(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1564b18(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0xa2b2b0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1564cf0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 /* ICE WOLF v0.7.0 — two floors, stair warps, up to 10 switches, 3 gates.
  *
@@ -9809,12 +9809,12 @@ gdjs.FROST_32LABCode.eventsList40 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0xa2b2b0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1564cf0(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x9844e0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1564f10 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 /* ICE WOLF v0.7.2 — AI traffic between 1F and 2F.
  *
@@ -9895,12 +9895,12 @@ gdjs.FROST_32LABCode.eventsList41 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x9844e0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1564f10(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x984680 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x15650e8 = function GDJSInlineCode(runtimeScene) {
 /* ICE WOLF v1.1.0 — the HUD pass.
  *
  * The event sheet writes its on-screen lines in Japanese (`生存: 5 / 凍結: 1`,
@@ -9997,12 +9997,12 @@ gdjs.FROST_32LABCode.eventsList42 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x984680(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x15650e8(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x984848 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x15652e8 = function GDJSInlineCode(runtimeScene) {
 /* ICE WOLF v1.1.0 — the Pro (in-app purchase) foundation.
  *
  * まず課金の仕組みだけを入れます。ゲーム本体（当たり判定・速度・マップ・スイッチ・
@@ -10706,13 +10706,13 @@ gdjs.FROST_32LABCode.eventsList43 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x984848(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x15652e8(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x985100 = function GDJSInlineCode(runtimeScene) {
-/* ICE WOLF v1.1.0 Phase 1 — the six stages and the stage-linked outfits.
+};gdjs.FROST_32LABCode.userFunc0x15654e8 = function GDJSInlineCode(runtimeScene) {
+/* ICE WOLF v1.1.1 Phase 1 — the six stages and the stage-linked outfits.
  *
  * What a "stage" is here
  *   1. The same arena, two floors, the same border walls, floors and barriers.
@@ -11241,7 +11241,7 @@ vars.get('StageSelectorOpen').setBoolean(state.open === true);
 vars.get('StageReady').setBoolean(state.applied === stage.id);
 vars.get('StageOutfit').setString(stage.outfit);
 };
-gdjs.FROST_32LABCode.userFunc0x9851e8 = function GDJSInlineCode(runtimeScene) {
+gdjs.FROST_32LABCode.userFunc0x15655d0 = function GDJSInlineCode(runtimeScene) {
 /* ICE WOLF v1.1.0 — stage art: real textures, 3D set dressing and air.
  *
  * Build 16 showed why this block exists: the Deep-Sea Aquarium was the frost lab
@@ -12299,7 +12299,7 @@ gdjs.FROST_32LABCode.eventsList44 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x985100(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x15654e8(runtimeScene);
 
 }
 
@@ -12307,13 +12307,13 @@ gdjs.FROST_32LABCode.userFunc0x985100(runtimeScene);
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x9851e8(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x15655d0(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x9853b8 = function GDJSInlineCode(runtimeScene) {
-/* ICE WOLF v1.1.0 Phase 1 — up to 10 players, two wolves, and the custom rules.
+};gdjs.FROST_32LABCode.userFunc0x15657c8 = function GDJSInlineCode(runtimeScene) {
+/* ICE WOLF v1.1.1 Phase 1 — up to 10 players, two wolves, and the custom rules.
  *
  * The roster
  *   7 players is what 1.0.0 shipped (YOU + six CPUs). The scene now owns nine
@@ -12821,13 +12821,13 @@ gdjs.FROST_32LABCode.eventsList45 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x9853b8(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x15657c8(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x9867c8 = function GDJSInlineCode(runtimeScene) {
-/* ICE WOLF v1.1.0 Phase 1 — the spectator camera (観戦カメラ).
+};gdjs.FROST_32LABCode.userFunc0x127cdd8 = function GDJSInlineCode(runtimeScene) {
+/* ICE WOLF v1.1.1 Phase 1 — the spectator camera (観戦カメラ).
  *
  * When the player is frozen the round goes on without them: the CPUs still hunt,
  * flee, rescue and work the switches for up to five minutes. Until now the camera
@@ -13205,7 +13205,7 @@ gdjs.FROST_32LABCode.eventsList46 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x9867c8(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x127cdd8(runtimeScene);
 
 }
 
@@ -13310,9 +13310,9 @@ if (isConditionTrue_0) {
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x98ec80 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1399708 = function GDJSInlineCode(runtimeScene) {
 const vars = runtimeScene.getVariables();
-/* ICE WOLF v1.1.0 Phase 2 — the online match core.
+/* ICE WOLF v1.1.1 Phase 2 — the online match core.
  *
  * Phase 1 gave the game six stages, ten players, two wolves and a spectator
  * camera. Phase 2 puts the same game in a room with other people's phones:
@@ -16285,14 +16285,14 @@ gdjs.FROST_32LABCode.eventsList48 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x98ec80(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1399708(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x98ee80 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1399908 = function GDJSInlineCode(runtimeScene) {
 const vars = runtimeScene.getVariables();
-/* ICE WOLF v1.1.0 Phase 2 — the online lobby screen.
+/* ICE WOLF v1.1.1 Phase 2 — the online lobby screen.
  *
  * One overlay, four states, all fed by the core block above:
  *
@@ -16958,12 +16958,12 @@ gdjs.FROST_32LABCode.eventsList49 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x98ee80(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1399908(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x98f738 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1399b08 = function GDJSInlineCode(runtimeScene) {
 const vars = runtimeScene.getVariables();
 /* ICE WOLF v1.1.0 Phase 2 — the in-match quick stamps.
  *
@@ -17160,12 +17160,12 @@ gdjs.FROST_32LABCode.eventsList50 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x98f738(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1399b08(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x98f938 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1399d08 = function GDJSInlineCode(runtimeScene) {
 /* ICE WOLF v1.1.0 Build 21 — one gimmick per v1.1.0 stage.
  *
  * Bomberman's stages are not the same room with another colour: each has a rule
@@ -18749,12 +18749,12 @@ gdjs.FROST_32LABCode.eventsList51 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x98f938(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1399d08(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x990cc0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x1399f18 = function GDJSInlineCode(runtimeScene) {
 /* ICE WOLF v1.1.0 Phase 2b — the arithmetic between a host's snapshot and an arena.
  *
  * Phase 2a put the room, the wire and the host's snapshot together, but the
@@ -19882,12 +19882,12 @@ gdjs.FROST_32LABCode.eventsList52 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x990cc0(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x1399f18(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x990eb8 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x14c4928 = function GDJSInlineCode(runtimeScene) {
 /* ICE WOLF Build 25 — the wolf's own board.
  *
  * The brief: a player who is the wolf could not tell which of the red bodies was
@@ -20058,12 +20058,12 @@ gdjs.FROST_32LABCode.eventsList53 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x990eb8(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x14c4928(runtimeScene);
 
 }
 
 
-};gdjs.FROST_32LABCode.userFunc0x9910b8 = function GDJSInlineCode(runtimeScene) {
+};gdjs.FROST_32LABCode.userFunc0x14c4af0 = function GDJSInlineCode(runtimeScene) {
 /* ICE WOLF Build 25 — a wolf always goes back to being a person.
  *
  * The report: "occasionally a wolf stays a wolf for the whole chase and never
@@ -20193,7 +20193,7 @@ gdjs.FROST_32LABCode.eventsList54 = function(runtimeScene) {
 {
 
 
-gdjs.FROST_32LABCode.userFunc0x9910b8(runtimeScene);
+gdjs.FROST_32LABCode.userFunc0x14c4af0(runtimeScene);
 
 }
 

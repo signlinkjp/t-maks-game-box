@@ -353,24 +353,25 @@
     "iai": {
       "id": "iai",
       "title": "IAI!!",
-      "version": "1.0.0",
+      "version": "1.0.3",
       "tier": "box",
       "status": "playable",
       "orientation": "portrait",
       "online": true,
-      "files": 285,
-      "copied": 286,
+      "files": 309,
+      "copied": 310,
       "bridgeInserted": true,
       "pwaDefused": {
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 18158971,
+      "bytes": 25973062,
       "webpConverted": 0,
       "storeArtRemoved": 2,
+      "bridgePages": 0,
       "patchesApplied": 3,
-      "sha256": "69e8903fcfd0a727",
-      "builtAt": "2026-12-12T19:33:01.053Z"
+      "sha256": "d49ab18dbbf342b8",
+      "builtAt": "2026-12-23T20:09:56.392Z"
     },
     "pento-dinos": {
       "id": "pento-dinos",
@@ -465,7 +466,7 @@
     "ice-wolf": {
       "id": "ice-wolf",
       "title": "ICE WOLF",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "tier": "box",
       "status": "playable",
       "orientation": "landscape",
@@ -477,13 +478,13 @@
         "manifests": 1,
         "workers": 0
       },
-      "bytes": 13504253,
+      "bytes": 13503498,
       "webpConverted": 1,
       "storeArtRemoved": 0,
       "bridgePages": 2,
-      "patchesApplied": 31,
-      "sha256": "d4daba140dd7355c",
-      "builtAt": "2026-12-19T05:27:19.049Z"
+      "patchesApplied": 10,
+      "sha256": "296c5315ccb184e1",
+      "builtAt": "2026-12-23T20:09:57.566Z"
     },
     "tiltotil": {
       "id": "tiltotil",
@@ -509,7 +510,7 @@
       "builtAt": "2026-12-21T15:52:24.629Z"
     }
   },
-  "generatedAt": "2026-12-21T15:52:24.651Z",
-  "totalBytes": 186870010,
-  "totalFiles": 2560
+  "generatedAt": "2026-12-23T20:09:57.575Z",
+  "totalBytes": 194683346,
+  "totalFiles": 2584
 }

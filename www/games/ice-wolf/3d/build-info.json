@@ -1,8 +1,8 @@
 {
   "name": "ice-wolf",
-  "version": "1.3.0",
-  "build": 46,
+  "version": "1.3.1",
+  "build": 47,
   "productId": "jp.signlink.IceWolf.pro",
-  "builtAt": "2026-12-17T11:00:11.888Z",
+  "builtAt": "2026-12-23T02:49:56.786Z",
   "modules": 19
 }
