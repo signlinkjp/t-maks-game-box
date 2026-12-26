@@ -55,13 +55,13 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 1525606,
+      "bytes": 1525714,
       "webpConverted": 7,
       "storeArtRemoved": 1,
       "bridgePages": 0,
       "patchesApplied": 0,
-      "sha256": "0b22bf28843a169e",
-      "builtAt": "2026-12-21T15:06:46.949Z"
+      "sha256": "546f57ed36b5e396",
+      "builtAt": "2026-12-26T15:52:24.359Z"
     },
     "eleven": {
       "id": "eleven",
@@ -365,13 +365,13 @@
         "manifests": 0,
         "workers": 0
       },
-      "bytes": 25973062,
+      "bytes": 26034946,
       "webpConverted": 0,
       "storeArtRemoved": 2,
       "bridgePages": 0,
       "patchesApplied": 3,
-      "sha256": "d49ab18dbbf342b8",
-      "builtAt": "2026-12-23T20:09:56.392Z"
+      "sha256": "6094eda74c5f6377",
+      "builtAt": "2026-12-26T15:52:24.359Z"
     },
     "pento-dinos": {
       "id": "pento-dinos",
@@ -478,13 +478,13 @@
         "manifests": 1,
         "workers": 0
       },
-      "bytes": 13503498,
+      "bytes": 13518319,
       "webpConverted": 1,
       "storeArtRemoved": 0,
       "bridgePages": 2,
       "patchesApplied": 10,
-      "sha256": "296c5315ccb184e1",
-      "builtAt": "2026-12-23T20:09:57.566Z"
+      "sha256": "20893c8b4f4b4135",
+      "builtAt": "2026-12-26T15:52:24.359Z"
     },
     "tiltotil": {
       "id": "tiltotil",
@@ -510,7 +510,7 @@
       "builtAt": "2026-12-21T15:52:24.629Z"
     }
   },
-  "generatedAt": "2026-12-23T20:09:57.575Z",
-  "totalBytes": 194683346,
+  "generatedAt": "2026-12-26T15:52:24.359Z",
+  "totalBytes": 194760159,
   "totalFiles": 2584
 }
