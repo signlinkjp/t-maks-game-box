@@ -149,14 +149,14 @@ test('the four titles added in 1.1.0 carry their own PRO and settings formats', 
   assert.equal(byId['ice-wolf'].announceRank, undefined, 'a shipped title is no longer announced only');
 });
 
-test('IAI!! ships the hybrid 2D/3D PRO Build 22 and takes PRO from the box', async () => {
+test('IAI!! ships the hybrid 2D/3D PRO Build 23 and takes PRO from the box', async () => {
   const iai = catalog.games.find((game) => game.id === 'iai');
   assert.equal(iai.status, 'playable');
   assert.equal(iai.tier, 'box');
   assert.equal(iai.online, true, 'room battles are a network feature');
-  assert.equal(iai.version, '1.0.3');
+  assert.equal(iai.version, '1.0.4');
   assert.match(iai.source.localPath, /iai-game-hybrid\/www/);
-  assert.equal(iai.source.commit, 'e4f572e', 'feat/iai-hybrid-2d3d-pro: the hybrid 1.0.3 / Build 22 submitted for review');
+  assert.equal(iai.source.commit, '9d07efe', 'feat/iai-hybrid-2d3d-pro: the hybrid 1.0.4 / Build 23 on the App Store (IA-1 blue/red samurai, IA-2 Shobu ari clear of Ippon)');
   assert.deepEqual(iai.storagePrefixes, ['setsuna_']);
   assert.equal(iai.settingsMap.textSize.valueMap.xlarge, 'lg');
   assert.equal(iai.settingsMap.language.valueMap.hi, 'en');
@@ -195,7 +195,7 @@ test('IAI!! ships the hybrid 2D/3D PRO Build 22 and takes PRO from the box', asy
     const info = await stat(join(ROOT, 'www/games/iai', rel)).catch(() => null);
     assert.ok(info && info.size > 1024, `www/games/iai/${rel} is packed`);
   }
-  assert.equal(manifest.games.iai.version, '1.0.3');
+  assert.equal(manifest.games.iai.version, '1.0.4');
 });
 
 test('the 12 locales are the ones the games already speak', () => {
@@ -217,13 +217,13 @@ test('every packed copy with patches says why it needs one', () => {
 test('1.3.0 syncs each title to the build that shipped', () => {
   const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
   const expected = {
-    kachi: { version: '1.0.4', status: 'playable' },
+    kachi: { version: '1.0.5', status: 'playable' },
     'pento-dogs': { version: '1.0.2', status: 'playable' },
     'pento-cats': { version: '1.0.2', status: 'playable' },
     'pento-birds': { version: '1.1.0', status: 'playable' },
     'pento-vehicles': { version: '1.0.2', status: 'playable' },
     'english-puzzle': { version: '1.0.1', status: 'playable' },
-    iai: { version: '1.0.3', status: 'playable' },
+    iai: { version: '1.0.4', status: 'playable' },
     pazspin: { version: '0.3.0', status: 'playable' },
     puzdebi: { version: '1.0', status: 'playable' }
   };
@@ -276,10 +276,10 @@ test('PENTO DINOS joins the box quietly, playable but never announced', () => {
 test('the renewed titles carry the versions now shipping', () => {
   const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
   assert.equal(byId['pento-birds'].version, '1.1.0');
-  assert.equal(byId.kachi.version, '1.0.4');
+  assert.equal(byId.kachi.version, '1.0.5');
   assert.equal(byId['pento-vehicles'].version, '1.0.2');
-  // 1.6.0 renews Kachi (1.0.4), PAZSPIN!! (0.3.0), MONBLO!! (1.0.1) and
-  // SHOOTOUT 4 (1.0.3); the 1.4.0 / 1.3.0 renewals keep their note as history.
+  // 1.6.2 renews Kachi (1.0.5), IAI!! (1.0.4), ICE WOLF (1.3.2) and
+  // TILTOTIL!! (1.0.1); the 1.6.0 and older renewals keep their note as history.
   assert.equal(byId['pento-atlas'].renewal.boxVersion, '1.4.0', 'PENTO ATLAS keeps its 1.4.0 note');
   assert.equal(byId['pento-atlas'].renewal.version, byId['pento-atlas'].version);
   for (const id of ['pento-birds', 'pento-vehicles']) {
@@ -288,12 +288,16 @@ test('the renewed titles carry the versions now shipping', () => {
     assert.equal(byId[id].renewal.boxVersion, '1.3.0', `${id} belongs to the previous box build`);
   }
   const renewed = catalog.games.filter((game) => game.renewal).map((game) => game.id).sort();
-  assert.deepEqual(renewed, ['kachi', 'monblo', 'pazspin', 'pento-atlas', 'pento-birds', 'pento-vehicles', 'shootout']);
+  assert.deepEqual(renewed, ['iai', 'ice-wolf', 'kachi', 'monblo', 'pazspin', 'pento-atlas', 'pento-birds', 'pento-vehicles', 'shootout', 'tiltotil']);
   const renewedNow = catalog.games.filter((game) => game.renewal && game.renewal.boxVersion === catalog.app.versionName).map((game) => game.id).sort();
-  assert.deepEqual(renewedNow, ['kachi', 'monblo', 'pazspin', 'shootout'], '1.6.0 renews these four titles');
+  assert.deepEqual(renewedNow, ['iai', 'ice-wolf', 'kachi', 'tiltotil'], '1.6.2 renews these four titles');
   for (const id of renewedNow) {
     assert.equal(byId[id].renewal.version, byId[id].version, `${id} renewal names the version that ships`);
-    assert.equal(byId[id].renewal.date, '2026-12-22');
+    assert.equal(byId[id].renewal.date, '2026-12-28');
+  }
+  // The 1.6.0 renewals are history now: their badge is off, the notes stay.
+  for (const id of ['monblo', 'pazspin', 'shootout']) {
+    assert.equal(byId[id].renewal.boxVersion, '1.6.0');
   }
 });
 
@@ -363,15 +367,15 @@ test('MONBLO!! and STRESS BLAST!! arrive free, and SHOOTOUT 4 brings its PRO', a
   assert.deepEqual(ordered, ['tiltotil', 'ice-wolf'], '1.6.0 brings TILTOTIL!! as the newest title');
 });
 
-test('ICE WOLF 1.3.1 arrives: 2D classic free, 3D adventure PRO, both pages bridged', async () => {
+test('ICE WOLF 1.3.2 ships: 2D classic free, 3D adventure PRO, both pages bridged', async () => {
   const wolf = catalog.games.find((game) => game.id === 'ice-wolf');
-  assert.equal(wolf.version, '1.3.1');
+  assert.equal(wolf.version, '1.3.2');
   assert.equal(wolf.status, 'playable');
   assert.equal(wolf.tier, 'box', '3D is the title\'s PRO, opened by the pass / ticket / new-title window');
   assert.equal(wolf.orientation, 'landscape');
   assert.equal(wolf.online, true, 'online rooms are the title\'s own network feature');
   assert.equal(wolf.addedAt, '2026-12-19T00:00:00+09:00');
-  assert.equal(catalog.app.versionName, '1.6.0');
+  assert.equal(catalog.app.versionName, '1.6.2');
   assert.match(wolf.source.localPath, /icewolf-131-www\/x/);
   assert.equal(wolf.source.repo, 'signlinkjp/ice-wolf-game');
   assert.equal(wolf.source.commit, '4568bc1', 'fix/v131-mode-btn-and-2d-ja, Build 47');
@@ -462,8 +466,8 @@ test('ICE WOLF 1.3.1 arrives: 2D classic free, 3D adventure PRO, both pages brid
     assert.ok(packedTwoCode.includes(`'${label}'`), `the 2D Japanese label ${label} is packed`);
   }
   const wolfInfo = JSON.parse(await readFile(join(ROOT, 'www/games/ice-wolf/build-info.json'), 'utf8'));
-  assert.equal(wolfInfo.version, '1.3.1', 'the packed ICE WOLF is the 1.3.1 assembly');
-  assert.equal(wolfInfo.files, 242, 'the 1.3.1 assembly keeps its 242 files before the bridge and patches');
+  assert.equal(wolfInfo.version, '1.3.2', 'the packed ICE WOLF is the 1.3.1 assembly with the 1.3.2 fixes and labels');
+  assert.equal(wolfInfo.files, 242, 'the assembly keeps its 242 files before the bridge and patches');
 
   // The whole title stays well under the per-game cap (lightweight rule).
   const manifestRow = manifest.games['ice-wolf'];
@@ -473,14 +477,14 @@ test('ICE WOLF 1.3.1 arrives: 2D classic free, 3D adventure PRO, both pages brid
 
 test('1.6.0 brings TILTOTIL!! and syncs four titles to their chosen builds', async () => {
   const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
-  assert.equal(catalog.app.versionName, '1.6.0');
+  assert.equal(catalog.app.versionName, '1.6.2');
 
   // TILTOTIL!! — Godot 4.8 Web export (single-threaded) of v10 main d8b924d:
   // all 10 single-player stages free, PRO = Room Mode (QR 2-player versus).
   const tilt = byId.tiltotil;
   assert.ok(tilt, 'TILTOTIL!! is in the catalog');
   assert.equal(tilt.title, 'TILTOTIL!!');
-  assert.equal(tilt.version, '1.0.0');
+  assert.equal(tilt.version, '1.0.1');
   assert.equal(tilt.tier, 'box', 'free stages, PRO Room Mode through the box pass / ticket');
   assert.equal(tilt.status, 'playable');
   assert.equal(tilt.orientation, 'auto', 'portrait and landscape mini-games in one title');
@@ -554,19 +558,53 @@ test('1.6.0 brings TILTOTIL!! and syncs four titles to their chosen builds', asy
   const shootConfig = await readFile(join(ROOT, 'www/games/shootout/src/config.js'), 'utf8');
   assert.match(shootConfig, /1\.0\.3/);
 
-  // Kachi Kachi Catch follows the 1.0.4 that is on the App Store now.
+  // Kachi Kachi Catch follows the 1.0.5 that is on the App Store now.
   const kachi = byId.kachi;
-  assert.equal(kachi.version, '1.0.4');
-  assert.equal(kachi.renewal.boxVersion, '1.6.0');
-  assert.equal(kachi.renewal.version, '1.0.4');
+  assert.equal(kachi.version, '1.0.5');
+  assert.equal(kachi.renewal.boxVersion, '1.6.2');
+  assert.equal(kachi.renewal.version, '1.0.5');
   const kachiHtml = await readFile(join(ROOT, 'www/games/kachi/index.html'), 'utf8');
-  assert.match(kachiHtml, /Kachi Kachi Catch 1\.0\.4 \(13\)/);
+  assert.match(kachiHtml, /Kachi Kachi Catch 1\.0\.5 \(14\)/);
 
-  // IAI!! carries the hybrid 2D/3D PRO build (1.0.3, Build 22) and ICE WOLF
-  // follows its 1.3.1 (Build 47) release.
-  assert.equal(byId.iai.version, '1.0.3');
-  assert.equal(byId.iai.source.commit, 'e4f572e');
+  // IAI!! carries the hybrid 2D/3D PRO build (1.0.4, Build 23) and ICE WOLF
+  // follows its 1.3.2 (Build 49) release.
+  assert.equal(byId.iai.version, '1.0.4');
+  assert.equal(byId.iai.source.commit, '9d07efe');
   assert.match(byId.iai.source.localPath, /iai-game-hybrid\/www/);
-  assert.equal(byId['ice-wolf'].version, '1.3.1');
+  assert.equal(byId['ice-wolf'].version, '1.3.2');
   assert.equal(byId['ice-wolf'].source.commit, '4568bc1');
+  // The 1.6.2 labels inside the packed ICE WOLF and TILTOTIL!! copies.
+  const wolfLauncher = await readFile(join(ROOT, 'www/games/ice-wolf/launcher.js'), 'utf8');
+  assert.match(wolfLauncher, /export const VERSION = '1\.3\.2';/);
+  assert.match(wolfLauncher, /export const BUILD = 49;/);
+  const wolfConfig = await readFile(join(ROOT, 'www/games/ice-wolf/3d/src/config.js'), 'utf8');
+  assert.match(wolfConfig, /version: '1\.3\.2',/);
+  assert.match(wolfConfig, /build: 49,/);
+  const tiltConfigFile = await readFile(join(ROOT, 'www/games/tiltotil/tgb-game.js'), 'utf8');
+  assert.match(tiltConfigFile, /"version": "1\.0\.1"/);
+});
+
+test('1.6.2 keeps the shipped fixes inside the packed copies (no regressions)', async () => {
+  // ICE WOLF 1.3.2: the 2D wall-behind fade for your own character, the 3D
+  // inner-wall/tank occlusion fade and footsteps, and the 3D manta left
+  // opaque on purpose (the aquarium gimmick, not an occluder).
+  const wolfTwo = await readFile(join(ROOT, 'www/games/ice-wolf/2d/code1.js'), 'utf8');
+  assert.ok(wolfTwo.includes('/* ==== v1.3.2 2D wall fade'), 'the 2D wall fade block is packed');
+  assert.ok(wolfTwo.includes('/* ==== end v1.3.2 2D wall fade ==== */'), 'the 2D wall fade block closes');
+  const wolfStage = await readFile(join(ROOT, 'www/games/ice-wolf/3d/src/render/stage3d.js'), 'utf8');
+  assert.ok(!wolfStage.includes('mantaSolid'), 'the 3D manta stays opaque (no occluder fade)');
+  assert.match(wolfStage, /const occluders = \[\];/, 'the 3D occlusion fade stays in the stage');
+  const wolfAudio = await readFile(join(ROOT, 'www/games/ice-wolf/3d/src/audio.js'), 'utf8');
+  assert.match(wolfAudio, /footstep\(gain = 0\.08, pitch = 1, weight = 0\)/, 'the running footsteps stay in the audio module');
+  // IAI!! 1.0.4: the decisive banner clears the brush lettering (IA-2) and the
+  // box PRO answer stays patched in.
+  const iaiHtml = await readFile(join(ROOT, 'www/games/iai/index.html'), 'utf8');
+  assert.ok(iaiHtml.includes('html[lang="ja"] #arena:has(.signal-banner[data-brush="ippon"]) .shobu-banner'), 'IA-2 banner position is packed');
+  assert.ok(iaiHtml.includes("let proEntitled = SAFARI_TRIAL || !!(window.TGamesBox && window.TGamesBox.access === 'pro')"), 'the box PRO answer stays patched');
+  // Kachi Kachi Catch 1.0.5: the daily result screen hands the stage object to
+  // openStage again (KC-1), so replay and hint respond.
+  const kachiMain = await readFile(join(ROOT, 'www/games/kachi/src/main.js'), 'utf8');
+  assert.ok(kachiMain.includes('KC-1: デイリーは stage.id'), 'KC-1 fix is packed');
+  assert.ok(kachiMain.includes('openStage(stage, { mode: s.mode, dailyKey: s.dailyKey })'), 'replay passes the stage object');
+  assert.match(kachiMain, /const BUILD = 14;/);
 });

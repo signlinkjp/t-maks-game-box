@@ -205,9 +205,9 @@ function renderAll() {
 
 function renderHome() {
   const panel = $('panel-home');
-  // "収録" counts what the box advertises; announced titles are a separate row
-  // and a quiet arrival (PENTO DINOS) plays without changing the number.
-  const total = playableGames().filter((game) => !game.quiet).length;
+  // "収録" counts every title the box ships, quiet arrivals included; announced
+  // titles still to come are a separate row and are not counted here.
+  const total = playableGames().length;
   const summary = state.summary;
   const pick = dailyPick();
   const last = state.records.lastGame ? gameById(state.records.lastGame) : null;
@@ -344,6 +344,7 @@ function ticketCard() {
  */
 
 const NEWS = [
+  { id: 'dec28', date: '2026.12.28' },
   { id: 'dec22', date: '2026.12.22' },
   { id: 'dec19', date: '2026.12.19' },
   { id: 'dec15', date: '2026.12.15' },
@@ -507,7 +508,7 @@ function renderGames() {
       ${filters.map(([id, label]) => `<button class="chip" type="button" data-filter="${id}" aria-pressed="${state.filter === id}">${esc(label)}</button>`).join('')}
     </div>
     <div class="sortbar">
-      <span class="section-head__note">${esc(t('games.count', { n: state.catalog.games.length }))}</span>
+      <span class="section-head__note">${esc(t('games.count', { n: playableGames().length }))}</span>
       <select class="select" id="sort-select" aria-label="Sort">
         ${sorts.map(([id, label]) => `<option value="${id}" ${state.sort === id ? 'selected' : ''}>${esc(label)}</option>`).join('')}
       </select>

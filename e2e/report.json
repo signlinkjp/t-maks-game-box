@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-23T20:22:09.034Z",
-  "base": "http://127.0.0.1:41331",
-  "total": 386,
-  "passed": 386,
+  "at": "2026-12-28T11:06:17.344Z",
+  "base": "http://127.0.0.1:42623",
+  "total": 387,
+  "passed": 387,
   "failed": 0,
   "results": [
     {
@@ -221,14 +221,14 @@
       }
     },
     {
-      "name": "the home headline keeps the advertised twenty-one",
+      "name": "the home headline keeps the shipped twenty-two",
       "ok": true,
-      "detail": "箱をひらけば、21本。"
+      "detail": "箱をひらけば、22本。"
     },
     {
-      "name": "the home counts twenty-one titles (the quiet arrival is not advertised)",
+      "name": "the home counts all twenty-two shipped titles (quiet arrivals included)",
       "ok": true,
-      "detail": "21"
+      "detail": "22"
     },
     {
       "name": "games grid lists all 23 titles",
@@ -241,13 +241,13 @@
       "detail": 10
     },
     {
-      "name": "the four titles renewed in 1.6.0 wear the 更新 badge",
+      "name": "the four titles renewed in 1.6.2 wear the 更新 badge",
       "ok": true,
       "detail": [
-        "更新 v1.0.3",
         "更新 v1.0.1",
-        "更新 v0.3.0",
-        "更新 v1.0.4"
+        "更新 v1.3.2",
+        "更新 v1.0.4",
+        "更新 v1.0.5"
       ]
     },
     {
@@ -299,9 +299,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1798057072375,
-        "expiresAt": 1798316272375,
-        "leftMs": 259199978
+        "usedAt": 1798455764099,
+        "expiresAt": 1798714964099,
+        "leftMs": 259199990
       }
     },
     {
@@ -324,7 +324,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -345,7 +345,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -361,12 +361,16 @@
           ],
           "announceRank": null,
           "quiet": false,
-          "renewal": null,
+          "renewal": {
+            "boxVersion": "1.6.2",
+            "version": "1.3.2",
+            "date": "2026-12-28"
+          },
           "access": {
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -391,7 +395,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -406,12 +410,16 @@
           ],
           "announceRank": null,
           "quiet": false,
-          "renewal": null,
+          "renewal": {
+            "boxVersion": "1.6.2",
+            "version": "1.0.4",
+            "date": "2026-12-28"
+          },
           "access": {
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -431,7 +439,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -451,7 +459,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -475,7 +483,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -496,7 +504,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -516,7 +524,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -537,7 +545,7 @@
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         },
@@ -553,12 +561,16 @@
           ],
           "announceRank": null,
           "quiet": false,
-          "renewal": null,
+          "renewal": {
+            "boxVersion": "1.6.2",
+            "version": "1.0.1",
+            "date": "2026-12-28"
+          },
           "access": {
             "kind": "ticket",
             "canPlay": true,
             "pro": true,
-            "leftMs": 259199978,
+            "leftMs": 259199990,
             "reason": "ticket"
           }
         }
@@ -579,9 +591,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1798057072375,
-        "expiresAt": 1798316272375,
-        "leftMs": 259199055
+        "usedAt": 1798455764099,
+        "expiresAt": 1798714964099,
+        "leftMs": 259199136
       }
     },
     {
@@ -616,7 +628,7 @@
     {
       "name": "the pass sheet says a title can be downloaded on its own, free",
       "ok": true,
-      "detail": "気に入ったアプリは、単体アプリとしても無料でダウンロードできます（PROは単体で買い切り・¥200〜）。いま単体で配信中の21本のうち、完全無料・広告なしが6本あります。"
+      "detail": "気に入ったアプリは、単体アプリとしても無料でダウンロードできます（PROは単体で買い切り・¥200〜）。いま単体で配信中の22本のうち、完全無料・広告なしが6本あります。"
     },
     {
       "name": "founding-member price is promised",
@@ -708,7 +720,7 @@
     {
       "name": "switching to English re-renders the lobby",
       "ok": true,
-      "detail": "Open the box. Twenty-one games."
+      "detail": "Open the box. Twenty-two games."
     },
     {
       "name": "the three promises follow the language",
@@ -813,7 +825,7 @@
     {
       "name": "linezap: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1798057109596}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.Flip10.pro\",\"savedAt\":1798455800656}"
     },
     {
       "name": "linezap: no horizontal overflow",
@@ -852,7 +864,7 @@
     {
       "name": "linezap: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/linezap/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/linezap/index.html?access=pro"
     },
     {
       "name": "linezap: box tab returns to the lobby",
@@ -928,7 +940,7 @@
     {
       "name": "kachi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/kachi/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/kachi/index.html?access=pro"
     },
     {
       "name": "kachi: box tab returns to the lobby",
@@ -965,7 +977,7 @@
     {
       "name": "janken: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1798057116709}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.signlink.JankenPon.pro\",\"savedAt\":1798455807129}"
     },
     {
       "name": "janken: no horizontal overflow",
@@ -1004,7 +1016,7 @@
     {
       "name": "janken: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/janken/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/janken/index.html?access=pro"
     },
     {
       "name": "janken: box tab returns to the lobby",
@@ -1080,7 +1092,7 @@
     {
       "name": "eleven: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/eleven/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/eleven/index.html?access=pro"
     },
     {
       "name": "eleven: box tab returns to the lobby",
@@ -1117,7 +1129,7 @@
     {
       "name": "code-duel: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1798057123426}"
+      "detail": "{\"entitled\":true,\"productId\":\"jp.diamondcodeduel.app.pro\",\"savedAt\":1798455813432}"
     },
     {
       "name": "code-duel: no horizontal overflow",
@@ -1156,7 +1168,7 @@
     {
       "name": "code-duel: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/code-duel/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/code-duel/index.html?access=pro"
     },
     {
       "name": "code-duel: box tab returns to the lobby",
@@ -1232,7 +1244,7 @@
     {
       "name": "ice-wolf: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/ice-wolf/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/ice-wolf/index.html?access=pro"
     },
     {
       "name": "ice-wolf: box tab returns to the lobby",
@@ -1303,7 +1315,7 @@
     {
       "name": "shootout: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/shootout/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/shootout/index.html?access=pro"
     },
     {
       "name": "shootout: box tab returns to the lobby",
@@ -1374,7 +1386,7 @@
     {
       "name": "iai: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/iai/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/iai/index.html?access=pro"
     },
     {
       "name": "iai: box tab returns to the lobby",
@@ -1445,7 +1457,7 @@
     {
       "name": "monblo: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/monblo/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/monblo/index.html?access=pro"
     },
     {
       "name": "monblo: box tab returns to the lobby",
@@ -1516,7 +1528,7 @@
     {
       "name": "stress-blast: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/stress-blast/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/stress-blast/index.html?access=pro"
     },
     {
       "name": "stress-blast: box tab returns to the lobby",
@@ -1587,7 +1599,7 @@
     {
       "name": "pento-atlas: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/pento-atlas/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/pento-atlas/index.html?access=pro"
     },
     {
       "name": "pento-atlas: box tab returns to the lobby",
@@ -1658,7 +1670,7 @@
     {
       "name": "pento-dogs: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/pento-dogs/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/pento-dogs/index.html?access=pro"
     },
     {
       "name": "pento-dogs: box tab returns to the lobby",
@@ -1729,7 +1741,7 @@
     {
       "name": "pento-cats: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/pento-cats/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/pento-cats/index.html?access=pro"
     },
     {
       "name": "pento-cats: box tab returns to the lobby",
@@ -1766,7 +1778,7 @@
     {
       "name": "pento-vehicles: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"ladderfire\"}"
+      "detail": "{\"lang\":\"ja\",\"size\":\"normal\",\"hints\":true,\"sound\":true,\"bgm\":true,\"vibration\":true,\"reduceMotion\":false,\"clears\":{},\"boards\":{},\"favorites\":{},\"quizCorrect\":0,\"quizPlayed\":0,\"last\":null,\"pro\":true,\"lastIntro\":\"dumptruck\"}"
     },
     {
       "name": "pento-vehicles: no horizontal overflow",
@@ -1805,7 +1817,7 @@
     {
       "name": "pento-vehicles: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/pento-vehicles/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/pento-vehicles/index.html?access=pro"
     },
     {
       "name": "pento-vehicles: box tab returns to the lobby",
@@ -1881,7 +1893,7 @@
     {
       "name": "tono: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/tono/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/tono/index.html?access=pro"
     },
     {
       "name": "tono: box tab returns to the lobby",
@@ -1918,7 +1930,7 @@
     {
       "name": "english-puzzle: PRO flag written before the game starts",
       "ok": true,
-      "detail": "{\"owned\":true,\"checked\":1798057173660}"
+      "detail": "{\"owned\":true,\"checked\":1798455856514}"
     },
     {
       "name": "english-puzzle: no horizontal overflow",
@@ -1957,7 +1969,7 @@
     {
       "name": "english-puzzle: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/english-puzzle/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/english-puzzle/index.html?access=pro"
     },
     {
       "name": "english-puzzle: box tab returns to the lobby",
@@ -2033,7 +2045,7 @@
     {
       "name": "five-punch: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/five-punch/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/five-punch/index.html?access=pro"
     },
     {
       "name": "five-punch: box tab returns to the lobby",
@@ -2104,7 +2116,7 @@
     {
       "name": "puzdebi: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/puzdebi/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/puzdebi/index.html?access=pro"
     },
     {
       "name": "puzdebi: box tab returns to the lobby",
@@ -2175,7 +2187,7 @@
     {
       "name": "pazspin: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/pazspin/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/pazspin/index.html?access=pro"
     },
     {
       "name": "pazspin: box tab returns to the lobby",
@@ -2246,7 +2258,7 @@
     {
       "name": "pento-birds: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/pento-birds/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/pento-birds/index.html?access=pro"
     },
     {
       "name": "pento-birds: box tab returns to the lobby",
@@ -2317,7 +2329,7 @@
     {
       "name": "pento-dinos: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/pento-dinos/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/pento-dinos/index.html?access=pro"
     },
     {
       "name": "pento-dinos: box tab returns to the lobby",
@@ -2388,7 +2400,7 @@
     {
       "name": "tiltotil: \"keep playing\" leaves the game open",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/games/tiltotil/index.html?access=pro"
+      "detail": "http://127.0.0.1:42623/games/tiltotil/index.html?access=pro"
     },
     {
       "name": "tiltotil: box tab returns to the lobby",
@@ -2639,7 +2651,7 @@
     {
       "name": "ICE WOLF 2D: the box tab returns to the lobby from a bridge page",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/index.html"
+      "detail": "http://127.0.0.1:42623/index.html"
     },
     {
       "name": "ICE WOLF 3D: the box tab and PRO follow the player into the 3D page",
@@ -2710,7 +2722,7 @@
     {
       "name": "ICE WOLF 3D: the box tab returns to the lobby from the 3D page",
       "ok": true,
-      "detail": "http://127.0.0.1:41331/index.html"
+      "detail": "http://127.0.0.1:42623/index.html"
     },
     {
       "name": "ICE WOLF: no uncaught page error",
@@ -2831,7 +2843,7 @@
         "x": 0,
         "y": -9.215236639630128,
         "z": -3.35407183854467,
-        "rate": 9.444433486594372e-7,
+        "rate": 9.520385586194764e-7,
         "active": true,
         "permission": "prompt",
         "events": 3,
@@ -2870,8 +2882,8 @@
         "healthy": true,
         "ready": true,
         "screen": "play",
-        "x": 0.699657738208771,
-        "y": -0.714470326900482
+        "x": 0.699662387371063,
+        "y": -0.714473605155945
       }
     },
     {
@@ -2978,7 +2990,7 @@
         "seeded": {
           "entitled": false,
           "productId": "jp.signlink.Flip10.pro",
-          "savedAt": 1798057321289
+          "savedAt": 1798455969407
         }
       }
     },
@@ -2988,7 +3000,7 @@
       "detail": {
         "entitled": false,
         "productId": "jp.signlink.Flip10.pro",
-        "savedAt": 1798057321289
+        "savedAt": 1798455969407
       }
     },
     {
@@ -3131,7 +3143,7 @@
         "roomLocked": false,
         "cached": {
           "owned": true,
-          "at": 1798057322531
+          "at": 1798455969878
         }
       }
     },
@@ -3143,7 +3155,7 @@
         "roomLocked": true,
         "cached": {
           "owned": false,
-          "at": 1798057323657
+          "at": 1798455971593
         }
       }
     },
@@ -3167,9 +3179,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1798053724838,
-        "expiresAt": 1798312924838,
-        "leftMs": 255599908
+        "usedAt": 1798452373345,
+        "expiresAt": 1798711573345,
+        "leftMs": 255599935
       }
     },
     {
@@ -3205,22 +3217,27 @@
     {
       "name": "the news sheet lists every announcement",
       "ok": true,
-      "detail": 7
+      "detail": 8
     },
     {
-      "name": "the newest announcement is TILTOTIL!! arriving with the 1.6.0 syncs",
+      "name": "the newest announcement is the 1.6.2 sync of the four games",
       "ok": true,
-      "detail": "🎉 TILTOTIL!! が仲間入り＆ゲームを最新版にアップデート"
+      "detail": "🎉 収録ゲームを最新版に更新しました（カチカチ キャッチ・IAI!!・ICE WOLF・TILTOTIL!!）"
+    },
+    {
+      "name": "the 1.6.2 news spells out the synced builds and the twenty-two shipped titles",
+      "ok": true,
+      "detail": "2026.12.28\n🎉 収録ゲームを最新版に更新しました（カチカチ キャッチ・IAI!!・ICE WOLF・TILTOTIL!!）\n\n・カチカチ キャッチ 1.0.5：今日の1問（デイリー）の結果画面で「もういちど」「ヒントを見る」が反応しないことがある不具合を修正しました。ゲーム説明文も実際の遊びに合わせて更新しました。\n・IAI!! 1.0.4：1台2人対戦で、蒼侍と紅侍を青・赤ではっきり見分けられる配色にしました。決着時の「勝負あり！！」が筆文字「一本！」に重ならないよう位置を直しました。\n・ICE WOLF 1.3.2：試合後に人狼の正体（席・名前・役割）が発表されるようになりました。3Dでは内壁や水槽が透けて見え、2Dクラシックでは壁越しに自分のキャラが見えます。走ると足音が鳴ります。\n・TILTOTIL!! 1.0.1：最新版に同期しました。\n箱の収録は22本。単体で配信中の22本のうち、完全無料・広告なしは6本"
     },
     {
       "name": "the ICE WOLF news names both modes (2D free, 3D PRO)",
       "ok": true,
-      "detail": "2026.12.22\n🎉 TILTOTIL!! が仲間入り＆ゲームを最新版にアップデート\n\n・TILTOTIL!!：スマホがそのままコントローラーになる、傾けて遊ぶ10本のミニゲーム。全10ステージは無料で、T-maksパス（または3日間PROチケット）ならルームモード（QRコードの2人対戦）も遊べます。\n・PAZSPIN!! 0.3.0：消したラインが色の帯になって光り、連鎖がひと目でわかる滑らかなアニメーションに。\n・MONBLO!! 1.0.1：BGMと効果音を明るい音に刷新。コンボで上がる澄んだチャイムに"
+      "detail": "2026.12.28\n🎉 収録ゲームを最新版に更新しました（カチカチ キャッチ・IAI!!・ICE WOLF・TILTOTIL!!）\n\n・カチカチ キャッチ 1.0.5：今日の1問（デイリー）の結果画面で「もういちど」「ヒントを見る」が反応しないことがある不具合を修正しました。ゲーム説明文も実際の遊びに合わせて更新しました。\n・IAI!! 1.0.4：1台2人対戦で、蒼侍と紅侍を青・赤ではっきり見分けられる配色にしました。決着時の「勝負あり！！」が筆文字「一本！」に重ならないよう位置を直しました。\n・ICE WO"
     },
     {
       "name": "the renewal notes name the three titles with their contents",
       "ok": true,
-      "detail": "2026.12.22\n🎉 TILTOTIL!! が仲間入り＆ゲームを最新版にアップデート\n\n・TILTOTIL!!：スマホがそのままコントローラーになる、傾けて遊ぶ10本のミニゲーム。全10ステージは無料で、T-maksパス（または3日間PROチケット）ならルームモード（QRコードの2人対戦）も遊べます。\n・PAZSPIN!! 0.3.0：消したラインが色の帯になって光り、連鎖がひと目でわかる滑"
+      "detail": "2026.12.28\n🎉 収録ゲームを最新版に更新しました（カチカチ キャッチ・IAI!!・ICE WOLF・TILTOTIL!!）\n\n・カチカチ キャッチ 1.0.5：今日の1問（デイリー）の結果画面で「もういちど」「ヒントを見る」が反応しないことがある不具合を修正しました。ゲーム説明文も実際の遊びに合わせて更新しました。\n・IAI!! 1.0.4：1台2人対戦で、蒼侍と紅侍を青・赤ではっきり"
     },
     {
       "name": "PENTO DINOS has no announcement of its own (it is only named in the free list)",
@@ -3230,7 +3247,7 @@
     {
       "name": "the three arrivals of this build are announced",
       "ok": true,
-      "detail": "2026.12.22\n🎉 TILTOTIL!! が仲間入り＆ゲームを最新版にアップデート\n\n・TILTOTIL!!：スマホがそのままコントローラーになる、傾けて遊ぶ10本のミニゲーム。全10ステージは無料で、T-maksパス（または3日間PROチケット）ならルームモード（QRコードの2人対戦）も遊べます。\n・PAZSPIN!! 0.3.0：消したラインが色の帯になって光り、連鎖がひと目でわかる滑らかなアニメーションに。\n・MONBLO!! 1.0.1：BGMと効果音を明るい"
+      "detail": "2026.12.28\n🎉 収録ゲームを最新版に更新しました（カチカチ キャッチ・IAI!!・ICE WOLF・TILTOTIL!!）\n\n・カチカチ キャッチ 1.0.5：今日の1問（デイリー）の結果画面で「もういちど」「ヒントを見る」が反応しないことがある不具合を修正しました。ゲーム説明文も実際の遊びに合わせて更新しました。\n・IAI!! 1.0.4：1台2人対戦で、蒼侍と紅侍を青・赤ではっきり見分けられる配色にしました。決着時の「勝負あり！！」が筆文字「一本！」に重ならな"
     },
     {
       "name": "the 1.6.0 news names the six completely free games",
@@ -3240,17 +3257,17 @@
     {
       "name": "the 1.6.0 news spells out the synced builds",
       "ok": true,
-      "detail": "2026.12.22\n🎉 TILTOTIL!! が仲間入り＆ゲームを最新版にアップデート\n\n・TILTOTIL!!：スマホがそのままコントローラーになる、傾けて遊ぶ10本のミニゲーム。全10ステージは無料で、T-maksパス（または3日間PROチケット）ならルームモード（QRコードの2人対戦）も遊べます。\n・PAZSPIN!! 0.3.0：消したラインが色の帯になって光り、連鎖がひと目でわかる滑らかなアニメーションに。\n・MONBLO!! 1.0.1：BGMと効果音を明るい音に刷新。コンボで上がる澄んだチャイムになりました。\n・SHOOTOUT 4 1.0.3：ゴールの声をON/OFFでき、最初のゴールで音が消える問題も直りました。\n・Kachi Kachi Catch 1.0.4：最新の配信版に同期しました。\n箱はこれで21本に。単体で配信中の21本のうち、完全無料・広告なしは6本（P"
+      "detail": "2026.12.28\n🎉 収録ゲームを最新版に更新しました（カチカチ キャッチ・IAI!!・ICE WOLF・TILTOTIL!!）\n\n・カチカチ キャッチ 1.0.5：今日の1問（デイリー）の結果画面で「もういちど」「ヒントを見る」が反応しないことがある不具合を修正しました。ゲーム説明文も実際の遊びに合わせて更新しました。\n・IAI!! 1.0.4：1台2人対戦で、蒼侍と紅侍を青・赤ではっきり見分けられる配色にしました。決着時の「勝負あり！！」が筆文字「一本！」に重ならないよう位置を直しました。\n・ICE WOLF 1.3.2：試合後に人狼の正体（席・名前・役割）が発表されるようになりました。3Dでは内壁や水槽が透けて見え、2Dクラシックでは壁越しに自分のキャラが見えます。走ると足音が鳴ります。\n・TILTOTIL!! 1.0.1：最新版に同期しました。\n箱の収録は22本。単体で配信中"
     },
     {
       "name": "the owner's two lines are in the news",
       "ok": true,
-      "detail": "2026.12.22\n🎉 TILTOTIL!! が仲間入り＆ゲームを最新版にアップデート\n\n・TILTOTIL!!：スマホがそのままコントローラーになる、傾けて遊ぶ10本のミニゲーム。全10ステージは無料で、T-maksパス（または3日間PROチケット）ならルームモード（QRコードの2人対戦）も遊べます。\n・PAZSPIN!! 0.3.0：消したラインが色の帯になって光り、連鎖がひと目でわかる滑らかなアニメーションに。\n・MONBLO!! 1.0.1：BGMと効果音を明るい"
+      "detail": "2026.12.28\n🎉 収録ゲームを最新版に更新しました（カチカチ キャッチ・IAI!!・ICE WOLF・TILTOTIL!!）\n\n・カチカチ キャッチ 1.0.5：今日の1問（デイリー）の結果画面で「もういちど」「ヒントを見る」が反応しないことがある不具合を修正しました。ゲーム説明文も実際の遊びに合わせて更新しました。\n・IAI!! 1.0.4：1台2人対戦で、蒼侍と紅侍を青・赤ではっきり見分けられる配色にしました。決着時の「勝負あり！！」が筆文字「一本！」に重ならな"
     },
     {
       "name": "Kachi 1.0.3 and its 16 languages are announced",
       "ok": true,
-      "detail": "2026.12.22\n🎉 TILTOTIL!! が仲間入り＆ゲームを最新版にアップデート\n\n・TILTOTIL!!：スマホがそのままコントローラーになる、傾けて遊ぶ10本のミニゲーム。全10ステージは無料で、T-maksパス（または3日間PROチケット）ならルームモード（QRコードの2人対戦）も遊べます。\n・PAZSPIN!! 0.3.0：消したラインが色の帯になって光り、連鎖がひと目でわかる滑らかなアニメーションに。\n・MONBLO!! 1.0.1：BGMと効果音を明るい音に刷新。コンボで上がる澄んだチャイムになりました。\n・SHOOTOUT 4 1.0.3：ゴールの声をON/OFFでき、最初のゴールで音が消える問題も直りました。\n・Kachi Kachi Catch 1.0.4：最新の配信版に同期しました。\n箱はこれで21本に。単体で配信中の21本のうち、完全無料・広告なしは6本（P"
+      "detail": "2026.12.28\n🎉 収録ゲームを最新版に更新しました（カチカチ キャッチ・IAI!!・ICE WOLF・TILTOTIL!!）\n\n・カチカチ キャッチ 1.0.5：今日の1問（デイリー）の結果画面で「もういちど」「ヒントを見る」が反応しないことがある不具合を修正しました。ゲーム説明文も実際の遊びに合わせて更新しました。\n・IAI!! 1.0.4：1台2人対戦で、蒼侍と紅侍を青・赤ではっきり見分けられる配色にしました。決着時の「勝負あり！！」が筆文字「一本！」に重ならないよう位置を直しました。\n・ICE WOLF 1.3.2：試合後に人狼の正体（席・名前・役割）が発表されるようになりました。3Dでは内壁や水槽が透けて見え、2Dクラシックでは壁越しに自分のキャラが見えます。走ると足音が鳴ります。\n・TILTOTIL!! 1.0.1：最新版に同期しました。\n箱の収録は22本。単体で配信中"
     },
     {
       "name": "the IAI!! update is announced",
@@ -3265,7 +3282,7 @@
     {
       "name": "the request box opens a mail draft to the unified address",
       "ok": true,
-      "detail": "mailto:t.maks.ts@gmail.com?subject=T-maks%20Game%20Box%20%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88&body=%E3%80%8C%E3%81%93%E3%82%93%E3%81%AA%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%92%E9%81%8A%E3%82%93%E3%81%A7%E3%81%BF%E3%81%9F%E3%81%84%E3%80%8D%E3%80%8C%E3%81%93%E3%81%93%E3%82%92%E3%81%93%E3%81%86%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%80%8D%E3%81%A8%E3%81%84%E3%81%A3%E3%81%9F%E3%81%8A%E5%A3%B0%E3%80%81%E3%81%9C%E3%81%B2%E8%81%9E%E3%81%8B%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%81%E3%81%BF%E3%81%AA%E3%81%95%E3%82%93%E3%81%AE%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A2%E3%81%8C%E6%AC%A1%E3%81%AE%E6%96%B0%E4%BD%9C%E3%82%84%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88%E3%81%AE%E5%8E%9F%E5%8B%95%E5%8A%9B%E3%81%AB%E3%81%AA%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%0A%0A%E2%80%94%20T-maks%20Game%20Box%201.6.0"
+      "detail": "mailto:t.maks.ts@gmail.com?subject=T-maks%20Game%20Box%20%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88&body=%E3%80%8C%E3%81%93%E3%82%93%E3%81%AA%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%92%E9%81%8A%E3%82%93%E3%81%A7%E3%81%BF%E3%81%9F%E3%81%84%E3%80%8D%E3%80%8C%E3%81%93%E3%81%93%E3%82%92%E3%81%93%E3%81%86%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%80%8D%E3%81%A8%E3%81%84%E3%81%A3%E3%81%9F%E3%81%8A%E5%A3%B0%E3%80%81%E3%81%9C%E3%81%B2%E8%81%9E%E3%81%8B%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%81%E3%81%BF%E3%81%AA%E3%81%95%E3%82%93%E3%81%AE%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A2%E3%81%8C%E6%AC%A1%E3%81%AE%E6%96%B0%E4%BD%9C%E3%82%84%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88%E3%81%AE%E5%8E%9F%E5%8B%95%E5%8A%9B%E3%81%AB%E3%81%AA%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%0A%0A%E2%80%94%20T-maks%20Game%20Box%201.6.2"
     },
     {
       "name": "the reward ticket shows as unused",
@@ -3276,11 +3293,11 @@
       "name": "before the reward tiltotil rides its new-title window",
       "ok": true,
       "detail": {
-        "kind": "newpro",
+        "kind": "basic",
         "canPlay": true,
-        "pro": true,
-        "leftMs": 67074555,
-        "reason": "new"
+        "pro": false,
+        "leftMs": 0,
+        "reason": "basic"
       }
     },
     {
@@ -3293,9 +3310,9 @@
       "ok": true,
       "detail": {
         "status": "active",
-        "usedAt": 1798057328447,
-        "expiresAt": 1798316528447,
-        "leftMs": 259199580
+        "usedAt": 1798455976840,
+        "expiresAt": 1798715176840,
+        "leftMs": 259199590
       }
     },
     {

@@ -2,7 +2,7 @@
 window.__TGB_GAME__ = {
   "id": "tiltotil",
   "title": "TILTOTIL!!",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "orientation": "auto",
   "tier": "box",
   "online": true,

@@ -36,6 +36,13 @@ lobby, the games themselves, one monthly pass, and a thin native shell
   18. The box now advertises **21 games** (23 catalog entries incl. the quiet
   PENTO DINOS and coming-soon DOROKEI) and the unlock note corrects the
   completely free standalone count to six (adding MONBLO!! and STRESS BLAST!!)
+- 1.6.2 syncs every shipped title to the build now on the App Store: **Kachi
+  Kachi Catch 1.0.5** (Build 14), **IAI!! 1.0.4** (Build 23), **ICE WOLF 1.3.2**
+  (Build 49) and **TILTOTIL!! 1.0.1** (Build 20, the same app content as 1.0.0).
+  The counts now say what the box actually ships — **22 games** (23 catalog
+  entries incl. the coming-soon DOROKEI) — in the hero, the games tab, the
+  unlock note, the 2026.12.28 news item and the store copy; the quiet PENTO
+  DINOS still gets no NEW badge, home "new" row, daily pick or news item of its own
 - 1.3.0 brings **IAI!!** into the box: the 2D room-battle build submitted as
   IAI!! 1.0 (`signlinkjp/iai-game` `2e7d9fc`, iOS Build 18), packed from a clean
   snapshot of that commit. It keeps PRO only in its native StoreKit plugin, so

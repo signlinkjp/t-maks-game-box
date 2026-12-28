@@ -2,7 +2,7 @@
 window.__TGB_GAME__ = {
   "id": "iai",
   "title": "IAI!!",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "orientation": "portrait",
   "tier": "box",
   "online": true,

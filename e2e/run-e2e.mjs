@@ -75,8 +75,7 @@ const publicCatalog = await page.evaluate(() => fetch('catalog.json', { cache: '
 const windowFields = publicCatalog.games.map((game) => [game.id, game.freeDays, game.addedAt]);
 check('the lobby catalog carries the 7-day (one week) new-free window', publicCatalog.games.every((game) => game.freeDays === 7 && Object.prototype.hasOwnProperty.call(game, 'addedAt')), windowFields);
 check('the always-free titles are playable', freeGames.length === 10 && ['linezap', 'kachi', 'eleven', 'pento-atlas', 'pento-birds', 'pento-dinos', 'pazspin', 'puzdebi', 'monblo', 'stress-blast'].every((id) => freeGames.includes(id)), freeGames);
-check('twenty-two titles ship in 1.6.0', playableGames.length === 22, playableGames);
-check('JANKeN and CODE DUEL are playable in 1.1.0', ['janken', 'code-duel'].every((id) => lobbyState.games.find((g) => g.id === id).status === 'playable'));
+check('twenty-two titles ship in 1.6.0', playableGames.length === 22, playableGames);check('JANKeN and CODE DUEL are playable in 1.1.0', ['janken', 'code-duel'].every((id) => lobbyState.games.find((g) => g.id === id).status === 'playable'));
 check('free titles carry no time limit', lobbyState.games.filter((g) => g.tier === 'free').every((g) => g.access.kind === 'free' && g.access.canPlay));
 check('lobby language is Japanese', lobbyState.locale === 'ja', lobbyState.locale);
 const signinNames = await page.locator('.mini-card--soon .mini-card__title').allInnerTexts();
@@ -90,9 +89,9 @@ check('tapping a coming-soon card says it is coming', /順次追加予定/.test(
 const portrait = await overflow(page);
 check('lobby has no horizontal overflow (portrait)', portrait.overflow <= 1, portrait);
 const heroTitle = await page.locator('.hero__title').innerText();
-check('the home headline keeps the advertised twenty-one', /21本/.test(heroTitle), heroTitle);
+check('the home headline keeps the shipped twenty-two', /22本/.test(heroTitle), heroTitle);
 const homeCount = await page.locator('.stats .stat__value').first().innerText();
-check('the home counts twenty-one titles (the quiet arrival is not advertised)', homeCount === '21', homeCount);
+check('the home counts all twenty-two shipped titles (quiet arrivals included)', homeCount === '22', homeCount);
 await shot(page, 'lobby-home');
 
 await page.click('[data-tab="games"]');
@@ -102,7 +101,7 @@ check('games grid lists all 23 titles', cards === 23, cards);
 const freeBadges = await page.locator('.badge--free').count();
 check('ten free badges are shown', freeBadges === 10, freeBadges);
 const updateBadges = await page.locator('#games-grid .badge--update').allInnerTexts();
-check('the four titles renewed in 1.6.0 wear the 更新 badge', updateBadges.length === 4 && updateBadges.every((text) => /更新 v(1\.0\.4|0\.3\.0|1\.0\.1|1\.0\.3)/.test(text)), updateBadges);
+check('the four titles renewed in 1.6.2 wear the 更新 badge', updateBadges.length === 4 && updateBadges.every((text) => /更新 v(1\.0\.5|1\.0\.4|1\.3\.2|1\.0\.1)/.test(text)), updateBadges);
 const dinosCard = page.locator('.game-card', { hasText: 'PENTO DINOS' });
 check('PENTO DINOS is in the grid without a NEW badge',
   (await dinosCard.count()) === 1 && (await dinosCard.locator('.badge--new').count()) === 0);
@@ -1082,10 +1081,12 @@ for (const id of playableGames) {
   await page.click('#open-news');
   await page.waitForSelector('#sheet-news:not([hidden])');
   const allNews = await page.locator('#news-list .news-item').count();
-  check('the news sheet lists every announcement', allNews === 7, allNews);
+  check('the news sheet lists every announcement', allNews === 8, allNews);
   const newestTitle = await page.locator('#news-list .news-item__title').first().innerText();
-  check('the newest announcement is TILTOTIL!! arriving with the 1.6.0 syncs', /TILTOTIL/.test(newestTitle), newestTitle);
+  check('the newest announcement is the 1.6.2 sync of the four games', /最新版に更新/.test(newestTitle) && /カチカチ/.test(newestTitle), newestTitle);
   const newsText = await page.locator('#news-list').innerText();
+  check('the 1.6.2 news spells out the synced builds and the twenty-two shipped titles',
+    /カチカチ キャッチ 1\.0\.5/.test(newsText) && /IAI!! 1\.0\.4/.test(newsText) && /ICE WOLF 1\.3\.2/.test(newsText) && /TILTOTIL!! 1\.0\.1/.test(newsText) && /箱の収録は22本/.test(newsText), newsText.slice(0, 420));
   check('the ICE WOLF news names both modes (2D free, 3D PRO)', /2D クラシック（無料）/.test(newsText) && /3D アドベンチャー（PRO）/.test(newsText), newsText.slice(0, 260));
   check('the renewal notes name the three titles with their contents',
     /PENTO BIRDS 1\.1\.0/.test(newsText) && /Kachi Kachi Catch 1\.0\.2/.test(newsText) && /PENTO VEHICLES 1\.0\.2/.test(newsText), newsText.slice(0, 200));

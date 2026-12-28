@@ -2,7 +2,7 @@
 window.__TGB_GAME__ = {
   "id": "ice-wolf",
   "title": "ICE WOLF",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "orientation": "landscape",
   "tier": "box",
   "online": true,
