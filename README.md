@@ -44,6 +44,13 @@ native shell (orientation, back gesture, sound, vibration, billing) behind them.
   18. The box now advertises **21 games** (23 catalog entries incl. the quiet
   PENTO DINOS and coming-soon DOROKEI) and the unlock note corrects the
   completely free standalone count to six (adding MONBLO!! and STRESS BLAST!!)
+- 1.7.0 is the iOS buyout release: the T-maks Pass moves from the monthly
+  subscription to one non-consumable purchase (`jp.signlink.tgamesbox.lifetime`,
+  ¥300 through 2027-02-28 → ¥500 from 2027-03-01, shown by the store's
+  `displayPrice`). No game is re-synced in 1.7.0, so the four 1.6.2 renewals
+  keep their notes as history without the `更新 v…` badge; the 3-day PRO ticket
+  and every game's free normal version are unchanged. Android keeps its monthly
+  pass until the Play switch-over.
 - 1.6.2 syncs every shipped title to the build now on the App Store: **Kachi
   Kachi Catch 1.0.5** (Build 14), **IAI!! 1.0.4** (Build 23), **ICE WOLF 1.3.2**
   (Build 49) and **TILTOTIL!! 1.0.1** (Build 20, the same app content as 1.0.0).
