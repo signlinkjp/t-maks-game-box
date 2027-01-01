@@ -12,6 +12,13 @@ const manifest = JSON.parse(await readFile(join(ROOT, 'www/build-manifest.json')
 test('app identity is the settled one', () => {
   assert.equal(catalog.app.id, 'jp.signlink.tgamesbox');
   assert.equal(catalog.app.name, 'T-maks Game Box');
+  // The iOS one-time pass (2027-01-02): non-consumable, ¥300 until 2027-02-28
+  // and ¥500 from 2027-03-01 through the App Store price schedule.
+  assert.equal(catalog.app.unlockProductId, 'jp.signlink.tgamesbox.lifetime');
+  assert.equal(catalog.app.price.unlockJpy, 300);
+  assert.equal(catalog.app.price.unlockRegularJpy, 500);
+  assert.equal(Date.parse(catalog.app.price.unlockRegularFrom), Date.parse('2027-03-01T00:00:00+09:00'));
+  // The Android Play pass stays in the catalog until Play switches over.
   assert.equal(catalog.app.passProductId, 'jp.signlink.tgamesbox.pass');
   assert.equal(catalog.app.basePlanId, 'monthly');
   assert.equal(catalog.app.introOfferId, 'intro-100');

@@ -1,32 +1,49 @@
 # iOS — StoreKit 2 setup and the pass
 
-The iOS app sells exactly one thing: the T-maks Pass. This note is what has to
-exist in App Store Connect, what the code expects, and how to check it.
+The iOS app sells exactly one thing: the T-maks Pass, as a **one-time
+(non-consumable) purchase** — 本体無料（お試し可）＋買い切り. This note is what
+has to exist in App Store Connect, what the code expects, and how to check it.
+
+Since 2027-01-02 (トモアキさん: 「ゲームボックスは買い切り500円、2月までは300円に
+してください。お試しチケット機能はそのまま。」):
+
+| Period (Japan) | Base price |
+| --- | --- |
+| 2027-01-01 – 2027-02-28 | ¥300 (launch price) |
+| 2027-03-01 – | ¥500 (regular price) |
+
+The change is an App Store price schedule, not an app update: StoreKit reports
+the price of the day as `displayPrice`, and the paywall shows that value.
 
 ## 1. App Store Connect
 
 | Setting | Value |
 | --- | --- |
 | Bundle ID | `jp.signlink.tgamesbox` |
-| Product ID | `jp.signlink.tgamesbox.pass` |
-| Type | Auto-Renewable Subscription |
-| Subscription group | `T-maks Pass` (one group, one product) |
-| Duration | 1 month |
-| Price | ¥300 (App Store price point closest to ¥300) |
-| Introductory offer | First month ¥100, 1 month, once per subscriber |
-| Win-back offers | Optional, iOS 18+; configure in App Store Connect, the app reads them |
-| Promotional offers | Optional; need a server signature (see §4) |
+| Product ID | `jp.signlink.tgamesbox.lifetime` |
+| ASC IAP id | `6855142057` |
+| Type | Non-Consumable (非消耗型) |
+| Reference name | `T-maks Game Box 買い切り（全解放）` |
+| Localizations | `ja`「T-maksパス（買い切り）」 / `en-US`「T-maks Pass (Lifetime)」 |
+| Base territory | Japan (JPN), price points ¥300 → ¥500 |
+| Price schedule | `inAppPurchasePriceSchedules/6855142057`: ¥300 `[2027-01-01, 2027-03-01)`, ¥500 `[2027-03-01, ∞)`; other territories follow Apple's equalized automatic prices |
+| Availability | the same 174 territories as the app (CHN excluded), new territories on |
+| App Review screenshot | the paywall (`downloads/tbox-buyout-ios-shots/iap-review-screenshot-unlock.png`, 1170×2532) |
+| Family Sharing | off |
 
 Rules that make the pass appear in TestFlight:
 
 - The Paid Applications agreement must be **Active** (Business → Agreements).
-- The subscription must be **Ready to Submit** (not “Missing metadata”).
-- Test with a Sandbox Apple ID or the TestFlight build; StoreKit Testing in Xcode
-  can also use a local StoreKit configuration file.
+- The in-app purchase must be **Ready to Submit** (not “Missing metadata”).
+- The 3-day PRO ticket is *not* billing: it is a separate Keychain plugin
+  (`TGamesTicketPlugin`, `pro-ticket-v1` + `stamp-reward-v1`) and is untouched
+  by the price change.
 
-Prices and offer copy live in App Store Connect, never in the app text. The app
-reads `displayPrice` from StoreKit and falls back to the catalog only when the
-store cannot answer.
+The old monthly subscription `jp.signlink.tgamesbox.pass` (id `6841970535`,
+group `T-maks Pass`) has **0 subscribers** (checked against the daily Sales
+report for all of December 2026: only free downloads, ¥0 proceeds; the monthly
+SUBSCRIPTION report returned no data). It stays live while 1.6.2 is the public
+version (1.6.2 still offers it); removing it from sale is a post-release step.
 
 ## 2. What the app does with it
 
@@ -34,54 +51,55 @@ store cannot answer.
 
 | Method | Answer |
 | --- | --- |
-| `getProducts({ ids })` | price, display price, intro price + eligibility, offers |
-| `offers({ productId })` | `{ intro, promotional, winBack, product }` |
-| `entitlement({ productId })` | `Transaction.currentEntitlements`, verified and unrevoked |
-| `purchase({ productId, offer })` | plain, `.winBackOffer`, `.promotionalOffer`, `.appAccountToken` |
+| `getProducts({ ids })` | id, display name, description, price, displayPrice, currency (`type: "nonConsumable"`) |
+| `entitlement({ productId })` | `Transaction.currentEntitlements`, verified and `revocationDate == nil` |
+| `purchase({ productId })` | `product.purchase()` with no options; returns the transaction id |
 | `restore({ productId })` | `AppStore.sync()` then a fresh entitlement answer |
-| `manageSubscriptions()` | the system subscription sheet |
 | `sync()` | `AppStore.sync()` alone |
+
+There are no subscription offers (introductory / win-back / promotional), no
+subscription sheet and no subscription group.
 
 `www/app/billing.js` is the one interface the lobby uses on both platforms:
 
 ```js
 billing.platform()   // 'ios' | 'android' | 'test'
-billing.price        // { now, intro, label, introEligible, ... } from the store
-billing.offers       // { intro, winBack, promotional }
-billing.purchase()   // picks win-back > introductory > base on iOS
+billing.plan()       // 'oneTime' on iOS/test, 'subscription' on Android
+billing.productId    // unlockProductId on iOS, passProductId on Android
+billing.price        // { now, label, period: 'once', ... } from the store
+billing.purchase()   // iOS: { productId: unlockId }; Android: monthly pass
 ```
 
-A lapsed subscriber who is eligible for a win-back offer sees that price in the
-pass sheet instead of “first month ¥100”; a member who already used the intro
-never sees it promised again.
+`fallbackPrice(app, now)` in `billing.js` is the offline figure: ¥300 until
+`price.unlockRegularFrom` (2027-03-01T00:00:00+09:00), ¥500 from then.
 
-The games’ own plugin names (`StoreKit`, `IceWolfStoreKit`, `ElevenProBilling`)
-resolve to the same pass, so a game’s PRO button opens the subscription.
+The games' own plugin names (`StoreKit`, `IceWolfStoreKit`, `ElevenProBilling`)
+resolve to the same non-consumable pass, so a game's PRO button buys the box
+pass.
 
 ## 3. The three promises under the price
 
 Every language carries the same three lines (`catalog/i18n/*.json`):
 
-- founders’ price kept while subscribed, new members from March pay the regular price
-- the free games stay free without sign-up and are never charged automatically
-- monthly auto-renew, one-tap cancel
+- `unlock.assurePrice` — one-time purchase: you pay once, no monthly fee and no
+  auto-renewal
+- `unlock.assureFree` — the free games stay free without sign-up and are never
+  charged automatically
+- `unlock.assureLifetime` — from the purchase, every game in the box and every
+  future arrival stays PRO with no end date
 
 They render from `www/app/lobby.js` (`#unlock-assurances`), so Android and iOS
-show the identical text.
+show the identical text. While the launch price is open the sheet also shows
+`unlock.priceNoteLaunch` (`先行価格：3月1日からは¥500になります`).
 
-## 4. Promotional offers need a server signature
+## 4. Android (unchanged by this switch)
 
-`purchase({ offer: { type: 'promotional' }, promotionalOffer: { offerID, keyID, nonce, signature, timestamp } })`
-passes the values straight to `Product.PurchaseOption.promotionalOffer`. Never
-sign on the device. The signature is ECDSA/SHA-256 over
-
-```
-appBundleId ␣ keyID ␣ productId ␣ offerID ␣ appAccountToken ␣ nonce ␣ timestamp
-```
-
-with the invisible separator `\u2063`, base64-encoded, and valid for one attempt.
-When there is no signing service yet, leave promotional offers unconfigured; the
-app simply reports none.
+The Play Console product is still the monthly subscription
+`jp.signlink.tgamesbox.pass` (base plan `monthly`, offer `intro-100`) and the
+Kotlin plugin `TGamesBoxBillingPlugin` still speaks Play Billing SUBS. The
+billing layer keeps that path when the Android plugin is present. Switching
+Android to a one-time product needs its own Play Console product plus the
+Kotlin plugin rewrite and a new AAB.
 
 ## 5. Privacy
 
@@ -95,7 +113,7 @@ reason `CA92.1` (WebKit/box settings).
 ```bash
 npm run build:all
 npm test
-npm run e2e:ios        # iOS WebView emulation: store paths, offers, safe area
+npm run e2e:ios        # iOS WebView emulation: store paths, non-consumable, safe area
 npx cap sync ios
 open ios/App/App.xcodeproj   # on a Mac, then Run / Archive
 ```
@@ -104,3 +122,6 @@ The GitHub workflow `docs/ios-testflight.yml` (= `.github/workflows/ios-testflig
 archives, signs (manual or automatic) and uploads to TestFlight. It needs the
 `APP_STORE_CONNECT_*` three-part key plus, for manual signing, the distribution
 certificate and provisioning profile secrets listed at the top of the file.
+Bump the marketing version in the workflow (`xcrun agvtool new-marketing-version`)
+before a new release build; that one line is written in the browser because the
+workspace GitHub app has no workflows permission.

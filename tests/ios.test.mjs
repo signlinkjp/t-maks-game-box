@@ -103,25 +103,28 @@ test('the lobby keeps the ticket beside the Keychain copy', async () => {
   assert.match(bridge, /requested === 'basic'/);
 });
 
-test('the plugin implements purchase, restore and current entitlements', () => {
+test('the plugin implements purchase, restore and current entitlements for the one-time pass', () => {
   assert.match(storeKit, /Transaction\.currentEntitlements/);
   assert.match(storeKit, /try await AppStore\.sync\(\)/);
-  assert.match(storeKit, /try await product\.purchase\(options: options\)/);
+  assert.match(storeKit, /try await product\.purchase\(\)/);
   assert.match(storeKit, /case \.verified\(let transaction\)/);
   assert.match(storeKit, /await transaction\.finish\(\)/);
   assert.match(storeKit, /Transaction\.updates/);
-  assert.match(storeKit, /jp\.signlink\.tgamesbox\.pass/);
+  assert.match(storeKit, /jp\.signlink\.tgamesbox\.lifetime/);
+  assert.ok(!/jp\.signlink\.tgamesbox\.pass/.test(storeKit), 'the iOS plugin no longer sells the monthly pass');
+  assert.match(storeKit, /revocationDate == nil/);
 });
 
-test('StoreKit 2 offers are supported: introductory, win-back and promotional', () => {
-  assert.match(storeKit, /isEligibleForIntroOffer/);
-  assert.match(storeKit, /introductoryOffer/);
-  assert.match(storeKit, /#available\(iOS 18\.0, \*\)/);
-  assert.match(storeKit, /eligibleWinBackOfferIDs/);
-  assert.match(storeKit, /\.winBackOffer\(/);
-  assert.match(storeKit, /\.promotionalOffer\(/);
-  assert.match(storeKit, /\.appAccountToken\(/);
-  assert.match(storeKit, /subscriptionGroupID/);
+test('StoreKit 2 sells the non-consumable: no subscription offers remain', () => {
+  assert.match(storeKit, /nonConsumable/);
+  assert.match(storeKit, /displayPrice/);
+  assert.ok(!/isEligibleForIntroOffer|introductoryOffer|winBackOffer|promotionalOffer|subscriptionGroupID|showManageSubscriptions/.test(storeKit), 'subscription-only StoreKit APIs are gone');
+  assert.ok(!/auto-renewable subscription/.test(storeKit), 'no subscription wording is left in the plugin');
+  // The plugin methods the lobby calls are there; the subscription sheet is not.
+  for (const method of ['getProducts', 'entitlement', 'purchase', 'restore', 'sync']) {
+    assert.match(storeKit, new RegExp(`CAPPluginMethod\\(name: "${method}"`), `${method} method`);
+  }
+  assert.ok(!/manageSubscriptions/.test(storeKit));
 });
 
 test('the games\' own plugin names resolve on iOS too', () => {
@@ -211,8 +214,10 @@ test('the billing layer picks the store by plugin, not by a user agent', async (
   const billing = await read(join(ROOT, 'www', 'app', 'billing.js'));
   assert.match(billing, /plugins\.TGamesBoxBilling/);
   assert.match(billing, /plugins\.TGamesBoxStoreKit/);
-  assert.match(billing, /type === 'winBack'/);
-  assert.match(billing, /promotionalOffer/);
+  assert.match(billing, /unlockProductId/);
+  assert.match(billing, /productId: unlockId/);
+  assert.match(billing, /function plan\(\)/);
+  assert.ok(!/winBack|promotionalOffer|introductory/.test(billing), 'no subscription offers remain in the billing layer');
 });
 
 test('the box answers every game purchase on iOS, and PRO only when it was opened as PRO', async () => {

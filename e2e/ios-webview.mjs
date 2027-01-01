@@ -44,40 +44,33 @@ function check(name, ok, detail) {
 async function shot(page, name) {
   if (!SHOTS) return;
   await mkdir(SHOTS, { recursive: true });
+  // A toast left over from an earlier check must not sit over the sheet.
+  await page.evaluate(() => { const node = document.getElementById('toast'); if (node) node.hidden = true; }).catch(() => {});
   await page.screenshot({ path: join(SHOTS, `tbox-ios-${name}.png`) });
 }
 
 /** The Capacitor bridge the iOS app exposes, answered without StoreKit. */
 function bridgeMock(options = {}) {
-  const winBack = options.winBack || null;
   const purchased = Boolean(options.purchased);
   // The view's own safe-area insets, as TGamesShell reports them on a device.
   const insets = options.insets || { top: 0, right: 0, bottom: 0, left: 0 };
+  const priceLabel = options.priceLabel || '¥300';
+  const price = options.price ?? 300;
   return `
     (() => {
       const product = {
-        id: 'jp.signlink.tgamesbox.pass',
-        productId: 'jp.signlink.tgamesbox.pass',
+        id: 'jp.signlink.tgamesbox.lifetime',
+        productId: 'jp.signlink.tgamesbox.lifetime',
         displayName: 'T-maks Game Box',
-        description: 'T-maks Pass (monthly)',
-        price: 300,
-        priceLabel: '¥300',
-        displayPrice: '¥300',
+        description: 'T-maks Pass (one-time)',
+        price: ${price},
+        priceLabel: '${priceLabel}',
+        displayPrice: '${priceLabel}',
         currency: 'JPY',
         currencyCode: 'JPY',
-        billingPeriod: 'P1M',
-        basePlanId: 'monthly',
-        introPrice: 100,
-        introPriceLabel: '¥100',
-        introEligible: ${winBack ? 'false' : 'true'},
-        introPeriod: 'P1M',
-        offers: {
-          intro: { eligible: ${winBack ? 'false' : 'true'}, price: 100, priceLabel: '¥100' },
-          promotional: [],
-          winBack: ${winBack ? JSON.stringify(winBack) : '{ "eligible": false }'}
-        }
+        type: 'nonConsumable'
       };
-      const calls = { purchase: [], restore: 0, getProducts: 0, offers: 0 };
+      const calls = { purchase: [], restore: 0, getProducts: 0 };
       const noop = () => Promise.resolve({ ok: true });
       const audio = {
         activate: noop, status: noop, playVoice: () => Promise.resolve({ ok: false }),
@@ -100,29 +93,19 @@ function bridgeMock(options = {}) {
         Plugins: {
           TGamesBoxStoreKit: {
             getProducts: (request) => { calls.getProducts += 1; calls.lastProducts = request; return Promise.resolve({ products: [product], ids: [product.id] }); },
-            offers: (request) => {
-              calls.offers += 1;
-              return Promise.resolve({
-                intro: { eligible: ${winBack ? 'false' : 'true'}, price: 100, priceLabel: '¥100' },
-                promotional: [],
-                winBack: ${winBack ? JSON.stringify(winBack) : '{ "eligible": false }'},
-                product: product
-              });
-            },
             entitlement: (request) => {
               calls.lastEntitlement = request;
-              return Promise.resolve({ purchased: entitled, entitled: entitled, fresh: true, source: entitled ? 'appstore' : 'none' });
+              return Promise.resolve({ purchased: entitled, entitled: entitled, fresh: true, source: entitled ? 'appstore' : 'none', productId: product.id });
             },
             purchase: (request) => {
               calls.purchase.push(request);
-              return Promise.resolve({ purchased: true, entitled: true, status: 'purchased', offerType: (request.offer && request.offer.type) || 'none' });
+              return Promise.resolve({ purchased: true, entitled: true, status: 'purchased', transactionId: '2000000123' });
             },
             restore: (request) => {
               calls.restore += 1;
               calls.lastRestore = request;
               return Promise.resolve({ purchased: entitled, entitled: entitled, fresh: true, restored: entitled ? 1 : 0 });
-            },
-            manageSubscriptions: () => Promise.resolve({ ok: true })
+            }
           },
           TGamesShell: {
             setOrientation: noop, setKeepAwake: noop, setImmersive: noop, openExternal: noop, exitApp: noop, stopAllAudio: noop,
@@ -193,9 +176,12 @@ async function lobbyPage(options = {}) {
   const { context, page, errors } = await lobbyPage();
   const info = await page.evaluate(() => window.__TGB__.billing());
   check('the lobby sees the iOS store platform', info.platform === 'ios', info.platform);
+  check('the iOS plan is the one-time pass', info.plan === 'oneTime', info);
   check('the price comes from StoreKit, not the catalog', info.price.label === '¥300', info.price);
-  check('the introductory offer is reported eligible', info.price.introEligible === true, info.price);
+  check('the price is a one-time amount with no subscription offer', info.price.period === 'once' && info.price.introEligible === false && info.price.introLabel === null, info.price);
   check('getProducts reached TGamesBoxStoreKit', (await page.evaluate(() => window.__IOS_CALLS__.getProducts)) >= 1);
+  const asked = await page.evaluate(() => window.__IOS_CALLS__.lastProducts);
+  check('StoreKit is asked only for the non-consumable product', JSON.stringify(asked) === JSON.stringify({ ids: ['jp.signlink.tgamesbox.lifetime'] }), asked);
 
   // The 3-day ticket, on the iOS side: the press must reach the Keychain.
   const ticketNow = await page.evaluate(() => window.__TGB__.state().ticket);
@@ -212,43 +198,42 @@ async function lobbyPage(options = {}) {
   await page.waitForSelector('#sheet-unlock:not([hidden])');
   await page.waitForTimeout(300);
   const priceText = await page.locator('#unlock-price').innerText();
-  check('the pass sheet shows the App Store price', /¥300/.test(priceText), priceText);
-  check('the pass sheet shows the first-month offer', /初回1ヶ月\s*¥100/.test(priceText), priceText);
+  check('the pass sheet shows the App Store price as a one-time purchase', /¥300/.test(priceText) && /買い切り/.test(priceText), priceText);
+  check('the sheet announces the regular price from March 1', /3月1日からは¥500/.test(priceText), priceText);
+  const unlockNote = await page.locator('#unlock-price-note').innerText();
+  check('the sheet says there is no auto-renewal or extra charge', /追加の料金や自動更新はありません/.test(unlockNote), unlockNote);
   const assurances = await page.locator('#unlock-assurances .assurance').allInnerTexts();
   check('the three promises render on iOS', assurances.length === 3, assurances);
-  check('founding-member price is promised', /先行メンバー価格/.test(assurances[0] || ''), assurances);
+  check('one-time payment is promised', /買い切り：お支払いは1回だけ/.test(assurances[0] || ''), assurances);
   check('free games are promised to stay free', /自動で課金されることはありません/.test(assurances[1] || ''), assurances);
-  check('one-tap cancel is promised', /1タップで解約/.test(assurances[2] || ''), assurances);
+  check('the pass is promised with no end date', /期限なしで使えます/.test(assurances[2] || ''), assurances);
   await shot(page, 'unlock');
 
   await page.click('#unlock-buy');
   await page.waitForFunction(() => window.__TGB__.state().unlocked === true, null, { timeout: 10000 });
   const purchase = await page.evaluate(() => window.__IOS_CALLS__.purchase);
   check('purchase is sent to TGamesBoxStoreKit once', purchase.length === 1, purchase);
-  check('the purchase carries the introductory offer', purchase[0].offer && purchase[0].offer.type === 'introductory', purchase[0]);
+  check('the purchase asks only for the non-consumable product', JSON.stringify(purchase[0]) === JSON.stringify({ productId: 'jp.signlink.tgamesbox.lifetime' }), purchase[0]);
   check('the entitlement is saved as App Store', (await page.evaluate(() => window.__TGB__.state().source)) === 'appstore');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tgb.entitlement.v1') || '{}'));
+  check('the saved entitlement is a one-time App Store purchase', saved.unlocked === true && saved.plan === 'oneTime' && saved.productId === 'jp.signlink.tgamesbox.lifetime', saved);
   check('no uncaught error in the iOS lobby', errors.length === 0, errors.slice(0, 4));
   await context.close();
 }
 
-/* ------------------------------------------------------------ win-back --- */
+/* --------------------------------------- the regular ¥500 price later --- */
+/* The App Store price schedule moves ¥300 → ¥500 on 2027-03-01: the sheet
+   always shows whatever price StoreKit reports, never a hard-coded amount. */
 {
-  const { context, page } = await lobbyPage({
-    winBack: { eligible: true, id: 'winback-30', price: 30, priceLabel: '¥30', type: 'winBack', period: 'P1M' }
-  });
+  const { context, page } = await lobbyPage({ price: 500, priceLabel: '¥500' });
   const info = await page.evaluate(() => window.__TGB__.billing());
-  check('a win-back offer is reported for a lapsed subscriber', info.offers.winBack && info.offers.winBack.eligible === true, info.offers);
-  check('the introductory price is not promised when it is not eligible', info.price.introEligible === false, info.price);
+  check('a store answer of ¥500 replaces the catalog fallback', info.price.label === '¥500' && info.price.now === 500, info.price);
   await page.click('#hero-unlock');
   await page.waitForSelector('#sheet-unlock:not([hidden])');
   await page.waitForTimeout(300);
   const priceText = await page.locator('#unlock-price').innerText();
-  check('the sheet shows the win-back price instead of the intro', /おかえりなさい/.test(priceText) && /¥30/.test(priceText), priceText);
-  await shot(page, 'unlock-winback');
-  await page.click('#unlock-buy');
-  await page.waitForFunction(() => window.__TGB__.state().unlocked === true, null, { timeout: 10000 });
-  const purchase = await page.evaluate(() => window.__IOS_CALLS__.purchase[0]);
-  check('purchase sends the win-back offer', purchase.offer && purchase.offer.type === 'winBack' && purchase.offer.id === 'winback-30', purchase.offer);
+  check('the sheet shows the store\'s current price as a one-time purchase', /¥500/.test(priceText) && /買い切り/.test(priceText) && !/¥300/.test(priceText), priceText);
+  await shot(page, 'unlock-regular');
   await context.close();
 }
 
@@ -262,7 +247,7 @@ async function lobbyPage(options = {}) {
 
   const restored = await lobbyPage({ purchased: true });
   await restored.page.waitForTimeout(300);
-  check('an already-subscribed start opens every title', (await restored.page.evaluate(() => window.__TGB__.state().unlocked)) === true);
+  check('an already-unlocked start opens every title', (await restored.page.evaluate(() => window.__TGB__.state().unlocked)) === true);
   await restored.context.close();
   await context.close();
 }

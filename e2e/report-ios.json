@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-28T11:06:51.865Z",
-  "base": "http://127.0.0.1:39525",
-  "total": 62,
-  "passed": 62,
+  "at": "2027-01-01T15:47:27.121Z",
+  "base": "http://127.0.0.1:39681",
+  "total": 64,
+  "passed": 64,
   "failed": 0,
   "results": [
     {
@@ -11,35 +11,62 @@
       "detail": "ios"
     },
     {
+      "name": "the iOS plan is the one-time pass",
+      "ok": true,
+      "detail": {
+        "platform": "ios",
+        "mode": "ios",
+        "plan": "oneTime",
+        "price": {
+          "now": 300,
+          "intro": 0,
+          "currency": "JPY",
+          "period": "once",
+          "label": "¥300",
+          "introLabel": null,
+          "introEligible": false
+        }
+      }
+    },
+    {
       "name": "the price comes from StoreKit, not the catalog",
       "ok": true,
       "detail": {
         "now": 300,
-        "intro": 100,
+        "intro": 0,
         "currency": "JPY",
-        "period": "month",
+        "period": "once",
         "label": "¥300",
-        "introLabel": "¥100",
-        "introEligible": true
+        "introLabel": null,
+        "introEligible": false
       }
     },
     {
-      "name": "the introductory offer is reported eligible",
+      "name": "the price is a one-time amount with no subscription offer",
       "ok": true,
       "detail": {
         "now": 300,
-        "intro": 100,
+        "intro": 0,
         "currency": "JPY",
-        "period": "month",
+        "period": "once",
         "label": "¥300",
-        "introLabel": "¥100",
-        "introEligible": true
+        "introLabel": null,
+        "introEligible": false
       }
     },
     {
       "name": "getProducts reached TGamesBoxStoreKit",
       "ok": true,
       "detail": null
+    },
+    {
+      "name": "StoreKit is asked only for the non-consumable product",
+      "ok": true,
+      "detail": {
+        "ids": [
+          "jp.signlink.tgamesbox.lifetime"
+        ]
+      }
     },
     {
       "name": "a fresh iOS install carries the ticket unused",
@@ -54,7 +81,7 @@
     {
       "name": "the iOS ticket is written to the Keychain",
       "ok": true,
-      "detail": "{\"version\":1,\"usedAt\":1798455993457,\"expiresAt\":1798715193457,\"source\":\"device\"}"
+      "detail": "{\"version\":1,\"usedAt\":1798818429860,\"expiresAt\":1799077629860,\"source\":\"device\"}"
     },
     {
       "name": "PRO opens on iOS while the ticket runs",
@@ -62,49 +89,54 @@
       "detail": null
     },
     {
-      "name": "the pass sheet shows the App Store price",
+      "name": "the pass sheet shows the App Store price as a one-time purchase",
       "ok": true,
-      "detail": "¥300/月\n初回1ヶ月 ¥100"
+      "detail": "¥300（買い切り）\n先行価格：3月1日からは¥500になります"
     },
     {
-      "name": "the pass sheet shows the first-month offer",
+      "name": "the sheet announces the regular price from March 1",
       "ok": true,
-      "detail": "¥300/月\n初回1ヶ月 ¥100"
+      "detail": "¥300（買い切り）\n先行価格：3月1日からは¥500になります"
+    },
+    {
+      "name": "the sheet says there is no auto-renewal or extra charge",
+      "ok": true,
+      "detail": "買い切りのパスです。追加の料金や自動更新はありません。購入すると、収録中の全ゲームと今後の新作のPRO機能が期限なしで遊べます。"
     },
     {
       "name": "the three promises render on iOS",
       "ok": true,
       "detail": [
-        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "買い切り：お支払いは1回だけ。月額料金も自動更新もありません",
         "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
-        "毎月自動更新・いつでも1タップで解約できます"
+        "購入した瞬間から、収録中の全ゲームと今後の新作のPROが期限なしで使えます"
       ]
     },
     {
-      "name": "founding-member price is promised",
+      "name": "one-time payment is promised",
       "ok": true,
       "detail": [
-        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "買い切り：お支払いは1回だけ。月額料金も自動更新もありません",
         "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
-        "毎月自動更新・いつでも1タップで解約できます"
+        "購入した瞬間から、収録中の全ゲームと今後の新作のPROが期限なしで使えます"
       ]
     },
     {
       "name": "free games are promised to stay free",
       "ok": true,
       "detail": [
-        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "買い切り：お支払いは1回だけ。月額料金も自動更新もありません",
         "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
-        "毎月自動更新・いつでも1タップで解約できます"
+        "購入した瞬間から、収録中の全ゲームと今後の新作のPROが期限なしで使えます"
       ]
     },
     {
-      "name": "one-tap cancel is promised",
+      "name": "the pass is promised with no end date",
       "ok": true,
       "detail": [
-        "先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）",
+        "買い切り：お支払いは1回だけ。月額料金も自動更新もありません",
         "配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません",
-        "毎月自動更新・いつでも1タップで解約できます"
+        "購入した瞬間から、収録中の全ゲームと今後の新作のPROが期限なしで使えます"
       ]
     },
     {
@@ -112,25 +144,15 @@
       "ok": true,
       "detail": [
         {
-          "productId": "jp.signlink.tgamesbox.pass",
-          "basePlanId": "monthly",
-          "offerId": "intro-100",
-          "offer": {
-            "type": "introductory"
-          }
+          "productId": "jp.signlink.tgamesbox.lifetime"
         }
       ]
     },
     {
-      "name": "the purchase carries the introductory offer",
+      "name": "the purchase asks only for the non-consumable product",
       "ok": true,
       "detail": {
-        "productId": "jp.signlink.tgamesbox.pass",
-        "basePlanId": "monthly",
-        "offerId": "intro-100",
-        "offer": {
-          "type": "introductory"
-        }
+        "productId": "jp.signlink.tgamesbox.lifetime"
       }
     },
     {
@@ -139,56 +161,41 @@
       "detail": null
     },
     {
+      "name": "the saved entitlement is a one-time App Store purchase",
+      "ok": true,
+      "detail": {
+        "unlocked": true,
+        "source": "appstore",
+        "plan": "oneTime",
+        "at": 1798818430743,
+        "productId": "jp.signlink.tgamesbox.lifetime",
+        "basePlanId": null,
+        "transactionId": "2000000123",
+        "expiresAt": null
+      }
+    },
+    {
       "name": "no uncaught error in the iOS lobby",
       "ok": true,
       "detail": []
     },
     {
-      "name": "a win-back offer is reported for a lapsed subscriber",
+      "name": "a store answer of ¥500 replaces the catalog fallback",
       "ok": true,
       "detail": {
-        "intro": {
-          "eligible": false,
-          "price": 100,
-          "label": null,
-          "period": null
-        },
-        "winBack": {
-          "eligible": true,
-          "id": "winback-30",
-          "price": 30,
-          "label": null,
-          "period": "P1M"
-        },
-        "promotional": [],
-        "checkedAt": 1798455996189
-      }
-    },
-    {
-      "name": "the introductory price is not promised when it is not eligible",
-      "ok": true,
-      "detail": {
-        "now": 300,
-        "intro": 100,
+        "now": 500,
+        "intro": 0,
         "currency": "JPY",
-        "period": "month",
-        "label": "¥300",
-        "introLabel": "¥100",
+        "period": "once",
+        "label": "¥500",
+        "introLabel": null,
         "introEligible": false
       }
     },
     {
-      "name": "the sheet shows the win-back price instead of the intro",
+      "name": "the sheet shows the store's current price as a one-time purchase",
       "ok": true,
-      "detail": "¥300/月\nおかえりなさい。¥30でもう一度はじめられます"
-    },
-    {
-      "name": "purchase sends the win-back offer",
-      "ok": true,
-      "detail": {
-        "type": "winBack",
-        "id": "winback-30"
-      }
+      "detail": "¥500（買い切り）\n先行価格：3月1日からは¥500になります"
     },
     {
       "name": "restore reaches StoreKit",
@@ -201,14 +208,14 @@
       "detail": null
     },
     {
-      "name": "an already-subscribed start opens every title",
+      "name": "an already-unlocked start opens every title",
       "ok": true,
       "detail": null
     },
     {
       "name": "privacy.html opens inside the app",
       "ok": true,
-      "detail": "T-maks Game Box プライバシーポリシー\n\n最終更新: 2026年12月2日 / 提供: Sign Link（個人開発）\n\n1. 収集する情報\n\nT"
+      "detail": "T-maks Game Box プライバシーポリシー\n\n最終更新: 2027年1月2日 / 提供: Sign Link（個人開発）\n\n1. 収集する情報\n\nT-"
     },
     {
       "name": "the privacy policy is bilingual",

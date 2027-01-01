@@ -20,13 +20,24 @@ function memoryStorage(initial = {}) {
 globalThis.window = { localStorage: memoryStorage() };
 Object.defineProperty(globalThis, 'navigator', { value: { language: 'ja-JP', languages: ['ja-JP'] }, configurable: true });
 
-const { createBilling } = await import(`${ROOT}/www/app/billing.js`);
+const { createBilling, fallbackPrice } = await import(`${ROOT}/www/app/billing.js`);
 
+const UNLOCK_ID = 'jp.signlink.tgamesbox.lifetime';
+const PASS_ID = 'jp.signlink.tgamesbox.pass';
 const APP = {
-  passProductId: 'jp.signlink.tgamesbox.pass',
+  unlockProductId: UNLOCK_ID,
+  passProductId: PASS_ID,
   basePlanId: 'monthly',
   introOfferId: 'intro-100',
-  price: { monthlyJpy: 300, introJpy: 100, currency: 'JPY' }
+  price: {
+    monthlyJpy: 300,
+    introJpy: 100,
+    introMonths: 1,
+    unlockJpy: 300,
+    unlockRegularJpy: 500,
+    unlockRegularFrom: '2027-03-01T00:00:00+09:00',
+    currency: 'JPY'
+  }
 };
 
 function reset() {
@@ -36,39 +47,30 @@ function reset() {
 
 function t(key) { return key; }
 
+/** The StoreKit 2 non-consumable the iOS plugin answers. */
 function iosProduct(overrides = {}) {
   return {
-    id: APP.passProductId,
-    productId: APP.passProductId,
+    id: UNLOCK_ID,
+    productId: UNLOCK_ID,
     displayName: 'T-maks Game Box',
+    description: 'T-maks Pass (one-time)',
     price: 300,
     priceLabel: '¥300',
     displayPrice: '¥300',
     currency: 'JPY',
     currencyCode: 'JPY',
-    introPrice: 100,
-    introPriceLabel: '¥100',
-    introEligible: true,
-    billingPeriod: 'P1M',
+    type: 'nonConsumable',
     ...overrides
   };
 }
 
 function iosStore(overrides = {}) {
-  const calls = { getProducts: [], offers: [], purchase: [], restore: [], entitlement: [] };
+  const calls = { getProducts: [], purchase: [], restore: [], entitlement: [] };
   const store = {
     calls,
     async getProducts(request) {
       calls.getProducts.push(request);
-      return { products: [iosProduct()] };
-    },
-    async offers(request) {
-      calls.offers.push(request);
-      return overrides.offers || {
-        intro: { eligible: true, price: 100, priceLabel: '¥100' },
-        promotional: [],
-        winBack: { eligible: false }
-      };
+      return { products: [iosProduct(overrides.product)] };
     },
     async entitlement(request) {
       calls.entitlement.push(request);
@@ -76,7 +78,7 @@ function iosStore(overrides = {}) {
     },
     async purchase(request) {
       calls.purchase.push(request);
-      return overrides.purchase || { purchased: true, entitled: true, status: 'purchased' };
+      return overrides.purchase || { purchased: true, entitled: true, status: 'purchased', transactionId: '2000000123' };
     },
     async restore(request) {
       calls.restore.push(request);
@@ -95,11 +97,12 @@ function androidStore(overrides = {}) {
       calls.getProducts.push(request);
       return {
         products: [{
-          id: APP.passProductId,
+          id: PASS_ID,
           price: 300,
           priceLabel: '¥300',
           introPrice: 100,
           introPriceLabel: '¥100',
+          introEligible: true,
           currency: 'JPY',
           basePlanId: 'monthly'
         }]
@@ -116,76 +119,80 @@ function androidStore(overrides = {}) {
   return store;
 }
 
-test('iOS: the StoreKit plugin is the platform, and the price comes from the store', async () => {
-  reset();
-  iosStore();
-  const billing = createBilling({ app: APP, settings: { testMode: false }, t });
-  assert.equal(billing.platform(), 'ios');
-  assert.equal(billing.describeMode(), 'App Store');
-  await billing.loadPrice();
-  assert.equal(billing.price.label, '¥300');
-  assert.equal(billing.price.introLabel, '¥100');
-  assert.equal(billing.price.introEligible, true);
-  assert.equal(billing.offers.winBack.eligible, false);
+test('the catalog price falls back to ¥300 before 2027-03-01 and ¥500 from that day', () => {
+  assert.equal(fallbackPrice(APP, Date.parse('2027-01-15T00:00:00+09:00')).now, 300);
+  assert.equal(fallbackPrice(APP, Date.parse('2027-02-28T23:59:59+09:00')).now, 300);
+  assert.equal(fallbackPrice(APP, Date.parse('2027-03-01T00:00:00+09:00')).now, 500);
+  assert.equal(fallbackPrice(APP, Date.parse('2027-12-31T00:00:00+09:00')).now, 500);
+  const price = fallbackPrice(APP, Date.parse('2027-01-15T00:00:00+09:00'));
+  assert.equal(price.period, 'once');
+  assert.equal(price.introEligible, false);
+  assert.equal(price.intro, 0);
 });
 
-test('iOS: an eligible first month is purchased as the introductory offer', async () => {
+test('iOS: StoreKit 2 is the platform and the one-time pass is what it asks for', async () => {
+  reset();
+  const store = iosStore();
+  const billing = createBilling({ app: APP, settings: { testMode: false }, t });
+  assert.equal(billing.platform(), 'ios');
+  assert.equal(billing.plan(), 'oneTime');
+  assert.equal(billing.productId, UNLOCK_ID);
+  assert.equal(billing.describeMode(), 'App Store');
+  await billing.loadPrice();
+  assert.deepEqual(store.calls.getProducts[0], { ids: [UNLOCK_ID] });
+  assert.equal(billing.price.label, '¥300');
+  assert.equal(billing.price.period, 'once');
+  assert.equal(billing.price.introEligible, false);
+  assert.equal(billing.price.introLabel, null);
+  assert.equal('offers' in billing, false, 'no subscription offers exist for a non-consumable');
+});
+
+test('iOS: the store displayPrice wins over the catalog fallback (¥500 after the price change)', async () => {
+  reset();
+  iosStore({ product: { price: 500, priceLabel: '¥500', displayPrice: '¥500' } });
+  const billing = createBilling({ app: APP, settings: { testMode: false }, t });
+  await billing.loadPrice();
+  assert.equal(billing.price.label, '¥500');
+  assert.equal(billing.price.now, 500);
+  assert.equal(billing.price.period, 'once');
+});
+
+test('iOS: purchase sends only the product id and unlocks the box for good', async () => {
   reset();
   const store = iosStore();
   const billing = createBilling({ app: APP, settings: { testMode: false }, t });
   await billing.loadPrice();
   const result = await billing.purchase();
   assert.equal(result.ok, true);
-  assert.equal(result.offerType, 'introductory');
-  const request = store.calls.purchase[0];
-  assert.equal(request.productId, APP.passProductId);
-  assert.deepEqual(request.offer, { type: 'introductory' });
+  assert.equal(result.offerType, null);
+  assert.deepEqual(store.calls.purchase[0], { productId: UNLOCK_ID });
   assert.equal(billing.entitlement.unlocked, true);
   assert.equal(billing.entitlement.source, 'appstore');
+  assert.equal(billing.entitlement.plan, 'oneTime');
+  assert.equal(billing.entitlement.productId, UNLOCK_ID);
+  assert.equal(billing.entitlement.transactionId, '2000000123');
+  assert.equal(billing.entitlement.expiresAt, null);
   const saved = JSON.parse(window.localStorage.getItem('tgb.entitlement.v1'));
   assert.equal(saved.unlocked, true);
   assert.equal(saved.source, 'appstore');
+  assert.equal(saved.plan, 'oneTime');
 });
 
-test('iOS: a win-back offer wins over the first month when the account can use it', async () => {
+test('iOS: refresh reads the non-consumable entitlement and restore reports it', async () => {
   reset();
-  const store = iosStore({
-    offers: {
-      intro: { eligible: false, price: 100, priceLabel: '¥100' },
-      promotional: [],
-      winBack: { eligible: true, id: 'winback-30', price: 30, priceLabel: '¥30' }
-    }
-  });
+  const store = iosStore({ entitlement: { purchased: true, entitled: true, fresh: true, transactionId: '2000000999' } });
   const billing = createBilling({ app: APP, settings: { testMode: false }, t });
-  await billing.loadPrice();
-  assert.equal(billing.price.introEligible, false);
-  assert.equal(billing.offers.winBack.eligible, true);
-  const result = await billing.purchase();
-  assert.equal(result.ok, true);
-  assert.equal(result.offerType, 'winBack');
-  assert.deepEqual(store.calls.purchase[0].offer, { type: 'winBack', id: 'winback-30' });
-});
+  await billing.refresh();
+  assert.deepEqual(store.calls.entitlement[0], { productId: UNLOCK_ID });
+  assert.equal(billing.isUnlocked(), true);
+  assert.equal(billing.entitlement.transactionId, '2000000999');
 
-test('iOS: a promotional offer is passed through with its server signature', async () => {
   reset();
-  const store = iosStore({
-    offers: { intro: { eligible: false }, promotional: [{ id: 'promo-1', price: 150, priceLabel: '¥150' }], winBack: { eligible: false } }
-  });
-  const billing = createBilling({ app: APP, settings: { testMode: false }, t });
-  await billing.loadPrice();
-  assert.equal(billing.offers.promotional.length, 1);
-  const promotionalOffer = {
-    offerID: 'promo-1',
-    keyID: 'ABC123',
-    nonce: '00000000-0000-4000-8000-000000000000',
-    signature: 'MEUCIQ==',
-    timestamp: 1764633600000
-  };
-  const result = await billing.purchase({ type: 'promotional', promotionalOffer });
+  iosStore({ restore: { purchased: true, entitled: true, fresh: true, transactionId: '2000000999' } });
+  const restored = createBilling({ app: APP, settings: { testMode: false }, t });
+  const result = await restored.restore();
   assert.equal(result.ok, true);
-  const request = store.calls.purchase[0];
-  assert.equal(request.offer.type, 'promotional');
-  assert.deepEqual(request.promotionalOffer, promotionalOffer);
+  assert.equal(restored.isUnlocked(), true);
 });
 
 test('iOS: restore reports no pass and clears the cached entitlement', async () => {
@@ -210,32 +217,40 @@ test('iOS: an offline answer keeps the cached entitlement', async () => {
   assert.equal(billing.isUnlocked(), true);
 });
 
-test('Android: the Play plugin keeps its base plan and offer id', async () => {
+test('Android: the Play plugin keeps its monthly pass and offer id', async () => {
   reset();
   const store = androidStore();
   const billing = createBilling({ app: APP, settings: { testMode: false }, t });
   assert.equal(billing.platform(), 'android');
+  assert.equal(billing.plan(), 'subscription');
+  assert.equal(billing.productId, PASS_ID);
   assert.equal(billing.describeMode(), 'Google Play');
   await billing.loadPrice();
+  assert.deepEqual(store.calls.getProducts[0], { ids: [PASS_ID], basePlanId: 'monthly', offerId: 'intro-100' });
   assert.equal(billing.price.label, '¥300');
+  assert.equal(billing.price.period, 'month');
   const result = await billing.purchase();
   assert.equal(result.ok, true);
   assert.deepEqual(store.calls.purchase[0], {
-    productId: APP.passProductId,
+    productId: PASS_ID,
     basePlanId: 'monthly',
     offerId: 'intro-100'
   });
   assert.equal(billing.entitlement.source, 'play');
+  assert.equal(billing.entitlement.plan, 'subscription');
 });
 
 test('test mode stays the fallback when no store plugin is present', async () => {
   reset();
   const billing = createBilling({ app: APP, settings: { testMode: false }, t });
   assert.equal(billing.platform(), 'test');
+  assert.equal(billing.plan(), 'oneTime');
+  assert.equal(billing.price.period, 'once');
   const result = await billing.purchase();
   assert.equal(result.ok, true);
   assert.equal(result.test, true);
   assert.equal(billing.entitlement.source, 'test');
+  assert.equal(billing.entitlement.productId, UNLOCK_ID);
 });
 
 test('the test-mode switch wins over a present store plugin', async () => {

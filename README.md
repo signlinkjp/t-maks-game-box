@@ -1,16 +1,24 @@
 # T-maks Game Box
 
 One app (iOS and Android) that carries every T-maks web game: a bright 和風ポップ
-lobby, the games themselves, one monthly pass, and a thin native shell
-(orientation, back gesture, sound, vibration, billing) behind them.
+lobby, the games themselves, one pass (本体無料＋買い切り on iOS), and a thin
+native shell (orientation, back gesture, sound, vibration, billing) behind them.
 
 - package / Bundle ID: `jp.signlink.tgamesbox`
-- pass product: `jp.signlink.tgamesbox.pass` — one auto-renewable subscription on
-  both stores. Launch month ¥100, then ¥300, with the founders' price kept for
-  as long as a member stays subscribed (new members from March pay ¥300).
-  Google Play: base plan `monthly` + offer `intro-100`. App Store: introductory
-  offer, plus win-back offers and server-signed promotional offers through
-  StoreKit 2. All prices live in the stores, never in the app text.
+- pass product (iOS, since 2027-01-02): `jp.signlink.tgamesbox.lifetime` — one
+  **non-consumable** (買い切り, ¥300 through 2027-02-28 → ¥500 from 2027-03-01).
+  The median price is set by the App Store price schedule
+  (`inAppPurchasePriceSchedules`: ¥300 [2027-01-01, 2027-03-01) then ¥500);
+  StoreKit's `displayPrice` is what the paywall shows, the catalog
+  (`price.unlockJpy` / `unlockRegularJpy` / `unlockRegularFrom`) is only the
+  offline fallback. There are no subscription offers any more.
+- pass product (Android, still monthly until the Play switch-over):
+  `jp.signlink.tgamesbox.pass` — auto-renewable subscription, base plan
+  `monthly` + offer `intro-100` (launch month ¥100, then ¥300). The shared
+  billing layer keeps that path for the Play plugin while iOS sells the
+  non-consumable.
+- All prices live in the stores, never in the app text (the in-app news item
+  `news.buyout` and the paywall tell the player about the ¥300 → ¥500 change).
 - targetSdk 36, minSdk 24, Java/Kotlin 21 (Capacitor 8 requirement); iOS 15+,
   Capacitor 8.6.2 via Swift Package Manager
 - Always free: **LINEZAP / Kachi Kachi Catch / ELEVEN GAME FRESH / PENTO ATLAS /
@@ -191,11 +199,15 @@ everywhere with no end date. There is no "one trial play" any more.
 - **Billing.** `www/app/billing.js` picks the store by plugin: `TGamesBoxBilling`
   (Play Billing 8) on Android, `TGamesBoxStoreKit` (StoreKit 2) on iOS. Both sit
   behind one interface with a device cache, so an offline launch keeps what was
-  bought; a fresh answer from the store always wins. On iOS the plugin also
-  reports introductory-offer eligibility, win-back offers (iOS 18) and the
-  promotional offers the account holds, and purchase passes the chosen offer to
-  `Product.purchase(options:)`. The browser build uses the same interface with a
-  local test provider (clearly labelled in the pass sheet).
+  bought; a fresh answer from the store always wins. On iOS the plugin sells the
+  non-consumable `jp.signlink.tgamesbox.lifetime` (`billing.plan()` is
+  `'oneTime'`): `getProducts` asks for that id alone, `purchase` calls
+  `product.purchase()` with no options, and `entitlement` reads
+  `Transaction.currentEntitlements` (unrevoked). Android keeps the monthly pass
+  (`plan() === 'subscription'`, base plan + offer id passed through) until the
+  Play Console product and the Kotlin plugin switch over. The browser build uses
+  the same interface with a local test provider (clearly labelled in the pass
+  sheet).
 - **iOS shell.** `TGamesBridgeViewController` registers the StoreKit 2 and shell
   plugins itself, so a missing class is a build error rather than a pass that
   cannot be bought. Orientation is per game (portrait lobby, landscape games),
@@ -219,8 +231,9 @@ everywhere with no end date. There is no "one trial play" any more.
 - PENTO ATLAS ships as its v0.27 single-file preview build; six audited,
   declarative patches (in the catalog) turn it into a finished build: PRO on,
   the development toggle removed, no “PREVIEW” label, player-facing copy fixed.
-- The pass price is read from Play when available and falls back to
-  ¥300/month + first month ¥100 from the catalog.
+- The pass price is read from the store when available: on iOS it falls back to
+  ¥300 (through 2027-02-28) and ¥500 (from 2027-03-01) from the catalog, on
+  Android to ¥300/month + first month ¥100.
 - The packer strips web-app manifests and defuses service-worker registrations
   in every packed copy: inside the WebView they would cache old assets across
   app updates. The source repositories keep them for their own web builds.

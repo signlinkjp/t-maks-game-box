@@ -6,6 +6,7 @@
     "versionName": "1.6.2",
     "storeUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
     "shareUrl": "https://play.google.com/store/apps/details?id=jp.signlink.tgamesbox",
+    "unlockProductId": "jp.signlink.tgamesbox.lifetime",
     "passProductId": "jp.signlink.tgamesbox.pass",
     "basePlanId": "monthly",
     "introOfferId": "intro-100",
@@ -13,6 +14,9 @@
       "monthlyJpy": 300,
       "introJpy": 100,
       "introMonths": 1,
+      "unlockJpy": 300,
+      "unlockRegularJpy": 500,
+      "unlockRegularFrom": "2027-03-01T00:00:00+09:00",
       "currency": "JPY"
     },
     "supportUrl": "https://github.com/signlinkjp",

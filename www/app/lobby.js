@@ -344,6 +344,7 @@ function ticketCard() {
  */
 
 const NEWS = [
+  { id: 'buyout', date: '2027.01.02' },
   { id: 'dec28', date: '2026.12.28' },
   { id: 'dec22', date: '2026.12.22' },
   { id: 'dec19', date: '2026.12.19' },
@@ -766,23 +767,25 @@ function closeAllSheets() {
   document.body.style.overflow = '';
 }
 
+/* The launch price runs through 2027-02-28: the App Store schedule switches
+ * ¥300 → ¥500 at unlockRegularFrom, and the sheet says so while it is open. */
+function launchPriceOpen() {
+  const boundary = Date.parse((state.catalog.app.price && state.catalog.app.price.unlockRegularFrom) || '');
+  return !Number.isFinite(boundary) || Date.now() < boundary;
+}
+
 function renderUnlockSheet() {
   const price = billing.price;
-  const offers = billing.offers || {};
+  // One-time pass: the store's displayPrice (¥300 → ¥500 by the App Store
+  // schedule) or, without a store answer, the catalog figure for today.
   const priceText = price.label || t('unlock.price', { price: price.now });
-  const introLabel = price.introLabel || (price.intro ? `¥${price.intro}` : '');
-  // Only promise the first-month price while the store says this account is
-  // still eligible; a lapsed subscriber gets the win-back offer instead.
-  const introEligible = price.introEligible !== false;
-  const winBack = offers.winBack && offers.winBack.eligible ? offers.winBack : null;
   const lead = $('unlock-lead');
   if (lead) lead.textContent = t('unlock.lead');
   const priceNode = $('unlock-price');
   priceNode.innerHTML = state.entitlement.unlocked
     ? `<span class="price__now"><svg class="icon" style="color:#12744c"><use href="#i-check"></use></svg></span><span class="price__was">${esc(t('unlock.ownedTitle'))}</span>`
-    : `<span class="price__now">${esc(priceText)}${esc(t('unlock.perMonth'))}</span>${winBack
-        ? `<span class="price__intro price__intro--winback">${esc(t('unlock.offerWinBack', { price: winBack.label || `¥${winBack.price}` }))}</span>`
-        : introEligible && introLabel ? `<span class="price__intro">${esc(t('unlock.priceIntro', { intro: introLabel }))}</span>` : ''}`;
+    : `<span class="price__now">${esc(priceText)}${esc(t('unlock.oneTime'))}</span>${launchPriceOpen()
+        ? `<span class="price__intro">${esc(t('unlock.priceNoteLaunch'))}</span>` : ''}`;
 
   const noteNode = document.getElementById('unlock-price-note');
   if (noteNode) noteNode.textContent = t('unlock.priceNote');
@@ -790,11 +793,11 @@ function renderUnlockSheet() {
   $('unlock-benefits').innerHTML = ['unlock.b1', 'unlock.b2', 'unlock.b3', 'unlock.b4']
     .map((key) => `<li><svg class="icon"><use href="#i-check"></use></svg><span>${esc(t(key))}</span></li>`).join('');
 
-  // The three promises under the price: founding-member price, the free games
-  // staying free, and a one-tap cancel. Same copy on iOS and Android.
+  // The three promises under the price: a one-time payment with no renewal,
+  // the free games staying free, and the purchase lasting without an end date.
   const assurances = $('unlock-assurances');
   if (assurances) {
-    assurances.innerHTML = ['unlock.assurePrice', 'unlock.assureFree', 'unlock.assureCancel']
+    assurances.innerHTML = ['unlock.assurePrice', 'unlock.assureFree', 'unlock.assureLifetime']
       .map((key) => `<p class="assurance" role="listitem"><svg class="icon icon--sm"><use href="#i-check"></use></svg><span>${esc(t(key))}</span></p>`).join('');
   }
 
@@ -1264,7 +1267,7 @@ async function boot() {
     openTicketConfirm,
     openNews,
     rewardReady: () => rewardReady(state.summary, state.reward),
-    billing: () => ({ platform: billing.platform(), mode: billing.mode(), price: billing.price, offers: billing.offers }),
+    billing: () => ({ platform: billing.platform(), mode: billing.mode(), plan: billing.plan(), price: billing.price }),
     launch: (id) => { const game = gameById(id); if (game) launch(game); },
     licenseText: (platform) => licenseText(platform),
     openLicenses,
