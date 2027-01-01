@@ -3,24 +3,29 @@ import StoreKit
 import UIKit
 import Capacitor
 
-/* T-maks Game Box — StoreKit 2 for the one monthly pass.
+/* T-maks Game Box — StoreKit 2 for the one-time (non-consumable) pass.
  *
  * Product
- *   jp.signlink.tgamesbox.pass     auto-renewable subscription (one group)
+ *   jp.signlink.tgamesbox.lifetime   non-consumable: 本体無料＋買い切り.
+ *                                    One purchase opens every game in the box,
+ *                                    forever. The App Store price schedule
+ *                                    keeps ¥300 through 2027-02-28 and moves to
+ *                                    ¥500 on 2027-03-01; StoreKit reports the
+ *                                    price of the moment as `displayPrice`, so
+ *                                    the change needs no app update.
  *
  * What this file gives the WebView (plugin name `TGamesBoxStoreKit`):
- *   getProducts          price, display price, introductory offer and the
- *                        offers this Apple ID can use right now
- *   offers               the same offer detail on its own
- *   entitlement          Transaction.currentEntitlements (verified only)
- *   purchase             plain, introductory, win-back (iOS 18) or a
- *                        server-signed promotional offer
- *   restore              AppStore.sync() and then a fresh entitlement answer
- *   manageSubscriptions  the system subscription sheet
+ *   getProducts   id, display name, description, price, displayPrice, currency
+ *   entitlement   Transaction.currentEntitlements (verified, not revoked)
+ *   purchase      product.purchase() — no subscription options exist
+ *   restore       AppStore.sync() and then a fresh entitlement answer
+ *   sync          AppStore.sync() on its own
  *
- * It also registers the plugin names the individual games already call
- * (`StoreKit`, `IceWolfStoreKit`, `ElevenProBilling`) and forwards them to the
- * same pass, exactly as the Android compatibility adapters do.
+ * The 3-day PRO ticket lives in TGamesTicketPlugin (Keychain) and is separate
+ * from billing. It also registers the plugin names the individual games
+ * already call (`StoreKit`, `IceWolfStoreKit`, `ElevenProBilling`) and forwards
+ * them to the same one-time pass, exactly as the Android compatibility
+ * adapters do.
  *
  * Every method answers instead of throwing. Failures carry a short `SK: …`
  * reason the pass sheet can show.
@@ -30,60 +35,10 @@ import Capacitor
 
 @available(iOS 15.0, *)
 enum BoxStore {
-    static let passProduct = "jp.signlink.tgamesbox.pass"
-    static let basePlan = "monthly"
+    static let unlockProduct = "jp.signlink.tgamesbox.lifetime"
 
     static func number(_ value: Decimal) -> Double {
         NSDecimalNumber(decimal: value).doubleValue
-    }
-
-    static func period(_ period: Product.SubscriptionPeriod?) -> String {
-        guard let period = period else { return "P1M" }
-        let unit: String
-        switch period.unit {
-        case .day: unit = "D"
-        case .week: unit = "W"
-        case .month: unit = "M"
-        case .year: unit = "Y"
-        @unknown default: unit = "M"
-        }
-        return "P\(period.value)\(unit)"
-    }
-
-    static func paymentMode(_ mode: Product.SubscriptionOffer.PaymentMode) -> String {
-        switch mode {
-        case .freeTrial: return "freeTrial"
-        case .payAsYouGo: return "payAsYouGo"
-        case .payUpFront: return "payUpFront"
-        default: return "unknown"
-        }
-    }
-
-    static func offerType(_ type: Product.SubscriptionOffer.OfferType) -> String {
-        // .winBack arrived with iOS 18; a pattern match keeps the old SDKs
-        // compiling without naming the case outside an availability check.
-        if #available(iOS 18.0, *) {
-            if case .winBack = type { return "winBack" }
-        }
-        switch type {
-        case .introductory: return "introductory"
-        case .promotional: return "promotional"
-        default: return "unknown"
-        }
-    }
-
-    static func offer(_ offer: Product.SubscriptionOffer, eligible: Bool) -> [String: Any] {
-        return [
-            "id": offer.id,
-            "type": offerType(offer.type),
-            "eligible": eligible,
-            "price": number(offer.price),
-            "priceLabel": offer.displayPrice,
-            "displayPrice": offer.displayPrice,
-            "period": period(offer.period),
-            "paymentMode": paymentMode(offer.paymentMode),
-            "needsSignature": offer.type == .promotional
-        ]
     }
 
     static func reason(_ error: Error) -> String {
@@ -91,26 +46,9 @@ enum BoxStore {
         return text.isEmpty ? "unknown error" : text
     }
 
-    /// Win-back offer ids the App Store says this Apple ID can redeem now.
-    /// The list is sorted best-first by the App Store (iOS 18+).
-    static func eligibleWinBackIDs(_ product: Product) async -> [String] {
-        if #available(iOS 18.0, *) {
-            guard let group = product.subscription?.subscriptionGroupID else { return [] }
-            guard let statuses = try? await Product.SubscriptionInfo.status(for: group) else { return [] }
-            for status in statuses {
-                guard case .verified(let transaction) = status.transaction else { continue }
-                guard transaction.productID == product.id else { continue }
-                if case .verified(let renewal) = status.renewalInfo {
-                    return renewal.eligibleWinBackOfferIDs
-                }
-            }
-        }
-        return []
-    }
-
-    /// Everything the pass sheet needs about one product.
-    static func describe(_ product: Product) async -> [String: Any] {
-        var info: [String: Any] = [
+    /// Everything the pass sheet needs about the one-time product.
+    static func describe(_ product: Product) -> [String: Any] {
+        return [
             "id": product.id,
             "productId": product.id,
             "displayName": product.displayName,
@@ -120,63 +58,20 @@ enum BoxStore {
             "displayPrice": product.displayPrice,
             "currency": product.priceFormatStyle.currencyCode,
             "currencyCode": product.priceFormatStyle.currencyCode,
-            "billingPeriod": "P1M",
-            "basePlanId": basePlan
+            "type": product.subscription == nil ? "nonConsumable" : "autoRenewable"
         ]
-        guard let subscription = product.subscription else {
-            info["offers"] = [
-                "intro": ["eligible": false] as [String: Any],
-                "promotional": [] as [[String: Any]],
-                "winBack": ["eligible": false] as [String: Any]
-            ] as [String: Any]
-            return info
-        }
-        info["billingPeriod"] = period(subscription.subscriptionPeriod)
-
-        let introEligible = await subscription.isEligibleForIntroOffer
-        var introPayload: [String: Any] = ["eligible": introEligible]
-        if let intro = subscription.introductoryOffer {
-            introPayload = offer(intro, eligible: introEligible)
-            info["introPrice"] = number(intro.price)
-            info["introPriceLabel"] = intro.displayPrice
-            info["introPeriod"] = period(intro.period)
-            info["introEligible"] = introEligible
-        } else {
-            info["introEligible"] = false
-        }
-
-        let promotional = subscription.promotionalOffers.map { offer($0, eligible: true) }
-
-        var winBackPayload: [String: Any] = ["eligible": false]
-        if #available(iOS 18.0, *) {
-            let eligible = await eligibleWinBackIDs(product)
-            if let best = subscription.winBackOffers.first(where: { eligible.contains($0.id ?? "") }) {
-                winBackPayload = offer(best, eligible: true)
-                info["winBackEligible"] = true
-                info["winBackPrice"] = number(best.price)
-                info["winBackPriceLabel"] = best.displayPrice
-            } else {
-                info["winBackEligible"] = false
-            }
-        }
-
-        info["offers"] = [
-            "intro": introPayload,
-            "promotional": promotional,
-            "winBack": winBackPayload
-        ] as [String: Any]
-        return info
     }
 
-    /// Verified, unrevoiced entitlement for the pass.
+    /// Verified, unrevoiced entitlement for the pass. A non-consumable never
+    /// expires; a refund or revocation removes it from currentEntitlements.
     static func entitlement(_ productID: String) async -> [String: Any] {
         var purchased = false
-        var expires: Date?
+        var transactionID: String?
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
             if transaction.productID == productID && transaction.revocationDate == nil {
                 purchased = true
-                expires = transaction.expirationDate
+                transactionID = String(transaction.id)
                 break
             }
         }
@@ -187,9 +82,8 @@ enum BoxStore {
             "source": purchased ? "appstore" : "none",
             "productId": productID
         ]
-        if let expires = expires {
-            answer["expiresAt"] = ISO8601DateFormatter().string(from: expires)
-            answer["expiresAtMs"] = Int(expires.timeIntervalSince1970 * 1000)
+        if let transactionID = transactionID {
+            answer["transactionId"] = transactionID
         }
         return answer
     }
@@ -199,53 +93,14 @@ enum BoxStore {
         return products.first
     }
 
-    /// Builds the purchase options for the offer the sheet asked for.
-    static func purchaseOptions(_ product: Product, _ offer: [String: Any]?) -> Set<Product.PurchaseOption> {
-        var options: Set<Product.PurchaseOption> = []
-        guard let offer = offer, let type = offer["type"] as? String else { return options }
-
-        if #available(iOS 18.0, *), type == "winBack" {
-            let id = offer["id"] as? String
-            let candidate = product.subscription?.winBackOffers.first(where: { id == nil || $0.id == id })
-            if let candidate = candidate {
-                options.insert(.winBackOffer(candidate))
-            }
-        }
-
-        if type == "promotional" {
-            let offerID = (offer["offerID"] as? String) ?? (offer["id"] as? String) ?? ""
-            let keyID = (offer["keyID"] as? String) ?? ""
-            let nonceText = (offer["nonce"] as? String) ?? ""
-            let signatureText = (offer["signature"] as? String) ?? ""
-            let timestamp = (offer["timestamp"] as? NSNumber)?.intValue ?? Int((offer["timestamp"] as? Double) ?? 0)
-            if !offerID.isEmpty, !keyID.isEmpty,
-               let nonce = UUID(uuidString: nonceText),
-               let signature = Data(base64Encoded: signatureText) {
-                options.insert(.promotionalOffer(
-                    offerID: offerID,
-                    keyID: keyID,
-                    nonce: nonce,
-                    signature: signature,
-                    timestamp: timestamp
-                ))
-            }
-        }
-
-        if let token = offer["appAccountToken"] as? String, let uuid = UUID(uuidString: token) {
-            options.insert(.appAccountToken(uuid))
-        }
-        return options
-    }
-
     /// One purchase flow; converts the result into the answer shape the JS expects.
     @MainActor
-    static func purchase(_ productID: String, offer: [String: Any]?) async -> [String: Any] {
+    static func purchase(_ productID: String) async -> [String: Any] {
         do {
             guard let product = try await findProduct(productID) else {
                 return ["purchased": false, "entitled": false, "reason": "SK: empty \(productID)"]
             }
-            let options = purchaseOptions(product, offer)
-            let result = try await product.purchase(options: options)
+            let result = try await product.purchase()
             switch result {
             case .success(let verification):
                 switch verification {
@@ -254,8 +109,8 @@ enum BoxStore {
                     var answer = await entitlement(productID)
                     answer["status"] = "purchased"
                     answer["purchased"] = true
+                    answer["entitled"] = true
                     answer["transactionId"] = String(transaction.id)
-                    answer["offerType"] = offer?["type"] as? String ?? "none"
                     return answer
                 case .unverified:
                     return [
@@ -293,11 +148,7 @@ enum BoxStore {
     static func products(_ ids: [String]) async -> [[String: Any]] {
         do {
             let products = try await Product.products(for: ids)
-            var list: [[String: Any]] = []
-            for product in products {
-                list.append(await describe(product))
-            }
-            return list
+            return products.map { describe($0) }
         } catch {
             return []
         }
@@ -312,11 +163,9 @@ public class TGamesBoxStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "TGamesBoxStoreKit"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getProducts", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "offers", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "entitlement", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "manageSubscriptions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sync", returnType: CAPPluginReturnPromise)
     ]
 
@@ -340,8 +189,8 @@ public class TGamesBoxStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func productId(_ call: CAPPluginCall) -> String {
-        let value = call.getString("productId") ?? BoxStore.passProduct
-        return value.isEmpty ? BoxStore.passProduct : value
+        let value = call.getString("productId") ?? BoxStore.unlockProduct
+        return value.isEmpty ? BoxStore.unlockProduct : value
     }
 
     @objc public func getProducts(_ call: CAPPluginCall) {
@@ -349,44 +198,19 @@ public class TGamesBoxStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(["products": [], "diag": "SK: needs iOS 15"])
             return
         }
-        let ids = call.getArray("ids", String.self) ?? [BoxStore.passProduct]
+        let ids = call.getArray("ids", String.self) ?? [BoxStore.unlockProduct]
         Task {
-            var products = await BoxStore.products(ids)
+            let products = await BoxStore.products(ids)
             if products.isEmpty {
                 call.resolve([
                     "products": [],
                     "ids": ids,
                     "diag": "SK: empty",
-                    "message": "SK: empty — App Store returned no product for \(ids.joined(separator: ", ")). Check that the subscription is Ready to Submit in App Store Connect and the Paid Apps agreement is active."
+                    "message": "SK: empty — App Store returned no product for \(ids.joined(separator: ", ")). Check that the in-app purchase is Ready to Submit in App Store Connect and the Paid Apps agreement is active."
                 ])
                 return
             }
-            for index in products.indices {
-                products[index]["basePlanId"] = BoxStore.basePlan
-            }
             call.resolve(["products": products, "ids": ids])
-        }
-    }
-
-    @objc public func offers(_ call: CAPPluginCall) {
-        guard #available(iOS 15.0, *) else {
-            call.resolve(["intro": ["eligible": false], "promotional": [], "winBack": ["eligible": false]])
-            return
-        }
-        let id = productId(call)
-        Task {
-            do {
-                guard let product = try await BoxStore.findProduct(id) else {
-                    call.resolve(["diag": "SK: empty \(id)"])
-                    return
-                }
-                let payload = await BoxStore.describe(product)
-                var answer = (payload["offers"] as? [String: Any]) ?? [:]
-                answer["product"] = payload
-                call.resolve(answer)
-            } catch {
-                call.resolve(["diag": "SK: \(BoxStore.reason(error))"])
-            }
         }
     }
 
@@ -407,16 +231,8 @@ public class TGamesBoxStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         let id = productId(call)
-        let offer = call.getObject("offer")
-        let promotional = call.getObject("promotionalOffer")
-        var merged = offer
-        if let promotional = promotional {
-            merged = (merged ?? [:])
-            merged?["type"] = "promotional"
-            for (key, value) in promotional { merged?[key] = value }
-        }
         Task { @MainActor in
-            call.resolve(await BoxStore.purchase(id, offer: merged))
+            call.resolve(await BoxStore.purchase(id))
         }
     }
 
@@ -430,25 +246,6 @@ public class TGamesBoxStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
             var answer = await BoxStore.restore(id)
             answer["restored"] = (answer["purchased"] as? Bool) == true ? 1 : 0
             call.resolve(answer)
-        }
-    }
-
-    @objc public func manageSubscriptions(_ call: CAPPluginCall) {
-        guard #available(iOS 15.0, *) else {
-            call.resolve(["ok": false, "reason": "SK: needs iOS 15"])
-            return
-        }
-        Task { @MainActor in
-            guard let scene = bridge?.viewController?.view.window?.windowScene else {
-                call.resolve(["ok": false, "reason": "no window scene"])
-                return
-            }
-            do {
-                try await AppStore.showManageSubscriptions(in: scene)
-                call.resolve(["ok": true])
-            } catch {
-                call.resolve(["ok": false, "reason": "SK: \(BoxStore.reason(error))"])
-            }
         }
     }
 
@@ -471,7 +268,7 @@ public class TGamesBoxStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
 // MARK: - Compatibility adapters for the games' own plugin names
 //
 // Each game in the box calls its original purchase plugin. On iOS those names
-// resolve to the pass, so a game's own PRO button opens the same subscription
+// resolve to the one-time pass, so a game's own PRO button buys the box pass
 // instead of failing silently.
 
 @objc(StoreKitCompatPlugin)
@@ -486,12 +283,12 @@ public class StoreKitCompatPlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     @objc public func getProducts(_ call: CAPPluginCall) {
-        let ids = call.getArray("ids", String.self) ?? [BoxStore.passProduct]
+        let ids = call.getArray("ids", String.self) ?? [BoxStore.unlockProduct]
         Task {
-            var products = await BoxStore.products(ids.isEmpty ? [BoxStore.passProduct] : ids)
+            var products = await BoxStore.products(ids.isEmpty ? [BoxStore.unlockProduct] : ids)
             for index in products.indices {
                 products[index]["displayName"] = "T-maks Game Box"
-                products[index]["description"] = "T-maks Pass (monthly)"
+                products[index]["description"] = "T-maks Pass (one-time)"
             }
             call.resolve(["products": products])
         }
@@ -499,7 +296,7 @@ public class StoreKitCompatPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func entitlement(_ call: CAPPluginCall) {
         Task {
-            let answer = await BoxStore.entitlement(BoxStore.passProduct)
+            let answer = await BoxStore.entitlement(BoxStore.unlockProduct)
             call.resolve([
                 "entitled": (answer["purchased"] as? Bool) ?? false,
                 "available": true,
@@ -510,7 +307,7 @@ public class StoreKitCompatPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func purchase(_ call: CAPPluginCall) {
         Task { @MainActor in
-            let answer = await BoxStore.purchase(BoxStore.passProduct, offer: nil)
+            let answer = await BoxStore.purchase(BoxStore.unlockProduct)
             let owned = (answer["purchased"] as? Bool) ?? false
             call.resolve([
                 "status": owned ? "purchased" : ((answer["reason"] as? String) ?? "cancelled"),
@@ -522,7 +319,7 @@ public class StoreKitCompatPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func restore(_ call: CAPPluginCall) {
         Task { @MainActor in
-            let answer = await BoxStore.restore(BoxStore.passProduct)
+            let answer = await BoxStore.restore(BoxStore.unlockProduct)
             let owned = (answer["purchased"] as? Bool) ?? false
             call.resolve(["entitled": owned, "verified": owned, "restored": owned ? 1 : 0])
         }
@@ -541,7 +338,7 @@ public class IceWolfStoreKitCompatPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func proStatus(_ call: CAPPluginCall) {
         Task {
-            let answer = await BoxStore.entitlement(BoxStore.passProduct)
+            let answer = await BoxStore.entitlement(BoxStore.unlockProduct)
             let owned = (answer["purchased"] as? Bool) ?? false
             call.resolve(["pro": owned, "entitled": owned, "source": owned ? "box" : "none"])
         }
@@ -549,7 +346,7 @@ public class IceWolfStoreKitCompatPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func purchase(_ call: CAPPluginCall) {
         Task { @MainActor in
-            let answer = await BoxStore.purchase(BoxStore.passProduct, offer: nil)
+            let answer = await BoxStore.purchase(BoxStore.unlockProduct)
             let owned = (answer["purchased"] as? Bool) ?? false
             call.resolve(["status": owned ? "purchased" : "pending", "verified": owned, "pro": owned])
         }
@@ -557,7 +354,7 @@ public class IceWolfStoreKitCompatPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func restore(_ call: CAPPluginCall) {
         Task { @MainActor in
-            let answer = await BoxStore.restore(BoxStore.passProduct)
+            let answer = await BoxStore.restore(BoxStore.unlockProduct)
             let owned = (answer["purchased"] as? Bool) ?? false
             call.resolve(["verified": owned, "pro": owned])
         }
@@ -576,14 +373,14 @@ public class ElevenProCompatPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func purchase(_ call: CAPPluginCall) {
         Task { @MainActor in
-            let answer = await BoxStore.purchase(BoxStore.passProduct, offer: nil)
+            let answer = await BoxStore.purchase(BoxStore.unlockProduct)
             call.resolve(["verified": (answer["purchased"] as? Bool) ?? false])
         }
     }
 
     @objc public func restore(_ call: CAPPluginCall) {
         Task { @MainActor in
-            let answer = await BoxStore.restore(BoxStore.passProduct)
+            let answer = await BoxStore.restore(BoxStore.unlockProduct)
             let owned = (answer["purchased"] as? Bool) ?? false
             call.resolve(["verified": owned, "restored": owned ? 1 : 0])
         }
@@ -591,7 +388,7 @@ public class ElevenProCompatPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func status(_ call: CAPPluginCall) {
         Task {
-            let answer = await BoxStore.entitlement(BoxStore.passProduct)
+            let answer = await BoxStore.entitlement(BoxStore.unlockProduct)
             let owned = (answer["purchased"] as? Bool) ?? false
             call.resolve(["verified": owned, "entitled": owned])
         }

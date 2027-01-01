@@ -6,21 +6,26 @@
  *   ios     → Capacitor plugin TGamesBoxStoreKit (StoreKit 2)
  *   test    → an on-device switch for development and for the web preview
  *
- * The pass is a monthly subscription `jp.signlink.tgamesbox.pass`. The last
- * known answer is cached in tgb.entitlement.v1 so an offline start still opens
- * every game; a fresh answer from the store always wins, so a subscription that
- * ended locks the titles again.
+ * What the box sells (2027-01-02, トモアキさん):
+ *   iOS   one non-consumable pass `jp.signlink.tgamesbox.lifetime`
+ *         (app.unlockProductId). 本体無料＋買い切り: one purchase opens every
+ *         game in the box for good. The App Store price schedule keeps ¥300
+ *         through 2027-02-28 and switches to ¥500 on 2027-03-01; the store's
+ *         own displayPrice always wins over the catalog fallback, so the price
+ *         change needs no app update. There is no subscription and no offer.
+ *   Android still the monthly pass `jp.signlink.tgamesbox.pass`
+ *         (app.passProductId, base plan `monthly`, first-month offer
+ *         `intro-100`) until the Play Console product and the Kotlin plugin
+ *         switch over.
+ *   The 3-day PRO ticket (one-shot + stamp reward) is not touched by billing.
  *
- * Offers (StoreKit 2)
- *   introductory  the first-month price, applied by the store at purchase time
- *                 when `introEligible` is true
- *   winBack       iOS 18 win-back offers, one per lapsed subscriber, purchased
- *                 with Product.PurchaseOption.winBackOffer
- *   promotional   server-signed offers: the app passes the signature straight
- *                 through with purchase({ promotionalOffer: {...} })
+ * The last known answer is cached in tgb.entitlement.v1 so an offline start
+ * still opens every game; a fresh answer from the store always wins, so a
+ * purchase that was refunded (or an Android subscription that ended) locks the
+ * titles again.
  */
 
-import { KEYS, loadEntitlement, saveEntitlement } from './store.js';
+import { loadEntitlement, saveEntitlement } from './store.js';
 
 function capacitorPlugins() {
   const cap = window.Capacitor;
@@ -39,26 +44,35 @@ function appleStore() {
   return found && typeof found.purchase === 'function' ? found : null;
 }
 
+/** The price the box shows before (or without) a store answer. */
+export function fallbackPrice(app, now = Date.now()) {
+  const p = (app && app.price) || {};
+  const currency = p.currency || 'JPY';
+  // iOS / test: the one-time pass. ¥300 through 2027-02-28, ¥500 from 03-01 —
+  // the same boundary as the App Store price schedule.
+  const launch = Number.isFinite(p.unlockJpy) ? p.unlockJpy : Number.isFinite(p.regularJpy) ? p.regularJpy : 300;
+  const regular = Number.isFinite(p.unlockRegularJpy) ? p.unlockRegularJpy : launch;
+  const boundary = p.unlockRegularFrom ? Date.parse(p.unlockRegularFrom) : NaN;
+  const regularNow = Number.isFinite(boundary) && now >= boundary;
+  return {
+    now: regularNow ? regular : launch,
+    intro: 0,
+    currency,
+    period: 'once',
+    label: null,
+    introLabel: null,
+    introEligible: false
+  };
+}
+
 export function createBilling({ app, settings, t }) {
-  const productId = app.passProductId || app.unlockProductId;
+  const unlockId = app.unlockProductId || app.passProductId;
+  const passId = app.passProductId || unlockId;
   const basePlanId = app.basePlanId || 'monthly';
   const introOfferId = app.introOfferId || 'intro-100';
   let entitlement = loadEntitlement();
-  let price = {
-    now: app.price.monthlyJpy ?? app.price.regularJpy ?? 300,
-    intro: app.price.introJpy ?? app.price.launchJpy ?? 100,
-    currency: app.price.currency || 'JPY',
-    period: 'month',
-    label: null,
-    introLabel: null,
-    introEligible: null
-  };
-  let offers = {
-    intro: null,
-    winBack: null,
-    promotional: [],
-    checkedAt: 0
-  };
+  // What the store answered for the product it sells on this platform.
+  let storePrice = {};
 
   function platform() {
     if (settings.testMode) return 'test';
@@ -78,80 +92,82 @@ export function createBilling({ app, settings, t }) {
     return platform();
   }
 
-  function unpack(product) {
-    if (!product) return null;
-    return {
-      now: product.price || price.now,
-      intro: product.introPrice ?? price.intro,
-      currency: product.currency || product.currencyCode || 'JPY',
-      period: 'month',
-      label: product.priceLabel || product.displayPrice || null,
-      introLabel: product.introPriceLabel || null,
-      introEligible: product.introEligible ?? null
-    };
+  /** 'subscription' only on the Android Play plugin; iOS/test sell the one-time pass. */
+  function plan() {
+    return platform() === 'android' ? 'subscription' : 'oneTime';
   }
 
-  /** Offers the store says this account can use right now. */
-  function unpackOffers(answer) {
-    if (!answer) return offers;
-    const intro = answer.intro || null;
-    const winBack = answer.winBack || null;
-    offers = {
-      intro: intro ? {
-        eligible: intro.eligible !== false,
-        price: intro.price ?? null,
-        label: intro.label || intro.displayPrice || null,
-        period: intro.period || null
-      } : null,
-      winBack: winBack ? {
-        eligible: Boolean(winBack.eligible),
-        id: winBack.id || '',
-        price: winBack.price ?? null,
-        label: winBack.label || winBack.displayPrice || null,
-        period: winBack.period || null
-      } : null,
-      promotional: Array.isArray(answer.promotional) ? answer.promotional.map((entry) => ({
-        id: entry.id,
-        price: entry.price ?? null,
-        label: entry.label || entry.displayPrice || null,
-        period: entry.period || null,
-        needsSignature: entry.needsSignature !== false
-      })) : [],
-      checkedAt: Date.now()
+  function productIdFor(kind) {
+    return kind === 'android' ? passId : unlockId;
+  }
+
+  function sourceFor(kind) {
+    return kind === 'android' ? 'play' : 'appstore';
+  }
+
+  function currentPrice() {
+    const price = fallbackPrice(app);
+    if (platform() === 'android') {
+      // Play sells the monthly pass until the Android switch-over: the
+      // catalog's monthly figures are the fallback there.
+      price.now = app.price.monthlyJpy ?? 300;
+      price.intro = app.price.introJpy ?? 100;
+      price.period = 'month';
+      price.introEligible = null;
+    }
+    for (const [key, value] of Object.entries(storePrice)) {
+      if (value !== undefined && value !== null) price[key] = value;
+    }
+    return price;
+  }
+
+  /** Only the fields a store answer actually carries; the rest stay fallback. */
+  function unpackProduct(product, kind) {
+    if (!product) return {};
+    const out = {
+      now: product.price,
+      currency: product.currency || product.currencyCode,
+      label: product.priceLabel || product.displayPrice || null
     };
-    if (intro && intro.eligible === false) {
-      price = { ...price, introEligible: false, intro: 0, introLabel: null };
-    } else if (intro && intro.eligible === true) {
-      price = { ...price, introEligible: true };
+    if (kind === 'android') {
+      out.period = 'month';
+      out.intro = product.introPrice;
+      out.introLabel = product.introPriceLabel || null;
+      out.introEligible = product.introEligible ?? null;
+    } else {
+      out.period = 'once';
+      out.intro = 0;
+      out.introLabel = null;
+      out.introEligible = false;
     }
-    if (winBack && winBack.eligible) {
-      price = { ...price, introEligible: false, intro: 0, introLabel: null };
-    }
-    return offers;
+    return out;
   }
 
   async function refresh() {
     const p = store();
     if (!p) return entitlement;
+    const kind = platform();
     try {
-      const answer = await p.entitlement({ productId });
+      const answer = await p.entitlement({ productId: productIdFor(kind) });
       if (!answer) return entitlement;
       const purchased = Boolean(answer.purchased || answer.entitled);
       if (purchased) {
         if (!entitlement.unlocked) {
           entitlement = {
             unlocked: true,
-            source: platform() === 'ios' ? 'appstore' : 'play',
+            source: sourceFor(kind),
+            plan: kind === 'android' ? 'subscription' : 'oneTime',
             at: Date.now(),
-            productId,
-            basePlanId,
+            productId: productIdFor(kind),
+            basePlanId: kind === 'android' ? basePlanId : null,
+            transactionId: answer.transactionId || null,
             expiresAt: answer.expiresAt || null
           };
           saveEntitlement(entitlement);
         }
       } else if (answer.fresh === true && entitlement.unlocked) {
-        // The store answered and found no active subscription: it has ended.
-        entitlement = { unlocked: false, source: 'none', at: Date.now(), productId, endedAt: Date.now() };
+        // The store answered and found no entitlement: refunded or revoked.
+        entitlement = { unlocked: false, source: 'none', at: Date.now(), productId: productIdFor(kind), endedAt: Date.now() };
         saveEntitlement(entitlement);
       }
     } catch (error) {
@@ -160,89 +176,50 @@ export function createBilling({ app, settings, t }) {
     return entitlement;
   }
 
-  async function loadOffers() {
-    const p = store();
-    if (!p || platform() !== 'ios' || typeof p.offers !== 'function') return offers;
-    try {
-      const answer = await p.offers({ productId });
-      if (answer) {
-        unpackOffers(answer);
-        const product = answer.product ? unpack(answer.product) : null;
-        if (product) price = { ...price, ...product };
-      }
-    } catch (error) {
-      // Keep whatever the product query already told us.
-    }
-    return offers;
-  }
-
   async function loadPrice() {
     const p = store();
-    if (!p) return price;
+    const kind = platform();
+    if (!p) return currentPrice();
     try {
-      const answer = await p.getProducts({
-        ids: [productId],
-        basePlanId,
-        offerId: introOfferId
-      });
+      const id = productIdFor(kind);
+      // The Android monthly pass needs its base plan and offer id; the iOS
+      // non-consumable is asked for by product id alone.
+      const request = kind === 'android'
+        ? { ids: [id], basePlanId, offerId: introOfferId }
+        : { ids: [id] };
+      const answer = await p.getProducts(request);
       const product = answer && answer.products && answer.products[0];
-      if (product) {
-        price = { ...price, ...unpack(product) };
-        if (product.offers && typeof product.offers === 'object') unpackOffers(product.offers);
-      }
-      if (platform() === 'ios') await loadOffers();
+      if (product) storePrice = unpackProduct(product, kind);
     } catch (error) {
       // Keep the fallback; the store's own sheet shows the real price anyway.
     }
-    return price;
+    return currentPrice();
   }
 
-  function purchaseOptions(choice) {
-    if (!choice) return null;
-    if (choice.type === 'winBack') {
-      const winBack = offers.winBack;
-      if (!winBack || !winBack.eligible) return null;
-      return { type: 'winBack', id: winBack.id || undefined };
-    }
-    if (choice.type === 'promotional') {
-      // The signature must come from our server; never invent one here.
-      return choice.promotionalOffer ? { type: 'promotional', ...choice.promotionalOffer } : null;
-    }
-    if (choice.type === 'introductory' && price.introEligible === false) return null;
-    return null;
-  }
-
-  async function purchase(choice) {
+  async function purchase() {
     if (entitlement.unlocked) return { ok: true, already: true };
     const p = store();
     const kind = platform();
     if (p && kind !== 'test') {
       try {
-        const offer = purchaseOptions(choice) || (kind === 'ios'
-          ? (offers.winBack && offers.winBack.eligible
-            ? { type: 'winBack', id: offers.winBack.id || undefined }
-            : (price.introEligible !== false ? { type: 'introductory' } : null))
-          : null);
-        const request = { productId, basePlanId, offerId: introOfferId };
-        if (kind === 'ios' && offer) request.offer = offer;
-        if (kind === 'ios' && offer && offer.type === 'promotional') {
-          request.promotionalOffer = choice && choice.promotionalOffer;
-          delete request.offer.promotionalOffer;
-        }
+        const request = kind === 'android'
+          ? { productId: passId, basePlanId, offerId: introOfferId }
+          : { productId: unlockId };
         const answer = await p.purchase(request);
         const purchased = Boolean(answer && (answer.purchased || answer.entitled));
         if (purchased) {
           entitlement = {
             unlocked: true,
-            source: kind === 'ios' ? 'appstore' : 'play',
+            source: sourceFor(kind),
+            plan: kind === 'android' ? 'subscription' : 'oneTime',
             at: Date.now(),
-            productId,
-            basePlanId,
-            offerType: offer ? offer.type : null,
+            productId: request.productId,
+            basePlanId: kind === 'android' ? basePlanId : null,
+            transactionId: (answer && answer.transactionId) || null,
             expiresAt: (answer && answer.expiresAt) || null
           };
           saveEntitlement(entitlement);
-          return { ok: true, offerType: answer.offerType || (offer && offer.type) || null };
+          return { ok: true, offerType: (answer && answer.offerType) || null };
         }
         if (answer && answer.pending) return { ok: false, reason: 'pending' };
         return { ok: false, reason: (answer && answer.reason) || 'cancelled' };
@@ -252,7 +229,7 @@ export function createBilling({ app, settings, t }) {
     }
     // Test mode: no money, no store, just the flow.
     await new Promise((resolve) => setTimeout(resolve, 650));
-    entitlement = { unlocked: true, source: 'test', at: Date.now(), productId, basePlanId };
+    entitlement = { unlocked: true, source: 'test', plan: 'oneTime', at: Date.now(), productId: unlockId, basePlanId: null };
     saveEntitlement(entitlement);
     return { ok: true, test: true };
   }
@@ -262,21 +239,23 @@ export function createBilling({ app, settings, t }) {
     const kind = platform();
     if (p && kind !== 'test') {
       try {
-        const answer = await p.restore({ productId });
+        const answer = await p.restore({ productId: productIdFor(kind) });
         const purchased = Boolean(answer && (answer.purchased || answer.entitled));
         if (purchased) {
           entitlement = {
             unlocked: true,
-            source: kind === 'ios' ? 'appstore' : 'play',
+            source: sourceFor(kind),
+            plan: kind === 'android' ? 'subscription' : 'oneTime',
             at: Date.now(),
-            productId,
-            basePlanId,
+            productId: productIdFor(kind),
+            basePlanId: kind === 'android' ? basePlanId : null,
+            transactionId: (answer && answer.transactionId) || null,
             expiresAt: (answer && answer.expiresAt) || null
           };
           saveEntitlement(entitlement);
           return { ok: true };
         }
-        entitlement = { unlocked: false, source: 'none', at: Date.now(), productId };
+        entitlement = { unlocked: false, source: 'none', at: Date.now(), productId: productIdFor(kind) };
         saveEntitlement(entitlement);
         return { ok: false, reason: 'none' };
       } catch (error) {
@@ -287,34 +266,20 @@ export function createBilling({ app, settings, t }) {
     return { ok: entitlement.unlocked, reason: entitlement.unlocked ? null : 'none' };
   }
 
-  async function manageSubscriptions() {
-    const p = store();
-    if (p && typeof p.manageSubscriptions === 'function') {
-      try {
-        return await p.manageSubscriptions();
-      } catch (error) {
-        return { ok: false, reason: String(error) };
-      }
-    }
-    return { ok: false, reason: 'unavailable' };
-  }
-
   return {
-    productId,
+    get productId() { return productIdFor(platform()); },
     basePlanId,
     introOfferId,
     get entitlement() { return entitlement; },
-    get price() { return price; },
-    get offers() { return offers; },
+    get price() { return currentPrice(); },
     platform,
     mode,
+    plan,
     isUnlocked: () => entitlement.unlocked,
     refresh,
     loadPrice,
-    loadOffers,
     purchase,
     restore,
-    manageSubscriptions,
     describeMode: () => (mode() === 'ios' ? 'App Store' : mode() === 'android' ? 'Google Play' : t('unlock.testBadge'))
   };
 }

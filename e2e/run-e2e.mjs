@@ -175,6 +175,7 @@ await page.waitForSelector('#sheet-unlock:not([hidden])');
 await page.waitForTimeout(320);
 const priceText = await page.locator('#unlock-price').innerText();
 check('unlock sheet shows a price', /¥|円/.test(priceText), priceText);
+check('unlock sheet says the pass is a one-time purchase', /買い切り/.test(priceText), priceText);
 await shot(page, 'unlock');
 await page.click('#unlock-buy');
 await page.waitForFunction(() => window.__TGB__.state().unlocked === true, null, { timeout: 10000 });
@@ -184,9 +185,11 @@ const assuranceLines = await page.locator('#unlock-assurances .assurance').allIn
 check('the pass sheet lists three promises', assuranceLines.length === 3, assuranceLines);
 const individualNote = await page.locator('#unlock-individual').innerText();
 check('the pass sheet says a title can be downloaded on its own, free', /単体アプリとしても無料でダウンロード/.test(individualNote) && /¥200〜/.test(individualNote), individualNote);
-check('founding-member price is promised', /先行メンバー価格/.test(assuranceLines[0] || ''), assuranceLines);
+check('one-time payment is promised', /買い切り：お支払いは1回だけ/.test(assuranceLines[0] || ''), assuranceLines);
 check('free games are promised to stay free', /自動で課金されることはありません/.test(assuranceLines[1] || ''), assuranceLines);
-check('one-tap cancel is promised', /1タップで解約/.test(assuranceLines[2] || ''), assuranceLines);
+check('the pass is promised with no end date', /期限なしで使えます/.test(assuranceLines[2] || ''), assuranceLines);
+const unlockNote = await page.locator('#unlock-price-note').innerText();
+check('the sheet says there is no auto-renewal or extra charge', /追加の料金や自動更新はありません/.test(unlockNote), unlockNote);
 await page.waitForTimeout(300);
 await shot(page, 'lobby-unlocked');
 
@@ -242,7 +245,7 @@ await page.waitForTimeout(250);
 const english = await page.locator('.hero__title').innerText();
 check('switching to English re-renders the lobby', /Open the box/i.test(english), english);
 const englishPromises = await page.locator('#unlock-assurances').innerText();
-check('the three promises follow the language', /Founding member price/.test(englishPromises) && /one tap/.test(englishPromises), englishPromises);
+check('the three promises follow the language', /One-time purchase/.test(englishPromises) && /no auto-renewal/i.test(englishPromises) && /no end date/i.test(englishPromises), englishPromises);
 await page.click('[data-locale]').catch(() => {});
 await page.click('#open-lang').catch(() => {});
 await page.click('[data-locale="ja"]').catch(() => {});
@@ -1081,10 +1084,12 @@ for (const id of playableGames) {
   await page.click('#open-news');
   await page.waitForSelector('#sheet-news:not([hidden])');
   const allNews = await page.locator('#news-list .news-item').count();
-  check('the news sheet lists every announcement', allNews === 8, allNews);
+  check('the news sheet lists every announcement', allNews === 9, allNews);
   const newestTitle = await page.locator('#news-list .news-item__title').first().innerText();
-  check('the newest announcement is the 1.6.2 sync of the four games', /最新版に更新/.test(newestTitle) && /カチカチ/.test(newestTitle), newestTitle);
+  check('the newest announcement is the buyout switch', /買い切りになりました/.test(newestTitle), newestTitle);
   const newsText = await page.locator('#news-list').innerText();
+  check('the buyout news names the ¥300 → ¥500 dates and the 3-day ticket staying',
+    /2027年2月28日までの購入：¥300/.test(newsText) && /2027年3月1日以降の購入：¥500/.test(newsText) && /3日間PROチケット/.test(newsText), newsText.slice(0, 320));
   check('the 1.6.2 news spells out the synced builds and the twenty-two shipped titles',
     /カチカチ キャッチ 1\.0\.5/.test(newsText) && /IAI!! 1\.0\.4/.test(newsText) && /ICE WOLF 1\.3\.2/.test(newsText) && /TILTOTIL!! 1\.0\.1/.test(newsText) && /箱の収録は22本/.test(newsText), newsText.slice(0, 420));
   check('the ICE WOLF news names both modes (2D free, 3D PRO)', /2D クラシック（無料）/.test(newsText) && /3D アドベンチャー（PRO）/.test(newsText), newsText.slice(0, 260));

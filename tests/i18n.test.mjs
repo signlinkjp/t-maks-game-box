@@ -42,7 +42,7 @@ test('placeholder tokens survive translation', () => {
 });
 
 test('the pass sheet promises exist in all 12 languages', () => {
-  for (const key of ['unlock.assurePrice', 'unlock.assureFree', 'unlock.assureCancel']) {
+  for (const key of ['unlock.assurePrice', 'unlock.assureFree', 'unlock.assureLifetime']) {
     for (const locale of catalog.locales) {
       assert.ok(tables[locale][key], `${locale} is missing ${key}`);
       assert.ok(tables[locale][key].length > 10, `${locale}.${key} is too short to be the promise`);
@@ -50,16 +50,60 @@ test('the pass sheet promises exist in all 12 languages', () => {
   }
 });
 
-test('the Japanese promises say exactly what the brief asked', () => {
+test('the Japanese promises say one-time purchase, free normal versions and no end date', () => {
   assert.equal(
     tables.ja['unlock.assurePrice'],
-    '先行メンバー価格：2月末までのご加入は、解約しない限り同じ価格でずっと継続します（3月以降の新規ご加入は通常価格になります）'
+    '買い切り：お支払いは1回だけ。月額料金も自動更新もありません'
   );
   assert.equal(
     tables.ja['unlock.assureFree'],
     '配信中のゲームの通常版は、登録なしでもずっと無料のまま、自動で課金されることはありません'
   );
-  assert.equal(tables.ja['unlock.assureCancel'], '毎月自動更新・いつでも1タップで解約できます');
+  assert.equal(
+    tables.ja['unlock.assureLifetime'],
+    '購入した瞬間から、収録中の全ゲームと今後の新作のPROが期限なしで使えます'
+  );
+});
+
+test('the monthly subscription wording is gone from every language (buyout switch 2027-01-02)', () => {
+  const retired = ['unlock.perMonth', 'unlock.priceIntro', 'unlock.offerWinBack', 'unlock.assureCancel'];
+  for (const locale of catalog.locales) {
+    for (const key of retired) {
+      assert.equal(key in tables[locale], false, `${locale} still carries ${key}`);
+    }
+    for (const key of ['unlock.oneTime', 'unlock.priceNote', 'unlock.priceNoteLaunch', 'unlock.cta', 'unlock.ownedTitle', 'unlock.done', 'unlock.testNote', 'settings.restore', 'home.heroOwned', 'toast.unlockOk']) {
+      assert.ok(tables[locale][key], `${locale} is missing ${key}`);
+      assert.ok(tables[locale][key].trim().length > 0, `${locale}.${key} is empty`);
+    }
+  }
+  // Japanese copy: the sheet is a one-time purchase priced ¥300 through February
+  // and ¥500 from March 1, with the ticket left exactly as it was.
+  assert.equal(tables.ja['unlock.oneTime'], '（買い切り）');
+  assert.equal(tables.ja['unlock.priceNoteLaunch'], '先行価格：3月1日からは¥500になります');
+  assert.match(tables.ja['unlock.priceNote'], /追加の料金や自動更新はありません/);
+  assert.equal(tables.ja['unlock.cta'], '買い切りで全解放');
+  assert.equal(tables.ja['unlock.ownedTitle'], '購入済み');
+  assert.equal(tables.ja['settings.restore'], '購入を復元');
+  assert.ok(!/月額の定期購入|毎月自動更新|1タップで解約|先行メンバー価格/.test(tables.ja['unlock.priceNote'] + tables.ja['unlock.assurePrice'] + tables.ja['unlock.assureLifetime'] + tables.ja['unlock.cta'] + tables.ja['unlock.b4']));
+  // The 3-day PRO ticket keeps its own copy (untouched by the price change).
+  assert.match(tables.ja['ticket.title'], /3日間/);
+  assert.match(tables.ja['stamp.rewardBody'], /3日間PROチケット/);
+});
+
+test('the buyout switch is announced in the app news in all twelve languages', () => {
+  for (const locale of catalog.locales) {
+    assert.ok(tables[locale]['news.buyout.title'].length > 8, `${locale} buyout news title`);
+    assert.ok(tables[locale]['news.buyout.body'].length > 80, `${locale} buyout news body`);
+    const body = tables[locale]['news.buyout.body'];
+    assert.match(body, /2027/, `${locale} names the year`);
+    assert.match(body, /2/, `${locale} names the February boundary`);
+    assert.match(body, /3/, `${locale} names the March boundary`);
+    assert.match(tables[locale]['news.buyout.title'], /💳/, `${locale} keeps the 💳 hook`);
+  }
+  assert.match(tables.ja['news.buyout.body'], /2027年2月28日までの購入：¥300/);
+  assert.match(tables.ja['news.buyout.body'], /2027年3月1日以降の購入：¥500/);
+  assert.match(tables.ja['news.buyout.body'], /3日間PROチケット/);
+  assert.match(tables.en['news.buyout.body'], /one-time purchase/i);
 });
 
 test('every catalog title has a one-line description in all 12 languages', () => {
