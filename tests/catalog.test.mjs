@@ -285,8 +285,9 @@ test('the renewed titles carry the versions now shipping', () => {
   assert.equal(byId['pento-birds'].version, '1.1.0');
   assert.equal(byId.kachi.version, '1.0.5');
   assert.equal(byId['pento-vehicles'].version, '1.0.2');
-  // 1.6.2 renews Kachi (1.0.5), IAI!! (1.0.4), ICE WOLF (1.3.2) and
-  // TILTOTIL!! (1.0.1); the 1.6.0 and older renewals keep their note as history.
+  // 1.6.2 renewed Kachi (1.0.5), IAI!! (1.0.4), ICE WOLF (1.3.2) and
+  // TILTOTIL!! (1.0.1); 1.7.0 is the buyout release and re-syncs no game, so
+  // those four and every older renewal keep their note as history.
   assert.equal(byId['pento-atlas'].renewal.boxVersion, '1.4.0', 'PENTO ATLAS keeps its 1.4.0 note');
   assert.equal(byId['pento-atlas'].renewal.version, byId['pento-atlas'].version);
   for (const id of ['pento-birds', 'pento-vehicles']) {
@@ -297,12 +298,14 @@ test('the renewed titles carry the versions now shipping', () => {
   const renewed = catalog.games.filter((game) => game.renewal).map((game) => game.id).sort();
   assert.deepEqual(renewed, ['iai', 'ice-wolf', 'kachi', 'monblo', 'pazspin', 'pento-atlas', 'pento-birds', 'pento-vehicles', 'shootout', 'tiltotil']);
   const renewedNow = catalog.games.filter((game) => game.renewal && game.renewal.boxVersion === catalog.app.versionName).map((game) => game.id).sort();
-  assert.deepEqual(renewedNow, ['iai', 'ice-wolf', 'kachi', 'tiltotil'], '1.6.2 renews these four titles');
-  for (const id of renewedNow) {
+  assert.deepEqual(renewedNow, [], '1.7.0 is the buyout release: it renews no game content');
+  // The four 1.6.2 renewals are history now: their badge is off, the notes stay.
+  for (const id of ['iai', 'ice-wolf', 'kachi', 'tiltotil']) {
+    assert.equal(byId[id].renewal.boxVersion, '1.6.2', `${id} keeps its 1.6.2 renewal note`);
     assert.equal(byId[id].renewal.version, byId[id].version, `${id} renewal names the version that ships`);
     assert.equal(byId[id].renewal.date, '2026-12-28');
   }
-  // The 1.6.0 renewals are history now: their badge is off, the notes stay.
+  // The 1.6.0 renewals are history too.
   for (const id of ['monblo', 'pazspin', 'shootout']) {
     assert.equal(byId[id].renewal.boxVersion, '1.6.0');
   }
@@ -382,7 +385,7 @@ test('ICE WOLF 1.3.2 ships: 2D classic free, 3D adventure PRO, both pages bridge
   assert.equal(wolf.orientation, 'landscape');
   assert.equal(wolf.online, true, 'online rooms are the title\'s own network feature');
   assert.equal(wolf.addedAt, '2026-12-19T00:00:00+09:00');
-  assert.equal(catalog.app.versionName, '1.6.2');
+  assert.equal(catalog.app.versionName, '1.7.0');
   assert.match(wolf.source.localPath, /icewolf-131-www\/x/);
   assert.equal(wolf.source.repo, 'signlinkjp/ice-wolf-game');
   assert.equal(wolf.source.commit, '4568bc1', 'fix/v131-mode-btn-and-2d-ja, Build 47');
@@ -484,7 +487,7 @@ test('ICE WOLF 1.3.2 ships: 2D classic free, 3D adventure PRO, both pages bridge
 
 test('1.6.0 brings TILTOTIL!! and syncs four titles to their chosen builds', async () => {
   const byId = Object.fromEntries(catalog.games.map((game) => [game.id, game]));
-  assert.equal(catalog.app.versionName, '1.6.2');
+  assert.equal(catalog.app.versionName, '1.7.0');
 
   // TILTOTIL!! — Godot 4.8 Web export (single-threaded) of v10 main d8b924d:
   // all 10 single-player stages free, PRO = Room Mode (QR 2-player versus).
@@ -589,6 +592,23 @@ test('1.6.0 brings TILTOTIL!! and syncs four titles to their chosen builds', asy
   assert.match(wolfConfig, /build: 49,/);
   const tiltConfigFile = await readFile(join(ROOT, 'www/games/tiltotil/tgb-game.js'), 'utf8');
   assert.match(tiltConfigFile, /"version": "1\.0\.1"/);
+});
+
+test('1.7.0 is the buyout release: the same shipped titles, priced once on iOS', () => {
+  assert.equal(catalog.app.versionName, '1.7.0');
+  assert.equal(catalog.app.unlockProductId, 'jp.signlink.tgamesbox.lifetime');
+  assert.equal(catalog.app.price.unlockJpy, 300);
+  assert.equal(catalog.app.price.unlockRegularJpy, 500);
+  assert.equal(catalog.app.price.unlockRegularFrom, '2027-03-01T00:00:00+09:00');
+  // No title was re-synced for 1.7.0, so nothing carries the 更新 badge.
+  const banners = catalog.games.filter((game) => game.renewal && game.renewal.boxVersion === '1.7.0');
+  assert.deepEqual(banners, [], '1.7.0 renews no game');
+  const shipped = catalog.games.filter((game) => game.status === 'playable');
+  assert.equal(shipped.length, 22, 'the box still ships twenty-two games (the quiet PENTO DINOS included)');
+  // Android keeps its monthly pass until the Play switch-over.
+  assert.equal(catalog.app.passProductId, 'jp.signlink.tgamesbox.pass');
+  assert.equal(catalog.app.basePlanId, 'monthly');
+  assert.equal(catalog.app.introOfferId, 'intro-100');
 });
 
 test('1.6.2 keeps the shipped fixes inside the packed copies (no regressions)', async () => {

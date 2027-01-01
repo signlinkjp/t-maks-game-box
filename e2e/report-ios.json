@@ -1,6 +1,6 @@
 {
-  "at": "2027-01-01T15:47:27.121Z",
-  "base": "http://127.0.0.1:39681",
+  "at": "2027-01-01T16:01:41.328Z",
+  "base": "http://127.0.0.1:43639",
   "total": 64,
   "passed": 64,
   "failed": 0,
@@ -81,7 +81,7 @@
     {
       "name": "the iOS ticket is written to the Keychain",
       "ok": true,
-      "detail": "{\"version\":1,\"usedAt\":1798818429860,\"expiresAt\":1799077629860,\"source\":\"device\"}"
+      "detail": "{\"version\":1,\"usedAt\":1798819283576,\"expiresAt\":1799078483576,\"source\":\"device\"}"
     },
     {
       "name": "PRO opens on iOS while the ticket runs",
@@ -167,7 +167,7 @@
         "unlocked": true,
         "source": "appstore",
         "plan": "oneTime",
-        "at": 1798818430743,
+        "at": 1798819284409,
         "productId": "jp.signlink.tgamesbox.lifetime",
         "basePlanId": null,
         "transactionId": "2000000123",

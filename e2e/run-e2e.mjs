@@ -101,7 +101,7 @@ check('games grid lists all 23 titles', cards === 23, cards);
 const freeBadges = await page.locator('.badge--free').count();
 check('ten free badges are shown', freeBadges === 10, freeBadges);
 const updateBadges = await page.locator('#games-grid .badge--update').allInnerTexts();
-check('the four titles renewed in 1.6.2 wear the 更新 badge', updateBadges.length === 4 && updateBadges.every((text) => /更新 v(1\.0\.5|1\.0\.4|1\.3\.2|1\.0\.1)/.test(text)), updateBadges);
+check('1.7.0 renews no title, so the 1.6.2 renewal badges are off (history)', updateBadges.length === 0, updateBadges);
 const dinosCard = page.locator('.game-card', { hasText: 'PENTO DINOS' });
 check('PENTO DINOS is in the grid without a NEW badge',
   (await dinosCard.count()) === 1 && (await dinosCard.locator('.badge--new').count()) === 0);
